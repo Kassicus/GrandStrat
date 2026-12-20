@@ -1,0 +1,6 @@
+# Repo-wide ignores. Unity-specific rules live in GrandStratUnity/.gitignore.
+
+# OS cruft
+.DS_Store
+Thumbs.db
+Desktop.ini
