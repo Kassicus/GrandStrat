@@ -32,6 +32,8 @@ namespace GrandStrat.Map
         public bool hasCapitalLocation;
         [Tooltip("Capital position as (longitude, latitude) in degrees.")]
         public Vector2 capitalLonLat;
+        [Tooltip("Index of the capital in the city list, or -1 when it isn't on the map.")]
+        public int capitalCity = -1;
 
         public long population;
         public int populationYear;
@@ -40,7 +42,7 @@ namespace GrandStrat.Map
         public string economy;
         public string incomeGroup;
 
-        [Tooltip("Land area in square kilometres, measured from the map shapes.")]
+        [Tooltip("Land area in square kilometres at the start, measured from the map shapes.")]
         public double areaKm2;
 
         [Tooltip("Where to place the country's name, as (longitude, latitude) in degrees.")]
@@ -49,28 +51,92 @@ namespace GrandStrat.Map
         [Tooltip("Index into the map style's palette. Neighbouring countries have different values.")]
         public int mapColor;
 
-        [Tooltip("Ids of countries that share a land border with this one.")]
-        public List<string> neighbors = new List<string>();
-
         public double GdpPerCapitaUsd => population > 0 ? gdpMillionsUsd * 1e6 / population : 0;
         public double PopulationDensity => areaKm2 > 0 ? population / areaKm2 : 0;
     }
 
     /// <summary>
-    /// The baked world map: country facts plus a reference to the binary shape data.
+    /// Static facts about one province: the smallest piece of land that can change hands.
+    /// Who holds it during play is tracked by <see cref="Territory"/>, not here.
+    /// </summary>
+    [Serializable]
+    public sealed class ProvinceDefinition
+    {
+        [Tooltip("Stable identifier (Natural Earth adm1_code of the province's largest part). Use this in data and saves.")]
+        public string id;
+        public string name;
+        [Tooltip("What the province is called locally: State, Region, Oblast... Empty when unknown.")]
+        public string type;
+
+        [Tooltip("Index of the country that holds the province at the start.")]
+        public int country;
+
+        [Tooltip("Land area in square kilometres.")]
+        public double areaKm2;
+
+        [Tooltip("Where to place the province's name, as (longitude, latitude) in degrees.")]
+        public Vector2 labelLonLat;
+
+        [Tooltip("True when the province touches the sea.")]
+        public bool coastal;
+
+        [Tooltip("Indices of the provinces that share a border with this one.")]
+        public int[] neighbors = Array.Empty<int>();
+
+        [Tooltip("Indices of the cities in this province, the main one first.")]
+        public int[] cities = Array.Empty<int>();
+
+        /// <summary>The province's main city, or -1 when it has none on the map.</summary>
+        public int MainCity => cities.Length > 0 ? cities[0] : -1;
+    }
+
+    /// <summary>A city on the map. It belongs to whoever holds its province.</summary>
+    [Serializable]
+    public sealed class CityDefinition
+    {
+        public string name;
+
+        [Tooltip("Index of the province the city is in.")]
+        public int province;
+
+        [Tooltip("Position as (longitude, latitude) in degrees.")]
+        public Vector2 lonLat;
+
+        [Tooltip("People in the urban area. Zero when unknown.")]
+        public long population;
+
+        [Tooltip("How prominent the city is: 1 for the world's great cities, up to 4 for the smallest shown. Lower tiers appear from further out.")]
+        public int tier = 4;
+
+        [Tooltip("Index of the country this city is the capital of at the start, or -1.")]
+        public int capitalOf = -1;
+
+        [Tooltip("True when the city is the seat of a state, region or other first-level unit.")]
+        public bool adminCapital;
+
+        public bool IsNationalCapital => capitalOf >= 0;
+    }
+
+    /// <summary>
+    /// The baked world map: countries, provinces and cities, plus a reference to the binary shape data.
     /// Regenerate it from the source data with GrandStrat &gt; World Map &gt; Rebuild Map Data.
     /// </summary>
     public sealed class WorldMapData : ScriptableObject
     {
+        public const int CityTiers = 4;
+
         [Tooltip("Where the data came from.")]
         public string source;
 
-        [Tooltip("Baked country shapes. Countries are stored in the same order as the list below.")]
+        [Tooltip("Baked province shapes. Provinces are stored in the same order as the list below.")]
         public TextAsset geometry;
 
         public List<CountryDefinition> countries = new List<CountryDefinition>();
+        public List<ProvinceDefinition> provinces = new List<ProvinceDefinition>();
+        public List<CityDefinition> cities = new List<CityDefinition>();
 
         Dictionary<string, int> indexById;
+        Dictionary<string, int> provinceIndexById;
 
         public int Count => countries.Count;
 
@@ -96,15 +162,50 @@ namespace GrandStrat.Map
             return index >= 0 ? countries[index] : null;
         }
 
+        /// <summary>Index of the province with the given id, or -1.</summary>
+        public int IndexOfProvince(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return -1;
+
+            if (provinceIndexById == null || provinceIndexById.Count != provinces.Count)
+            {
+                provinceIndexById = new Dictionary<string, int>(provinces.Count, StringComparer.Ordinal);
+                for (int i = 0; i < provinces.Count; i++) provinceIndexById[provinces[i].id] = i;
+            }
+
+            return provinceIndexById.TryGetValue(id, out int index) ? index : -1;
+        }
+
+        public ProvinceDefinition FindProvince(string id)
+        {
+            int index = IndexOfProvince(id);
+            return index >= 0 ? provinces[index] : null;
+        }
+
         public MapGeometry LoadGeometry()
         {
             if (geometry == null) throw new InvalidOperationException($"{name} has no baked geometry. Rebuild the map data.");
             return MapGeometry.FromBytes(geometry.bytes);
         }
 
+        /// <summary>A fresh record of who holds what, with every province in its starting owner's hands.</summary>
+        public Territory CreateTerritory(MapGeometry shapes)
+        {
+            var owners = new int[provinces.Count];
+            var areas = new double[provinces.Count];
+            for (int i = 0; i < provinces.Count; i++)
+            {
+                owners[i] = provinces[i].country;
+                areas[i] = provinces[i].areaKm2;
+            }
+
+            return new Territory(shapes, countries.Count, owners, areas);
+        }
+
         void OnValidate()
         {
             indexById = null;
+            provinceIndexById = null;
         }
     }
 }

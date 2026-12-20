@@ -26,6 +26,7 @@ namespace GrandStrat.EditorTools
 
         const string FillShaderName = "GrandStrat/MapFill";
         const string LineShaderName = "GrandStrat/MapLine";
+        const string PointShaderName = "GrandStrat/MapPoint";
 
         [MenuItem("GrandStrat/World Map/Create Map Scene", priority = 20)]
         static void CreateFromMenu()
@@ -116,10 +117,12 @@ namespace GrandStrat.EditorTools
             EditorBuildSettings.scenes = buildScenes.ToArray();
 
             AssetDatabase.SaveAssets();
-            return $"Created {ScenePath} with {data.Count} countries and made it the first scene in the build.";
+            return $"Created {ScenePath} with {data.Count} countries, {data.provinces.Count} provinces and {data.cities.Count} cities, " +
+                   "and made it the first scene in the build.";
         }
 
-        static MapStyle EnsureStyle()
+        /// <summary>Finds the map style asset, creating it if need be, and gives it any shader it is missing.</summary>
+        public static MapStyle EnsureStyle()
         {
             var style = AssetDatabase.LoadAssetAtPath<MapStyle>(StylePath);
             if (style == null)
@@ -131,6 +134,7 @@ namespace GrandStrat.EditorTools
 
             if (style.fillShader == null) style.fillShader = RequireShader(FillShaderName);
             if (style.lineShader == null) style.lineShader = RequireShader(LineShaderName);
+            if (style.pointShader == null) style.pointShader = RequireShader(PointShaderName);
             EditorUtility.SetDirty(style);
             AssetDatabase.SaveAssetIfDirty(style);
             return style;

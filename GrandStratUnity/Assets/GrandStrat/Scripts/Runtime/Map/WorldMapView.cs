@@ -6,7 +6,12 @@ using UnityEngine.Rendering;
 namespace GrandStrat.Map
 {
     /// <summary>
-    /// Draws the world map and tracks which country is hovered and selected.
+    /// Draws the world map and tracks what is hovered and selected.
+    ///
+    /// The map is made of provinces. Each is filled in the colour of the country that holds it, and
+    /// the border between two provinces is drawn as a country border or a province border depending
+    /// on who holds each side. Both follow <see cref="Territory"/>, so giving a province to another
+    /// country with <see cref="Territory.SetOwner"/> repaints the map.
     ///
     /// The map is built from <see cref="WorldMapData"/> when the component is enabled, in the editor as
     /// well as in play mode. Everything it creates is temporary and never saved into the scene.
@@ -20,8 +25,15 @@ namespace GrandStrat.Map
 
         static readonly int ColorId = Shader.PropertyToID("_Color");
         static readonly int WidthId = Shader.PropertyToID("_WidthPx");
+        static readonly int SecondaryColorId = Shader.PropertyToID("_SecondaryColor");
+        static readonly int SecondaryWidthId = Shader.PropertyToID("_SecondaryWidthPx");
+        static readonly int CapitalColorId = Shader.PropertyToID("_CapitalColor");
+        static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
+        static readonly int OutlineWidthId = Shader.PropertyToID("_OutlinePx");
         static readonly int UnitsPerPixelId = Shader.PropertyToID("_MapUnitsPerPixel");
         static readonly int LineScaleId = Shader.PropertyToID("_MapLineScale");
+        static readonly int ProvinceFadeId = Shader.PropertyToID("_MapProvinceFade");
+        static readonly int CityTierFadeId = Shader.PropertyToID("_MapCityTierFade");
 
         [SerializeField] WorldMapData data;
         [SerializeField] MapStyle style;
@@ -33,36 +45,73 @@ namespace GrandStrat.Map
         [SerializeField, Range(-90f, -55f)] float southLimit = -78f;
 
         MapGeometry geometry;
+        Territory territory;
         GameObject generatedRoot;
         readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
 
-        Mesh hoverMesh, selectedMesh, outlineMesh;
-        Material hoverMaterial, selectedMaterial, outlineMaterial;
+        Mesh fillMesh, borderMesh, hoverMesh, selectedMesh, outlineMesh;
         readonly List<GameObject> hoverObjects = new List<GameObject>();
         readonly List<GameObject> selectedObjects = new List<GameObject>();
 
-        int hovered = -1;
-        int selected = -1;
+        Color[] countryColors;      // each country's fill colour, in the colour space the shader works in
+        Color[] fillColors;         // the fill mesh's vertex colours
+        Color32[] borderStyles;     // the border mesh's vertex colours: which style each border is drawn in
+        int[] borderVertexStart;    // where each arc's vertices start in the border mesh
+        Vector2[] cityPoints = Array.Empty<Vector2>();
 
-        /// <summary>Raised when the selected country changes. The argument is its index, or -1 for none.</summary>
-        public event Action<int> SelectionChanged;
+        bool[] setScratch = Array.Empty<bool>();
+        readonly List<int> listScratch = new List<int>();
+        readonly List<int> arcScratch = new List<int>();
 
-        /// <summary>Raised when the hovered country changes. The argument is its index, or -1 for none.</summary>
-        public event Action<int> HoverChanged;
+        bool fillDirty, bordersDirty, hoverDirty, selectionDirty;
+
+        int hoveredCountry = -1, hoveredProvince = -1, hoveredCity = -1;
+        int selectedCountry = -1, selectedProvince = -1;
+
+        /// <summary>Raised when the selected country or province changes, or the selected province changes hands.</summary>
+        public event Action SelectionChanged;
+
+        /// <summary>Raised when what the pointer is over changes.</summary>
+        public event Action HoverChanged;
+
+        /// <summary>Raised after a province changes hands: province, previous owner, new owner.</summary>
+        public event Action<int, int, int> OwnerChanged;
 
         public WorldMapData Data => data;
         public MapStyle Style => style;
         public MapGeometry Geometry => geometry;
         public bool IsBuilt => geometry != null;
 
-        /// <summary>Index of the country under the pointer, or -1.</summary>
-        public int HoveredCountry => hovered;
+        /// <summary>
+        /// Who holds each province. Created afresh, with every province in its starting owner's hands,
+        /// each time the map is built.
+        /// </summary>
+        public Territory Territory => territory;
 
-        /// <summary>Index of the selected country, or -1.</summary>
-        public int SelectedCountry => selected;
+        /// <summary>Index of the country under the pointer, or -1.</summary>
+        public int HoveredCountry => hoveredCountry;
+
+        /// <summary>Index of the province under the pointer, or -1 when the pointer is picking whole countries.</summary>
+        public int HoveredProvince => hoveredProvince;
+
+        /// <summary>Index of the city under the pointer, or -1.</summary>
+        public int HoveredCity => hoveredCity;
+
+        /// <summary>Index of the selected country, or of the country holding the selected province. -1 for none.</summary>
+        public int SelectedCountry => selectedCountry;
+
+        /// <summary>Index of the selected province, or -1 when a whole country (or nothing) is selected.</summary>
+        public int SelectedProvince => selectedProvince;
 
         /// <summary>The selected country's facts, or null.</summary>
-        public CountryDefinition SelectedDefinition => selected >= 0 && data != null ? data[selected] : null;
+        public CountryDefinition SelectedDefinition => selectedCountry >= 0 && data != null ? data[selectedCountry] : null;
+
+        /// <summary>The selected province's facts, or null.</summary>
+        public ProvinceDefinition SelectedProvinceDefinition =>
+            selectedProvince >= 0 && data != null ? data.provinces[selectedProvince] : null;
+
+        /// <summary>Where each city is in map space, in the same order as <see cref="WorldMapData.cities"/>.</summary>
+        public IReadOnlyList<Vector2> CityPoints => cityPoints;
 
         /// <summary>Lowest map-space y the camera may show.</summary>
         public float ViewMinY => MapProjection.Project(0f, southLimit).y;
@@ -89,6 +138,11 @@ namespace GrandStrat.Map
             Teardown();
         }
 
+        void LateUpdate()
+        {
+            Flush();
+        }
+
 #if UNITY_EDITOR
         void OnValidate()
         {
@@ -100,10 +154,14 @@ namespace GrandStrat.Map
         }
 #endif
 
-        /// <summary>Throws away the drawn map and builds it again from the current data and style.</summary>
+        /// <summary>
+        /// Throws away the drawn map and builds it again from the current data and style. Every
+        /// province goes back to the country it starts with.
+        /// </summary>
         public void Rebuild()
         {
-            int keepSelected = selected;
+            int keepCountry = selectedCountry;
+            int keepProvince = selectedProvince;
             Teardown();
 
             if (data == null || style == null || data.geometry == null) return;
@@ -113,44 +171,78 @@ namespace GrandStrat.Map
                 return;
             }
 
-            geometry = data.LoadGeometry();
-            if (geometry.CountryCount != data.Count)
+            MapGeometry loaded = data.LoadGeometry();
+            if (loaded.ProvinceCount != data.provinces.Count)
             {
                 Debug.LogError(
-                    $"Map data lists {data.Count} countries but its geometry has {geometry.CountryCount}. Rebuild the map data.", this);
-                geometry = null;
+                    $"Map data lists {data.provinces.Count} provinces but its geometry has {loaded.ProvinceCount}. Rebuild the map data.", this);
                 return;
             }
+
+            geometry = loaded;
+            territory = data.CreateTerritory(geometry);
+            territory.OwnerChanged += OnOwnerChanged;
+            setScratch = new bool[geometry.ProvinceCount];
 
             generatedRoot = new GameObject(GeneratedRootName) { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
             generatedRoot.transform.SetParent(transform, false);
 
+            // Vertex colours reach the shader untouched, so convert them to the space it works in.
             bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
-            var colors = new Color[data.Count];
-            for (int i = 0; i < colors.Length; i++)
+            countryColors = new Color[data.Count];
+            for (int i = 0; i < countryColors.Length; i++)
             {
-                // Vertex colours reach the shader untouched, so convert them to the space it works in.
                 Color color = style.CountryColor(data[i]);
-                colors[i] = linear ? color.linear : color;
+                countryColors[i] = linear ? color.linear : color;
+            }
+
+            fillColors = new Color[geometry.Points.Length];
+            for (int p = 0; p < geometry.ProvinceCount; p++)
+            {
+                MapMeshBuilder.PaintProvince(geometry, p, countryColors[territory.OwnerOf(p)], fillColors);
             }
 
             Color ocean = linear ? style.ocean.linear : style.ocean;
             var oceanRect = Rect.MinMaxRect(MapProjection.MinX, ViewMinY - 60f, MapProjection.MaxX, ViewMaxY + 60f);
 
             Mesh oceanMesh = Own(MapMeshBuilder.BuildQuad(oceanRect, ocean));
-            Mesh fillMesh = Own(MapMeshBuilder.BuildFill(geometry, colors));
-            Mesh borderMesh = Own(MapMeshBuilder.BuildLines(geometry, kind => kind == EdgeKind.Border));
-            Mesh coastMesh = Own(MapMeshBuilder.BuildLines(geometry, kind => kind == EdgeKind.Coast));
-            hoverMesh = Own(new Mesh { name = "Hovered Country", hideFlags = HideFlags.DontSave });
-            selectedMesh = Own(new Mesh { name = "Selected Country", hideFlags = HideFlags.DontSave });
+            fillMesh = Own(MapMeshBuilder.BuildFill(geometry, fillColors));
+
+            borderVertexStart = new int[geometry.Arcs.Length + 1];
+            borderMesh = Own(MapMeshBuilder.BuildArcLines(geometry, a => geometry.Arcs[a].IsInterior, null, borderVertexStart));
+            borderStyles = new Color32[borderMesh.vertexCount];
+            for (int a = 0; a < geometry.Arcs.Length; a++) StyleBorder(a);
+            borderMesh.SetColors(borderStyles);
+
+            Mesh coastMesh = Own(MapMeshBuilder.BuildArcLines(geometry, a => geometry.Arcs[a].IsCoast));
+            hoverMesh = Own(new Mesh { name = "Hover", hideFlags = HideFlags.DontSave });
+            selectedMesh = Own(new Mesh { name = "Selection", hideFlags = HideFlags.DontSave });
             outlineMesh = Own(new Mesh { name = "Selection Outline", hideFlags = HideFlags.DontSave });
 
             Material fillMaterial = Own(NewMaterial(style.fillShader, "Map Fill", Color.white));
-            Material borderMaterial = Own(NewLineMaterial("Map Borders", style.borderColor, style.borderWidth));
+            Material borderMaterial = Own(NewLineMaterial(
+                "Map Borders", style.borderColor, style.borderWidth, style.provinceBorderColor, style.provinceBorderWidth));
             Material coastMaterial = Own(NewLineMaterial("Map Coast", style.coastColor, style.coastWidth));
-            hoverMaterial = Own(NewMaterial(style.fillShader, "Map Hover", style.hoverTint));
-            selectedMaterial = Own(NewMaterial(style.fillShader, "Map Selected", style.selectedTint));
-            outlineMaterial = Own(NewLineMaterial("Map Selection Outline", style.selectionOutlineColor, style.selectionOutlineWidth));
+            Material hoverMaterial = Own(NewMaterial(style.fillShader, "Map Hover", style.hoverTint));
+            Material selectedMaterial = Own(NewMaterial(style.fillShader, "Map Selected", style.selectedTint));
+            Material outlineMaterial = Own(NewLineMaterial("Map Selection Outline", style.selectionOutlineColor, style.selectionOutlineWidth));
+
+            Mesh cityMesh = null;
+            Material cityMaterial = null;
+            cityPoints = new Vector2[data.cities.Count];
+            for (int i = 0; i < cityPoints.Length; i++) cityPoints[i] = MapProjection.Project(data.cities[i].lonLat);
+            if (style.pointShader == null)
+            {
+                if (cityPoints.Length > 0) Debug.LogWarning("The map style has no point shader assigned, so cities aren't drawn.", this);
+            }
+            else if (cityPoints.Length > 0)
+            {
+                cityMesh = Own(MapMeshBuilder.BuildCityDots(data.cities, cityPoints, style));
+                cityMaterial = Own(NewMaterial(style.pointShader, "Map Cities", style.cityColor));
+                cityMaterial.SetColor(CapitalColorId, style.capitalColor);
+                cityMaterial.SetColor(OutlineColorId, style.cityOutlineColor);
+                cityMaterial.SetFloat(OutlineWidthId, style.cityOutlineWidth);
+            }
 
             for (int copy = -1; copy <= 1; copy++)
             {
@@ -162,88 +254,287 @@ namespace GrandStrat.Map
                 copyRoot.transform.localPosition = new Vector3(copy * MapProjection.MapWidth, 0f, 0f);
 
                 AddLayer(copyRoot, "Ocean", oceanMesh, fillMaterial, 0);
-                AddLayer(copyRoot, "Countries", fillMesh, fillMaterial, 1);
+                AddLayer(copyRoot, "Provinces", fillMesh, fillMaterial, 1);
                 hoverObjects.Add(AddLayer(copyRoot, "Hover", hoverMesh, hoverMaterial, 2));
                 selectedObjects.Add(AddLayer(copyRoot, "Selected", selectedMesh, selectedMaterial, 3));
                 AddLayer(copyRoot, "Borders", borderMesh, borderMaterial, 4);
                 AddLayer(copyRoot, "Coast", coastMesh, coastMaterial, 5);
                 selectedObjects.Add(AddLayer(copyRoot, "Selection Outline", outlineMesh, outlineMaterial, 6));
+                if (cityMesh != null) AddLayer(copyRoot, "Cities", cityMesh, cityMaterial, 7);
             }
 
             SetActive(hoverObjects, false);
             SetActive(selectedObjects, false);
 
-            if (keepSelected >= 0 && keepSelected < data.Count) ApplySelection(keepSelected);
+            if (keepProvince >= 0 && keepProvince < geometry.ProvinceCount)
+            {
+                selectedProvince = keepProvince;
+                selectedCountry = territory.OwnerOf(keepProvince);
+            }
+            else if (keepCountry >= 0 && keepCountry < data.Count)
+            {
+                selectedCountry = keepCountry;
+            }
+
+            selectionDirty = hoverDirty = true;
+            Flush();
         }
 
-        /// <summary>Index of the country at a map-space point, or -1 for open water.</summary>
+        // ---- Picking --------------------------------------------------------------------------------
+
+        /// <summary>Index of the province at a map-space point, or -1 for open water.</summary>
+        public int PickProvince(Vector2 mapPoint)
+        {
+            return geometry != null ? MapPicker.PickProvince(geometry, mapPoint) : -1;
+        }
+
+        /// <summary>Index of the country that holds the land at a map-space point, or -1 for open water.</summary>
         public int PickCountry(Vector2 mapPoint)
         {
-            return geometry != null ? MapPicker.PickCountry(geometry, mapPoint) : -1;
+            int province = PickProvince(mapPoint);
+            return province >= 0 ? territory.OwnerOf(province) : -1;
         }
 
-        public void SetHovered(int country)
+        /// <summary>
+        /// Index of the city nearest a map-space point, or -1 when none is within reach. Only cities
+        /// that can be seen at the given zoom count.
+        /// </summary>
+        /// <param name="reach">How close the point has to be, in map units.</param>
+        /// <param name="viewHeight">Height of the camera's view in map units.</param>
+        public int PickCity(Vector2 mapPoint, float reach, float viewHeight)
         {
-            if (geometry == null || country >= geometry.CountryCount) country = -1;
-            if (country < 0) country = -1;
-            if (country == hovered) return;
+            if (geometry == null || cityPoints.Length == 0) return -1;
 
-            hovered = country;
-            RefreshHover();
-            HoverChanged?.Invoke(hovered);
+            float x = MapProjection.WrapX(mapPoint.x);
+            int best = -1;
+            float bestSquared = reach * reach;
+            for (int i = 0; i < cityPoints.Length; i++)
+            {
+                if (!style.ShowsCityTier(data.cities[i].tier, viewHeight)) continue;
+
+                float dx = Mathf.Abs(cityPoints[i].x - x);
+                if (dx > MapProjection.MapWidth * 0.5f) dx = MapProjection.MapWidth - dx;
+                if (dx > reach) continue;
+
+                float dy = cityPoints[i].y - mapPoint.y;
+                float squared = dx * dx + dy * dy;
+
+                // Cities are listed most prominent first, so a tie goes to the one that matters more.
+                if (squared < bestSquared)
+                {
+                    bestSquared = squared;
+                    best = i;
+                }
+            }
+
+            return best;
         }
 
-        /// <summary>Selects a country by index. Pass -1 to clear the selection.</summary>
-        public void Select(int country)
-        {
-            if (geometry == null || country >= geometry.CountryCount) country = -1;
-            if (country < 0) country = -1;
-            if (country == selected) return;
+        // ---- Hover and selection --------------------------------------------------------------------
 
-            ApplySelection(country);
-            SelectionChanged?.Invoke(selected);
+        /// <summary>
+        /// Says what the pointer is over. Give a province to highlight just that province, or -1 to
+        /// highlight the whole country. The city is only reported, for whoever shows a tooltip.
+        /// </summary>
+        public void SetHover(int country, int province = -1, int city = -1)
+        {
+            if (geometry == null)
+            {
+                country = province = city = -1;
+            }
+            else
+            {
+                if (province < 0 || province >= geometry.ProvinceCount) province = -1;
+                if (province >= 0) country = territory.OwnerOf(province);
+                if (country < 0 || country >= data.Count) country = -1;
+                if (city < 0 || city >= cityPoints.Length) city = -1;
+            }
+
+            if (country == hoveredCountry && province == hoveredProvince && city == hoveredCity) return;
+
+            bool highlightChanged = country != hoveredCountry || province != hoveredProvince;
+            hoveredCountry = country;
+            hoveredProvince = province;
+            hoveredCity = city;
+            if (highlightChanged) MarkDirty(ref hoverDirty);
+            HoverChanged?.Invoke();
+        }
+
+        public void ClearHover()
+        {
+            SetHover(-1);
+        }
+
+        /// <summary>Selects a whole country by index. Pass -1 to clear the selection.</summary>
+        public void SelectCountry(int country)
+        {
+            if (geometry == null || country < 0 || country >= data.Count) country = -1;
+            ApplySelection(country, -1);
         }
 
         /// <summary>Selects a country by id, such as "FRA". Returns false when no country has that id.</summary>
-        public bool Select(string countryId)
+        public bool SelectCountry(string countryId)
         {
             int index = data != null ? data.IndexOf(countryId) : -1;
             if (index < 0) return false;
-            Select(index);
+            SelectCountry(index);
+            return true;
+        }
+
+        /// <summary>Selects a single province by index. Pass -1 to clear the selection.</summary>
+        public void SelectProvince(int province)
+        {
+            if (geometry == null || province < 0 || province >= geometry.ProvinceCount)
+            {
+                ApplySelection(-1, -1);
+                return;
+            }
+
+            ApplySelection(territory.OwnerOf(province), province);
+        }
+
+        /// <summary>Selects a province by id, such as "FRA-2000". Returns false when no province has that id.</summary>
+        public bool SelectProvince(string provinceId)
+        {
+            int index = data != null ? data.IndexOfProvince(provinceId) : -1;
+            if (index < 0) return false;
+            SelectProvince(index);
             return true;
         }
 
         public void ClearSelection()
         {
-            Select(-1);
+            ApplySelection(-1, -1);
         }
 
-        void ApplySelection(int country)
+        void ApplySelection(int country, int province)
         {
-            selected = country;
-            if (selected >= 0)
+            if (country == selectedCountry && province == selectedProvince) return;
+
+            selectedCountry = country;
+            selectedProvince = province;
+            MarkDirty(ref selectionDirty);
+            MarkDirty(ref hoverDirty);
+            SelectionChanged?.Invoke();
+        }
+
+        // ---- Ownership ------------------------------------------------------------------------------
+
+        void OnOwnerChanged(int province, int previous, int current)
+        {
+            MapMeshBuilder.PaintProvince(geometry, province, countryColors[current], fillColors);
+            fillDirty = true;
+
+            arcScratch.Clear();
+            geometry.GetProvinceArcs(province, arcScratch);
+            foreach (int arc in arcScratch) StyleBorder(arc);
+            bordersDirty = true;
+
+            bool selectionMoved = false;
+            if (selectedProvince == province)
             {
-                MapMeshBuilder.BuildCountryFill(geometry, selected, selectedMesh);
-                MapMeshBuilder.BuildLines(geometry, kind => kind != EdgeKind.Seam, selected, outlineMesh);
+                selectedCountry = current;
+                selectionMoved = true;
+            }
+            else if (selectedProvince < 0 && (selectedCountry == previous || selectedCountry == current))
+            {
+                selectionDirty = true;
             }
 
-            SetActive(selectedObjects, selected >= 0);
-            RefreshHover();
+            if (hoveredProvince == province) hoveredCountry = current;
+            else if (hoveredProvince < 0 && (hoveredCountry == previous || hoveredCountry == current)) hoverDirty = true;
+
+            if (!Application.isPlaying) Flush();
+
+            OwnerChanged?.Invoke(province, previous, current);
+            if (selectionMoved) SelectionChanged?.Invoke();
         }
 
-        void RefreshHover()
+        /// <summary>Sets which style an arc of the border mesh is drawn in, from who holds each side now.</summary>
+        void StyleBorder(int arcIndex)
         {
-            // The selected country is already highlighted, so hovering it adds nothing.
-            bool show = hovered >= 0 && hovered != selected && geometry != null;
-            if (show) MapMeshBuilder.BuildCountryFill(geometry, hovered, hoverMesh);
-            SetActive(hoverObjects, show);
+            int start = borderVertexStart[arcIndex];
+            int end = borderVertexStart[arcIndex + 1];
+            if (start == end) return;
+
+            Color32 lineStyle = territory.IsCountryBorder(geometry.Arcs[arcIndex]) ? MapMeshBuilder.MainLine : MapMeshBuilder.SecondaryLine;
+            for (int v = start; v < end; v++) borderStyles[v] = lineStyle;
+        }
+
+        // ---- Drawing --------------------------------------------------------------------------------
+
+        void MarkDirty(ref bool flag)
+        {
+            flag = true;
+
+            // Outside play mode nothing ticks reliably, so changes are applied on the spot.
+            if (!Application.isPlaying) Flush();
+        }
+
+        /// <summary>Pushes pending changes to the meshes. Called once a frame; several changes cost one update.</summary>
+        void Flush()
+        {
+            if (geometry == null) return;
+
+            if (fillDirty)
+            {
+                fillDirty = false;
+                fillMesh.SetColors(fillColors);
+            }
+
+            if (bordersDirty)
+            {
+                bordersDirty = false;
+                borderMesh.SetColors(borderStyles);
+            }
+
+            if (selectionDirty)
+            {
+                selectionDirty = false;
+                bool show = selectedCountry >= 0 && CollectSet(selectedCountry, selectedProvince);
+                if (show)
+                {
+                    MapMeshBuilder.BuildProvinceFill(geometry, listScratch, selectedMesh);
+                    BuildOutline(outlineMesh);
+                }
+
+                SetActive(selectedObjects, show);
+            }
+
+            if (hoverDirty)
+            {
+                hoverDirty = false;
+
+                // What is selected is already highlighted, so hovering it adds nothing.
+                bool show = hoveredCountry >= 0 &&
+                            !(hoveredCountry == selectedCountry && hoveredProvince == selectedProvince) &&
+                            CollectSet(hoveredCountry, hoveredProvince);
+                if (show) MapMeshBuilder.BuildProvinceFill(geometry, listScratch, hoverMesh);
+                SetActive(hoverObjects, show);
+            }
+        }
+
+        /// <summary>Fills the scratch list with one province, or with all of a country's. Returns false when there are none.</summary>
+        bool CollectSet(int country, int province)
+        {
+            listScratch.Clear();
+            if (province >= 0) listScratch.Add(province);
+            else listScratch.AddRange(territory.ProvincesOf(country));
+            return listScratch.Count > 0;
+        }
+
+        void BuildOutline(Mesh target)
+        {
+            foreach (int province in listScratch) setScratch[province] = true;
+            MapMeshBuilder.BuildOutline(geometry, listScratch, setScratch, target);
+            foreach (int province in listScratch) setScratch[province] = false;
         }
 
         void OnBeginCameraRendering(ScriptableRenderContext context, Camera camera)
         {
             if (geometry == null) return;
 
-            // Lines are sized in pixels, so the line shader needs to know how big a pixel is for this camera.
+            // Lines and dots are sized in pixels, so their shaders need to know how big a pixel is for this camera.
             float pixelHeight = Mathf.Max(1, camera.pixelHeight);
             float viewHeight;
             if (camera.orthographic)
@@ -258,6 +549,14 @@ namespace GrandStrat.Map
 
             Shader.SetGlobalFloat(UnitsPerPixelId, viewHeight / pixelHeight);
             Shader.SetGlobalFloat(LineScaleId, pixelHeight / 1080f);
+
+            // Detail comes in as the view closes in.
+            Shader.SetGlobalFloat(ProvinceFadeId, style.ProvinceVisibility(viewHeight));
+            Shader.SetGlobalVector(CityTierFadeId, new Vector4(
+                style.CityTierVisibility(1, viewHeight),
+                style.CityTierVisibility(2, viewHeight),
+                style.CityTierVisibility(3, viewHeight),
+                style.CityTierVisibility(4, viewHeight)));
         }
 
         Material NewMaterial(Shader shader, string materialName, Color color)
@@ -269,8 +568,15 @@ namespace GrandStrat.Map
 
         Material NewLineMaterial(string materialName, Color color, float width)
         {
+            return NewLineMaterial(materialName, color, width, color, width);
+        }
+
+        Material NewLineMaterial(string materialName, Color color, float width, Color secondaryColor, float secondaryWidth)
+        {
             Material material = NewMaterial(style.lineShader, materialName, color);
             material.SetFloat(WidthId, width);
+            material.SetColor(SecondaryColorId, secondaryColor);
+            material.SetFloat(SecondaryWidthId, secondaryWidth);
             return material;
         }
 
@@ -319,12 +625,20 @@ namespace GrandStrat.Map
             foreach (UnityEngine.Object item in owned) DestroyNow(item);
             owned.Clear();
 
+            if (territory != null) territory.OwnerChanged -= OnOwnerChanged;
+
             generatedRoot = null;
             geometry = null;
-            hoverMesh = selectedMesh = outlineMesh = null;
-            hoverMaterial = selectedMaterial = outlineMaterial = null;
-            hovered = -1;
-            selected = -1;
+            territory = null;
+            fillMesh = borderMesh = hoverMesh = selectedMesh = outlineMesh = null;
+            countryColors = null;
+            fillColors = null;
+            borderStyles = null;
+            borderVertexStart = null;
+            cityPoints = Array.Empty<Vector2>();
+            fillDirty = bordersDirty = hoverDirty = selectionDirty = false;
+            hoveredCountry = hoveredProvince = hoveredCity = -1;
+            selectedCountry = selectedProvince = -1;
         }
 
         static void DestroyNow(UnityEngine.Object item)

@@ -11,43 +11,62 @@ namespace GrandStrat.Map
         /// <summary>Longest a line corner may stick out, as a multiple of half the line width.</summary>
         const float MiterLimit = 2.5f;
 
-        /// <summary>One mesh with every country's fill, coloured per vertex.</summary>
-        public static Mesh BuildFill(MapGeometry geometry, IReadOnlyList<Color> countryColors, Mesh target = null)
+        /// <summary>Vertex colour for a line drawn in the line shader's main style.</summary>
+        public static readonly Color32 MainLine = new Color32(255, 255, 255, 255);
+
+        /// <summary>Vertex colour for a line drawn in the line shader's secondary style.</summary>
+        public static readonly Color32 SecondaryLine = new Color32(0, 0, 0, 255);
+
+        /// <summary>
+        /// One mesh with every province's fill. Its vertices are <see cref="MapGeometry.Points"/>, in
+        /// order, so a province's colour can be changed later by rewriting its range of
+        /// <paramref name="vertexColors"/> and setting the colours again.
+        /// </summary>
+        public static Mesh BuildFill(MapGeometry geometry, Color[] vertexColors, Mesh target = null)
         {
             Mesh mesh = Prepare(target, "Map Fill");
 
             Vector2[] points = geometry.Points;
             var vertices = new Vector3[points.Length];
-            var colors = new Color[points.Length];
-            for (int c = 0; c < geometry.Countries.Length; c++)
-            {
-                CountryShape shape = geometry.Countries[c];
-                Color color = countryColors[c];
-                for (int i = shape.firstPoint; i < shape.firstPoint + shape.pointCount; i++)
-                {
-                    vertices[i] = points[i];
-                    colors[i] = color;
-                }
-            }
+            for (int i = 0; i < points.Length; i++) vertices[i] = points[i];
 
             mesh.SetVertices(vertices);
-            mesh.SetColors(colors);
+            mesh.SetColors(vertexColors);
             mesh.SetIndices(geometry.Triangles, MeshTopology.Triangles, 0, true);
             return mesh;
         }
 
-        /// <summary>The fill of a single country, uncoloured. Used for hover and selection overlays.</summary>
-        public static Mesh BuildCountryFill(MapGeometry geometry, int country, Mesh target = null)
+        /// <summary>Writes one colour over a province's vertices in a fill mesh's colour array.</summary>
+        public static void PaintProvince(MapGeometry geometry, int province, Color color, Color[] vertexColors)
         {
-            Mesh mesh = Prepare(target, "Country Fill");
-            if (country < 0 || country >= geometry.Countries.Length) return mesh;
+            ProvinceShape shape = geometry.Provinces[province];
+            int end = shape.firstPoint + shape.pointCount;
+            for (int i = shape.firstPoint; i < end; i++) vertexColors[i] = color;
+        }
 
-            CountryShape shape = geometry.Countries[country];
-            var vertices = new Vector3[shape.pointCount];
-            for (int i = 0; i < shape.pointCount; i++) vertices[i] = geometry.Points[shape.firstPoint + i];
+        /// <summary>The fill of a set of provinces, uncoloured. Used for hover and selection overlays.</summary>
+        public static Mesh BuildProvinceFill(MapGeometry geometry, IReadOnlyList<int> provinces, Mesh target = null)
+        {
+            Mesh mesh = Prepare(target, "Province Fill");
 
-            var indices = new int[shape.indexCount];
-            for (int i = 0; i < shape.indexCount; i++) indices[i] = geometry.Triangles[shape.firstIndex + i] - shape.firstPoint;
+            int vertexCount = 0, indexCount = 0;
+            for (int i = 0; i < provinces.Count; i++)
+            {
+                ProvinceShape shape = geometry.Provinces[provinces[i]];
+                vertexCount += shape.pointCount;
+                indexCount += shape.indexCount;
+            }
+
+            var vertices = new Vector3[vertexCount];
+            var indices = new int[indexCount];
+            int vertex = 0, index = 0;
+            for (int i = 0; i < provinces.Count; i++)
+            {
+                ProvinceShape shape = geometry.Provinces[provinces[i]];
+                int shift = vertex - shape.firstPoint;
+                for (int k = 0; k < shape.pointCount; k++) vertices[vertex++] = geometry.Points[shape.firstPoint + k];
+                for (int k = 0; k < shape.indexCount; k++) indices[index++] = geometry.Triangles[shape.firstIndex + k] + shift;
+            }
 
             mesh.SetVertices(vertices);
             mesh.SetIndices(indices, MeshTopology.Triangles, 0, true);
@@ -55,40 +74,179 @@ namespace GrandStrat.Map
         }
 
         /// <summary>
-        /// Lines along the ring edges that <paramref name="include"/> accepts.
+        /// Lines along the arcs that <paramref name="include"/> accepts, each arc drawn on its own.
         ///
         /// Each line is a strip of quads whose vertices sit on the centre line and carry, in UV0, the
         /// direction to push them sideways (xy) and which side they are on (z). The line shader does
         /// the pushing in screen pixels, so lines keep their width at any zoom.
         /// </summary>
-        /// <param name="country">Restrict to one country's rings, or -1 for the whole map.</param>
-        public static Mesh BuildLines(MapGeometry geometry, Func<EdgeKind, bool> include, int country = -1, Mesh target = null)
+        /// <param name="arcVertexStart">
+        /// If given (one entry per arc, plus one), filled with where each arc's vertices start in the
+        /// mesh, so a caller can restyle single arcs through the vertex colours.
+        /// </param>
+        public static Mesh BuildArcLines(MapGeometry geometry, Func<int, bool> include, Mesh target = null, int[] arcVertexStart = null)
         {
             Mesh mesh = Prepare(target, "Map Lines");
             var buffers = new LineBuffers();
+            var run = new List<Vector2>(256);
 
-            int firstPolygon = 0;
-            int polygonEnd = geometry.Polygons.Length;
-            if (country >= 0)
+            for (int a = 0; a < geometry.Arcs.Length; a++)
             {
-                if (country >= geometry.Countries.Length) return mesh;
-                firstPolygon = geometry.Countries[country].firstPolygon;
-                polygonEnd = firstPolygon + geometry.Countries[country].polygonCount;
+                if (arcVertexStart != null) arcVertexStart[a] = buffers.vertices.Count;
+                if (!include(a)) continue;
+
+                ArcInfo arc = geometry.Arcs[a];
+                run.Clear();
+                for (int i = 0; i < arc.pointCount; i++) run.Add(geometry.ArcPoints[arc.firstPoint + i]);
+                AddRun(run, buffers);
             }
 
-            var run = new List<Vector2>(256);
-            for (int p = firstPolygon; p < polygonEnd; p++)
+            if (arcVertexStart != null) arcVertexStart[geometry.Arcs.Length] = buffers.vertices.Count;
+
+            buffers.Apply(mesh);
+            return mesh;
+        }
+
+        /// <summary>
+        /// The outline of a set of provinces: the arcs with the set on one side only, joined end to
+        /// end into continuous lines so corners are mitred all the way round.
+        /// </summary>
+        /// <param name="inSet">Marks the provinces in the set. Indexed by province.</param>
+        /// <param name="provinces">The same provinces as a list.</param>
+        public static Mesh BuildOutline(MapGeometry geometry, IReadOnlyList<int> provinces, bool[] inSet, Mesh target = null)
+        {
+            Mesh mesh = Prepare(target, "Map Outline");
+            var buffers = new LineBuffers();
+
+            // The arcs on the edge of the set, and which of them meet at each point.
+            var edge = new List<int>();
+            var arcScratch = new List<int>();
+            for (int i = 0; i < provinces.Count; i++)
             {
-                PolygonInfo polygon = geometry.Polygons[p];
-                for (int r = polygon.firstRing; r < polygon.firstRing + polygon.ringCount; r++)
+                arcScratch.Clear();
+                geometry.GetProvinceArcs(provinces[i], arcScratch);
+                foreach (int a in arcScratch)
                 {
-                    AddRing(geometry, geometry.Rings[r], include, run, buffers);
+                    ArcInfo arc = geometry.Arcs[a];
+                    if (arc.seam) continue;
+                    if (arc.right >= 0 && inSet[arc.left] && inSet[arc.right]) continue; // inside the set
+                    edge.Add(a);
                 }
             }
 
-            mesh.SetVertices(buffers.vertices);
-            mesh.SetUVs(0, buffers.extrusions);
-            mesh.SetIndices(buffers.indices, MeshTopology.Triangles, 0, true);
+            var atPoint = new Dictionary<Vector2, List<int>>(edge.Count * 2);
+            var run = new List<Vector2>(256);
+            var used = new HashSet<int>();
+
+            foreach (int a in edge)
+            {
+                ArcInfo arc = geometry.Arcs[a];
+                Vector2 first = geometry.ArcPoints[arc.firstPoint];
+                Vector2 last = geometry.ArcPoints[arc.firstPoint + arc.pointCount - 1];
+                if (first == last)
+                {
+                    // An arc that closes on itself is a whole outline already.
+                    if (!used.Add(a)) continue;
+                    run.Clear();
+                    for (int i = 0; i < arc.pointCount; i++) run.Add(geometry.ArcPoints[arc.firstPoint + i]);
+                    AddRun(run, buffers);
+                    continue;
+                }
+
+                Meet(atPoint, first, a);
+                Meet(atPoint, last, a);
+            }
+
+            foreach (int start in edge)
+            {
+                if (used.Contains(start)) continue;
+
+                // Walk back to where this line begins (or all the way round, if it is a loop)...
+                int current = start;
+                bool forwards = true;
+                for (int guard = edge.Count; guard > 0; guard--)
+                {
+                    Vector2 tail = End(geometry, current, !forwards);
+                    int previous = Other(atPoint, tail, current, used);
+                    if (previous < 0 || previous == start) break;
+                    forwards = End(geometry, previous, true) == tail;
+                    current = previous;
+                }
+
+                // ...then walk it forwards, laying down points.
+                run.Clear();
+                while (true)
+                {
+                    used.Add(current);
+                    ArcInfo arc = geometry.Arcs[current];
+                    for (int i = 0; i < arc.pointCount; i++)
+                    {
+                        Vector2 point = geometry.ArcPoints[arc.firstPoint + (forwards ? i : arc.pointCount - 1 - i)];
+                        if (i > 0 || run.Count == 0) run.Add(point);
+                    }
+
+                    Vector2 head = End(geometry, current, forwards);
+                    int next = Other(atPoint, head, current, used);
+                    if (next < 0) break;
+                    forwards = End(geometry, next, false) == head;
+                    current = next;
+                }
+
+                AddRun(run, buffers);
+            }
+
+            buffers.Apply(mesh);
+            return mesh;
+        }
+
+        /// <summary>
+        /// City markers. Each city is a quad collapsed onto the city's position; the point shader
+        /// opens it out to a dot of a fixed size in pixels. See the shader for what each channel carries.
+        /// </summary>
+        public static Mesh BuildCityDots(IReadOnlyList<CityDefinition> cities, IReadOnlyList<Vector2> points, MapStyle style, Mesh target = null)
+        {
+            Mesh mesh = Prepare(target, "Map Cities");
+
+            int count = cities.Count;
+            var vertices = new Vector3[count * 4];
+            var corners = new Vector4[count * 4];
+            var tiers = new Color32[count * 4];
+            var indices = new int[count * 6];
+
+            // Drawn back to front: the least important first, so the dots that matter end up on top.
+            for (int slot = 0; slot < count; slot++)
+            {
+                int city = count - 1 - slot;
+                CityDefinition definition = cities[city];
+                float size = style.CitySize(definition);
+                float capital = definition.IsNationalCapital ? 1f : 0f;
+                Color32 tier = TierMask(definition.tier);
+
+                int v = slot * 4;
+                for (int corner = 0; corner < 4; corner++)
+                {
+                    vertices[v + corner] = points[city];
+                    tiers[v + corner] = tier;
+                }
+
+                corners[v] = new Vector4(-1f, -1f, size, capital);
+                corners[v + 1] = new Vector4(-1f, 1f, size, capital);
+                corners[v + 2] = new Vector4(1f, 1f, size, capital);
+                corners[v + 3] = new Vector4(1f, -1f, size, capital);
+
+                int t = slot * 6;
+                indices[t] = v;
+                indices[t + 1] = v + 1;
+                indices[t + 2] = v + 2;
+                indices[t + 3] = v;
+                indices[t + 4] = v + 2;
+                indices[t + 5] = v + 3;
+            }
+
+            mesh.SetVertices(vertices);
+            mesh.SetUVs(0, corners);
+            mesh.SetColors(tiers);
+            mesh.SetIndices(indices, MeshTopology.Triangles, 0, true);
             return mesh;
         }
 
@@ -108,6 +266,17 @@ namespace GrandStrat.Map
             return mesh;
         }
 
+        static Color32 TierMask(int tier)
+        {
+            switch (tier)
+            {
+                case 1: return new Color32(255, 0, 0, 0);
+                case 2: return new Color32(0, 255, 0, 0);
+                case 3: return new Color32(0, 0, 255, 0);
+                default: return new Color32(0, 0, 0, 255);
+            }
+        }
+
         static Mesh Prepare(Mesh target, string name)
         {
             if (target == null)
@@ -123,55 +292,61 @@ namespace GrandStrat.Map
             return target;
         }
 
+        static void Meet(Dictionary<Vector2, List<int>> atPoint, Vector2 point, int arc)
+        {
+            if (!atPoint.TryGetValue(point, out List<int> arcs)) atPoint.Add(point, arcs = new List<int>(2));
+            arcs.Add(arc);
+        }
+
+        /// <summary>An arc's last point when walked in the given direction.</summary>
+        static Vector2 End(MapGeometry geometry, int arcIndex, bool forwards)
+        {
+            ArcInfo arc = geometry.Arcs[arcIndex];
+            return geometry.ArcPoints[forwards ? arc.firstPoint + arc.pointCount - 1 : arc.firstPoint];
+        }
+
+        /// <summary>Another arc that meets <paramref name="arc"/> at a point and hasn't been drawn yet, or -1.</summary>
+        static int Other(Dictionary<Vector2, List<int>> atPoint, Vector2 point, int arc, HashSet<int> used)
+        {
+            if (!atPoint.TryGetValue(point, out List<int> arcs)) return -1;
+            foreach (int candidate in arcs)
+            {
+                if (candidate != arc && !used.Contains(candidate)) return candidate;
+            }
+
+            return -1;
+        }
+
         sealed class LineBuffers
         {
             public readonly List<Vector3> vertices = new List<Vector3>();
             public readonly List<Vector3> extrusions = new List<Vector3>();
             public readonly List<int> indices = new List<int>();
+
+            public void Apply(Mesh mesh)
+            {
+                mesh.SetVertices(vertices);
+                mesh.SetUVs(0, extrusions);
+                mesh.SetIndices(indices, MeshTopology.Triangles, 0, true);
+            }
         }
 
-        static void AddRing(MapGeometry geometry, RingInfo ring, Func<EdgeKind, bool> include, List<Vector2> run, LineBuffers buffers)
+        /// <summary>Adds a line through a run of points. A run that ends where it began is drawn as a closed loop.</summary>
+        static void AddRun(List<Vector2> points, LineBuffers buffers)
         {
-            int n = ring.pointCount;
-            int first = ring.firstPoint;
-            Vector2[] points = geometry.Points;
-            byte[] kinds = geometry.EdgeKinds;
-
-            int included = 0;
-            int firstExcluded = -1;
-            for (int k = 0; k < n; k++)
+            // Repeated points have no direction to take a corner from.
+            int write = 0;
+            for (int i = 0; i < points.Count; i++)
             {
-                if (include((EdgeKind)kinds[first + k])) included++;
-                else if (firstExcluded < 0) firstExcluded = k;
+                if (write > 0 && points[i] == points[write - 1]) continue;
+                points[write++] = points[i];
             }
 
-            if (included == 0) return;
+            points.RemoveRange(write, points.Count - write);
 
-            run.Clear();
-            if (included == n)
-            {
-                for (int k = 0; k < n; k++) run.Add(points[first + k]);
-                AddPolyline(run, true, buffers);
-                return;
-            }
-
-            // Start just after an excluded edge, so no run straddles the ring's first point.
-            for (int step = 1; step <= n; step++)
-            {
-                int k = (firstExcluded + step) % n; // the edge from point k to the next point
-                if (include((EdgeKind)kinds[first + k]))
-                {
-                    if (run.Count == 0) run.Add(points[first + k]);
-                    run.Add(points[first + (k + 1) % n]);
-                }
-                else if (run.Count > 0)
-                {
-                    AddPolyline(run, false, buffers);
-                    run.Clear();
-                }
-            }
-
-            if (run.Count > 0) AddPolyline(run, false, buffers);
+            bool closed = points.Count > 3 && points[0] == points[points.Count - 1];
+            if (closed) points.RemoveAt(points.Count - 1);
+            AddPolyline(points, closed, buffers);
         }
 
         static void AddPolyline(List<Vector2> points, bool closed, LineBuffers buffers)

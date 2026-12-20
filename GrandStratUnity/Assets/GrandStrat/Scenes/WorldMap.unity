@@ -155,6 +155,13 @@ MonoBehaviour:
   minLabelSize: 10
   maxLabelSize: 30
   smallCountryZoom: 48
+  minProvinceLabelSize: 10
+  maxProvinceLabelSize: 14
+  maxProvinceLabels: 70
+  maxCityLabels: 90
+  countryCityRows: 6
+  provinceCityRows: 8
+  cityViewHeight: 14
 --- !u!114 &1317686598
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -229,6 +236,7 @@ MonoBehaviour:
   hud: {fileID: 1317686598}
   clickTolerance: 5
   keyboardZoomSpeed: 6
+  cityReach: 9
 --- !u!114 &1631064662
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -293,7 +301,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GrandStrat.Runtime::GrandStrat.Map.MapCameraController
   map: {fileID: 1631064662}
-  minViewHeight: 5
+  minViewHeight: 2.5
   zoomStep: 0.15
   smoothing: 14
   panSpeed: 0.9

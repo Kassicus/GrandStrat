@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GrandStrat.EditorTools;
 using GrandStrat.Map;
 using NUnit.Framework;
@@ -13,6 +14,7 @@ namespace GrandStrat.Tests
     {
         WorldMapData data;
         MapGeometry geometry;
+        Territory territory;
 
         [OneTimeSetUp]
         public void Load()
@@ -20,24 +22,49 @@ namespace GrandStrat.Tests
             data = AssetDatabase.LoadAssetAtPath<WorldMapData>(NaturalEarthImporter.DataAssetPath);
             Assert.IsNotNull(data, "No baked map. Run GrandStrat > World Map > Rebuild Map Data.");
             geometry = data.LoadGeometry();
+            territory = data.CreateTerritory(geometry);
         }
 
         int Pick(float longitude, float latitude)
         {
-            return MapPicker.PickCountry(geometry, MapProjection.Project(longitude, latitude));
+            return MapPicker.PickProvince(geometry, MapProjection.Project(longitude, latitude));
         }
 
-        string PickId(float longitude, float latitude)
+        string CountryAt(float longitude, float latitude)
         {
-            int index = Pick(longitude, latitude);
-            return index >= 0 ? data[index].id : null;
+            int province = Pick(longitude, latitude);
+            return province >= 0 ? data[data.provinces[province].country].id : null;
+        }
+
+        string ProvinceAt(float longitude, float latitude)
+        {
+            int province = Pick(longitude, latitude);
+            return province >= 0 ? data.provinces[province].name : null;
+        }
+
+        List<string> NeighborsOf(string id)
+        {
+            var neighbors = new List<int>();
+            territory.GetNeighbors(data.IndexOf(id), neighbors);
+            return neighbors.ConvertAll(index => data[index].id);
+        }
+
+        CityDefinition City(string name, string country)
+        {
+            int index = data.IndexOf(country);
+            CityDefinition city = data.cities.Find(c => c.name == name && data.provinces[c.province].country == index);
+            Assert.IsNotNull(city, $"{name} ({country}) is not on the map.");
+            return city;
         }
 
         [Test]
-        public void World_HasItsCountries()
+        public void World_HasItsCountriesProvincesAndCities()
         {
             Assert.GreaterOrEqual(data.Count, 240);
-            Assert.AreEqual(data.Count, geometry.CountryCount);
+            Assert.That(data.provinces.Count, Is.InRange(3000, 4500));
+            Assert.That(data.cities.Count, Is.InRange(4000, 6000));
+            Assert.AreEqual(data.provinces.Count, geometry.ProvinceCount);
+            StringAssert.Contains("Natural Earth", data.source);
 
             var ids = new HashSet<string>();
             foreach (CountryDefinition country in data.countries)
@@ -47,10 +74,49 @@ namespace GrandStrat.Tests
                 Assert.IsTrue(ids.Add(country.id), $"{country.id} appears twice.");
             }
 
+            ids.Clear();
+            foreach (ProvinceDefinition province in data.provinces)
+            {
+                Assert.IsNotEmpty(province.id);
+                Assert.IsNotEmpty(province.name, province.id);
+                Assert.IsNotNull(province.type, province.id);
+                Assert.IsTrue(ids.Add(province.id), $"{province.id} appears twice.");
+            }
+
             foreach (string id in new[] { "FRA", "USA", "CHN", "RUS", "BRA", "IND", "ZAF", "AUS", "JPN", "DEU", "GBR", "ATA" })
             {
                 Assert.IsNotNull(data.Find(id), id);
             }
+        }
+
+        [Test]
+        public void EveryCountry_HasProvinces_ListedTogether()
+        {
+            int previous = 0;
+            foreach (ProvinceDefinition province in data.provinces)
+            {
+                Assert.That(province.country, Is.InRange(0, data.Count - 1), province.id);
+                Assert.GreaterOrEqual(province.country, previous, $"{province.id} is out of order.");
+                previous = province.country;
+            }
+
+            for (int c = 0; c < data.Count; c++)
+            {
+                Assert.Greater(territory.ProvincesOf(c).Count, 0, $"{data[c].id} has no provinces.");
+            }
+        }
+
+        [TestCase("USA", 52)]   // the states, the District of Columbia and the minor outlying islands
+        [TestCase("DEU", 16)]
+        [TestCase("CAN", 13)]
+        [TestCase("AUS", 11)]
+        [TestCase("JPN", 47)]
+        [TestCase("LUX", 1)]    // too small to split
+        [TestCase("MCO", 1)]
+        [TestCase("ATA", 1)]
+        public void ProvinceCount(string id, int expected)
+        {
+            Assert.AreEqual(expected, territory.ProvincesOf(data.IndexOf(id)).Count);
         }
 
         [TestCase(2.35f, 48.85f, "FRA")]      // Paris
@@ -67,85 +133,120 @@ namespace GrandStrat.Tests
         [TestCase(0f, -85f, "ATA")]
         public void Point_OnLand_PicksItsCountry(float longitude, float latitude, string expected)
         {
-            Assert.AreEqual(expected, PickId(longitude, latitude));
+            Assert.AreEqual(expected, CountryAt(longitude, latitude));
+        }
+
+        [TestCase(-99f, 31f, "Texas")]
+        [TestCase(-150f, 64f, "Alaska")]
+        [TestCase(-155.5f, 19.6f, "Hawaii")]
+        [TestCase(-85f, 50f, "Ontario")]
+        [TestCase(11.5f, 48.8f, "Bavaria")]
+        [TestCase(146f, -32f, "New South Wales")]
+        [TestCase(142.8f, 43.4f, "Hokkaidō")]
+        [TestCase(-46.6f, -23.5f, "São Paulo")]
+        [TestCase(37.6f, 55.75f, "Moscow")]
+        [TestCase(-0.12f, 51.5f, "Greater London")]             // the United Kingdom's counties are merged into its regions
+        [TestCase(103.82f, 1.35f, "Singapore")]                 // a country too small to split
+        [TestCase(0f, -85f, "Antarctica")]
+        [TestCase(-77.04f, 38.9f, "District of Columbia")]      // the source's English name is "Washington", like the state
+        [TestCase(12.3f, 55.93f, "Hovedstaden")]                // the source's English name is "Denmark"
+        [TestCase(2.35f, 48.85f, "Paris")]                      // Paris itself is tiny; the province is named for it all the same
+        [TestCase(36.29f, 33.51f, "Damascus")]
+        public void Point_OnLand_PicksItsProvince(float longitude, float latitude, string expected)
+        {
+            Assert.AreEqual(expected, ProvinceAt(longitude, latitude));
         }
 
         [TestCase(-40f, 30f)]   // North Atlantic
         [TestCase(-140f, 0f)]   // Pacific
         [TestCase(80f, -30f)]   // Indian Ocean
         [TestCase(0f, 88f)]     // Arctic Ocean
+        [TestCase(51f, 42f)]    // Caspian Sea
         public void Point_AtSea_PicksNothing(float longitude, float latitude)
         {
-            Assert.IsNull(PickId(longitude, latitude));
+            Assert.AreEqual(-1, Pick(longitude, latitude));
         }
 
         [Test]
-        public void EveryCountry_HasAShapeThatCoversItsOutline()
+        public void EveryProvince_HasAShapeThatCoversItsOutline()
         {
-            for (int c = 0; c < geometry.CountryCount; c++)
+            for (int v = 0; v < geometry.ProvinceCount; v++)
             {
-                CountryShape shape = geometry.Countries[c];
-                Assert.Greater(shape.polygonCount, 0, data[c].id);
-                Assert.Greater(shape.indexCount, 0, data[c].id);
+                string id = data.provinces[v].id;
+                ProvinceShape shape = geometry.Provinces[v];
+                Assert.Greater(shape.polygonCount, 0, id);
+                Assert.Greater(shape.indexCount, 0, id);
 
                 double outline = 0;
                 for (int p = shape.firstPolygon; p < shape.firstPolygon + shape.polygonCount; p++)
                 {
                     PolygonInfo polygon = geometry.Polygons[p];
+                    Assert.AreEqual(v, polygon.province, id);
                     for (int r = polygon.firstRing; r < polygon.firstRing + polygon.ringCount; r++)
                     {
-                        double ring = Math.Abs(RingArea(geometry.Rings[r]));
+                        Assert.GreaterOrEqual(geometry.Rings[r].pointCount, 3, id);
+                        double ring = Math.Abs(TestShapes.RingArea(geometry, geometry.Rings[r]));
                         outline += geometry.Rings[r].isHole ? -ring : ring;
                     }
                 }
 
-                double filled = 0;
-                for (int i = shape.firstIndex; i < shape.firstIndex + shape.indexCount; i += 3)
-                {
-                    Vector2 a = geometry.Points[geometry.Triangles[i]];
-                    Vector2 b = geometry.Points[geometry.Triangles[i + 1]];
-                    Vector2 d = geometry.Points[geometry.Triangles[i + 2]];
-                    filled += Math.Abs(((double)b.x - a.x) * ((double)d.y - a.y) - ((double)d.x - a.x) * ((double)b.y - a.y)) * 0.5;
-                }
-
-                Assert.AreEqual(outline, filled, Math.Max(outline * 1e-3, 1e-6), $"{data[c].id}: the triangles don't match the outline.");
+                double filled = TestShapes.TriangleArea(geometry, shape.firstIndex, shape.indexCount, shape.firstPoint, shape.pointCount);
+                Assert.AreEqual(outline, filled, Math.Max(outline * 1e-3, 1e-6), $"{id}: the triangles don't match the outline.");
             }
-        }
-
-        double RingArea(RingInfo ring)
-        {
-            double sum = 0;
-            int end = ring.firstPoint + ring.pointCount;
-            for (int i = ring.firstPoint, j = end - 1; i < end; j = i, i++)
-            {
-                Vector2 a = geometry.Points[j];
-                Vector2 b = geometry.Points[i];
-                sum += (double)a.x * b.y - (double)b.x * a.y;
-            }
-
-            return sum * 0.5;
         }
 
         [Test]
-        public void Neighbors_AreMutual_AndMatchGeography()
+        public void Borders_AreSharedByTheProvincesEitherSide()
         {
-            foreach (CountryDefinition country in data.countries)
+            int count = geometry.ProvinceCount;
+            var coastal = new bool[count];
+            int borders = 0;
+            foreach (ArcInfo arc in geometry.Arcs)
             {
-                CollectionAssert.DoesNotContain(country.neighbors, country.id);
-                foreach (string neighbor in country.neighbors)
-                {
-                    CountryDefinition other = data.Find(neighbor);
-                    Assert.IsNotNull(other, $"{country.id} borders unknown {neighbor}.");
-                    CollectionAssert.Contains(other.neighbors, country.id, $"{neighbor} should border {country.id} back.");
-                }
+                Assert.That(arc.left, Is.InRange(0, count - 1));
+                Assert.That(arc.right, Is.InRange(-1, count - 1));
+                Assert.AreNotEqual(arc.left, arc.right);
+                Assert.GreaterOrEqual(arc.pointCount, 2);
+                if (arc.IsInterior) borders++;
+                if (arc.IsCoast) coastal[arc.left] = true;
             }
 
-            CollectionAssert.IsSupersetOf(data.Find("FRA").neighbors, new[] { "DEU", "ESP", "ITA", "BEL", "CHE", "BRA" });
-            CollectionAssert.AreEquivalent(new[] { "ESP" }, data.Find("PRT").neighbors);
-            CollectionAssert.AreEquivalent(new[] { "ZAF" }, data.Find("LSO").neighbors);
-            CollectionAssert.AreEquivalent(new[] { "CAN", "MEX" }, data.Find("USA").neighbors);
-            CollectionAssert.IsEmpty(data.Find("ISL").neighbors);
-            CollectionAssert.IsEmpty(data.Find("AUS").neighbors);
+            Assert.Greater(borders, count, "A map of this many provinces has more borders than provinces.");
+
+            var fromArcs = new List<int>();
+            for (int p = 0; p < count; p++)
+            {
+                ProvinceDefinition province = data.provinces[p];
+                territory.GetNeighborProvinces(p, fromArcs);
+
+                CollectionAssert.AreEqual(fromArcs, province.neighbors, province.id);
+                CollectionAssert.DoesNotContain(province.neighbors, p, province.id);
+                Assert.AreEqual(coastal[p], province.coastal, province.id);
+                foreach (int neighbor in province.neighbors)
+                {
+                    CollectionAssert.Contains(data.provinces[neighbor].neighbors, p, $"{data.provinces[neighbor].id} should border {province.id} back.");
+                }
+            }
+        }
+
+        [Test]
+        public void CountryNeighbors_MatchGeography()
+        {
+            CollectionAssert.IsSupersetOf(NeighborsOf("FRA"), new[] { "DEU", "ESP", "ITA", "BEL", "CHE", "BRA" });
+            CollectionAssert.AreEquivalent(new[] { "ESP" }, NeighborsOf("PRT"));
+            CollectionAssert.AreEquivalent(new[] { "ZAF" }, NeighborsOf("LSO"));
+            CollectionAssert.AreEquivalent(new[] { "CAN", "MEX" }, NeighborsOf("USA"));
+            CollectionAssert.AreEquivalent(new[] { "CHN", "KOR", "RUS" }, NeighborsOf("PRK"));
+            CollectionAssert.IsEmpty(NeighborsOf("ISL"));
+            CollectionAssert.IsEmpty(NeighborsOf("AUS"));
+
+            foreach (CountryDefinition country in data.countries)
+            {
+                foreach (string neighbor in NeighborsOf(country.id))
+                {
+                    CollectionAssert.Contains(NeighborsOf(neighbor), country.id, $"{neighbor} should border {country.id} back.");
+                }
+            }
         }
 
         [TestCase("RUS", 17.1e6)]
@@ -155,9 +256,36 @@ namespace GrandStrat.Tests
         [TestCase("KAZ", 2.72e6)]
         [TestCase("DEU", 0.357e6)]
         [TestCase("JPN", 0.378e6)]
-        public void Area_IsCloseToTheRealFigure(string id, double squareKilometres)
+        public void CountryArea_IsCloseToTheRealFigure(string id, double squareKilometres)
         {
             Assert.AreEqual(squareKilometres, data.Find(id).areaKm2, squareKilometres * 0.04);
+        }
+
+        [TestCase("USA-3536", "Texas", 695.7e3)]
+        [TestCase("DEU-1591", "Bavaria", 70.55e3)]
+        [TestCase("AUS-2654", "New South Wales", 801.2e3)]
+        [TestCase("CAN-682", "Ontario", 1076.4e3)]
+        public void ProvinceArea_IsCloseToTheRealFigure(string id, string name, double squareKilometres)
+        {
+            ProvinceDefinition province = data.FindProvince(id);
+
+            Assert.IsNotNull(province, id);
+            Assert.AreEqual(name, province.name);
+            Assert.AreEqual(squareKilometres, province.areaKm2, squareKilometres * 0.04);
+        }
+
+        [Test]
+        public void ACountrysArea_IsThatOfItsProvinces()
+        {
+            for (int c = 0; c < data.Count; c++)
+            {
+                Assert.AreEqual(territory.AreaOf(c), data[c].areaKm2, 1.0, data[c].id);
+            }
+
+            foreach (ProvinceDefinition province in data.provinces)
+            {
+                Assert.GreaterOrEqual(province.areaKm2, 0, province.id);
+            }
         }
 
         [TestCase("FRA", "Paris")]
@@ -167,14 +295,114 @@ namespace GrandStrat.Tests
         [TestCase("ZAF", "Pretoria")]
         [TestCase("SDS", "Juba")]
         [TestCase("AUS", "Canberra")]
-        public void Capital_IsKnown(string id, string capital)
+        [TestCase("USA", "Washington, D.C.")]
+        [TestCase("CYP", "Nicosia")]
+        [TestCase("CYN", "North Nicosia")]    // the other half of the same city, and a city of its own on the map
+        public void Capital_IsACityInItsOwnCountry(string id, string capital)
         {
-            CountryDefinition country = data.Find(id);
+            int index = data.IndexOf(id);
+            CountryDefinition country = data[index];
 
             Assert.AreEqual(capital, country.capital);
             Assert.IsTrue(country.hasCapitalLocation);
-            Assert.AreEqual(id, PickId(country.capitalLonLat.x, country.capitalLonLat.y) ?? id,
-                "A capital may sit just off the simplified coast, but never inside another country.");
+            Assert.That(country.capitalCity, Is.InRange(0, data.cities.Count - 1));
+
+            CityDefinition city = data.cities[country.capitalCity];
+            Assert.AreEqual(capital, city.name);
+            Assert.AreEqual(index, city.capitalOf);
+            Assert.AreEqual(index, data.provinces[city.province].country);
+            Assert.LessOrEqual(city.tier, 2, "A national capital is always prominent.");
+            Assert.AreEqual(country.capitalCity, data.provinces[city.province].MainCity, "It is its province's main city.");
+        }
+
+        [Test]
+        public void Capitals_AreConsistent()
+        {
+            int onTheMap = 0;
+            for (int c = 0; c < data.Count; c++)
+            {
+                CountryDefinition country = data[c];
+                if (country.capitalCity < 0) continue;
+
+                // The city may go by another name than the capital (the seat of government is sometimes a
+                // district of it), but it is at the same spot.
+                CityDefinition city = data.cities[country.capitalCity];
+                Assert.AreEqual(c, city.capitalOf, country.id);
+                Assert.IsTrue(country.hasCapitalLocation, country.id);
+                Assert.Less((city.lonLat - country.capitalLonLat).magnitude, 0.1f, country.id);
+                Assert.AreEqual(c, data.provinces[city.province].country, $"{country.id}'s capital is in another country's province.");
+                onTheMap++;
+            }
+
+            Assert.GreaterOrEqual(onTheMap, 225);
+            Assert.AreEqual(onTheMap, data.cities.Count(city => city.IsNationalCapital), "No city is the capital of two countries, or of none that knows it.");
+        }
+
+        [Test]
+        public void Cities_AreListedByTheirProvinces()
+        {
+            var listed = new int[data.cities.Count];
+            for (int p = 0; p < data.provinces.Count; p++)
+            {
+                foreach (int city in data.provinces[p].cities)
+                {
+                    Assert.That(city, Is.InRange(0, data.cities.Count - 1), data.provinces[p].id);
+                    Assert.AreEqual(p, data.cities[city].province, data.cities[city].name);
+                    listed[city]++;
+                }
+            }
+
+            int previousTier = 1;
+            for (int i = 0; i < data.cities.Count; i++)
+            {
+                CityDefinition city = data.cities[i];
+                Assert.IsNotEmpty(city.name);
+                Assert.AreEqual(1, listed[i], $"{city.name} should be listed by its province once.");
+                Assert.That(city.tier, Is.InRange(1, WorldMapData.CityTiers), city.name);
+                Assert.GreaterOrEqual(city.tier, previousTier, "Cities are stored most prominent first.");
+                Assert.GreaterOrEqual(city.population, 0, city.name);
+                Assert.That(city.lonLat.x, Is.InRange(-180f, 180f), city.name);
+                Assert.That(city.lonLat.y, Is.InRange(-90f, 90f), city.name);
+                previousTier = city.tier;
+
+                // A city sits in its province, or just off its simplified coast.
+                Rect bounds = geometry.Provinces[city.province].bounds;
+                Vector2 point = MapProjection.Project(city.lonLat);
+                float dx = Mathf.Max(bounds.xMin - point.x, 0f, point.x - bounds.xMax);
+                float dy = Mathf.Max(bounds.yMin - point.y, 0f, point.y - bounds.yMax);
+                Assert.LessOrEqual(dx * dx + dy * dy, 0.5f * 0.5f, $"{city.name} is far from its province.");
+            }
+        }
+
+        [TestCase("New York", "USA", "New York", 1)]
+        [TestCase("Los Angeles", "USA", "California", 1)]
+        [TestCase("Shanghai", "CHN", "Shanghai", 1)]
+        [TestCase("Munich", "DEU", "Bavaria", 3)]
+        [TestCase("Sydney", "AUS", "New South Wales", 2)]
+        [TestCase("Anchorage", "USA", "Alaska", 4)]
+        public void City_IsInItsProvince(string name, string country, string province, int maxTier)
+        {
+            CityDefinition city = City(name, country);
+
+            Assert.AreEqual(province, data.provinces[city.province].name);
+            Assert.LessOrEqual(city.tier, maxTier);
+            Assert.Greater(city.population, 100000);
+        }
+
+        [Test]
+        public void MainCities_LeadTheirProvinces()
+        {
+            Assert.AreEqual("Austin", data.cities[data.FindProvince("USA-3536").MainCity].name, "The seat of government, not the biggest city.");
+            Assert.AreEqual("Munich", data.cities[data.FindProvince("DEU-1591").MainCity].name);
+            Assert.AreEqual("Ottawa", data.cities[data.FindProvince("CAN-682").MainCity].name, "A national capital outranks a provincial one.");
+
+            ProvinceDefinition texas = data.FindProvince("USA-3536");
+            Assert.GreaterOrEqual(texas.cities.Length, 5);
+            for (int i = 2; i < texas.cities.Length; i++)
+            {
+                Assert.GreaterOrEqual(data.cities[texas.cities[i - 1]].population, data.cities[texas.cities[i]].population,
+                    "After the main city, the rest are listed largest first.");
+            }
         }
 
         [Test]
@@ -197,7 +425,7 @@ namespace GrandStrat.Tests
             {
                 Assert.That(country.mapColor, Is.InRange(1, 9), country.id);
                 Assert.GreaterOrEqual(country.population, 0, country.id);
-                Assert.Greater(country.areaKm2, 0, country.id);
+                Assert.GreaterOrEqual(country.areaKm2, 0, country.id);
                 if (!string.IsNullOrEmpty(country.capital)) withCapital++;
             }
 
@@ -212,6 +440,41 @@ namespace GrandStrat.Tests
                 Assert.That(country.labelLonLat.x, Is.InRange(-180f, 180f), country.id);
                 Assert.That(country.labelLonLat.y, Is.InRange(-90f, 90f), country.id);
             }
+
+            for (int p = 0; p < data.provinces.Count; p++)
+            {
+                Vector2 label = MapProjection.Project(data.provinces[p].labelLonLat);
+                Assert.IsTrue(MapPicker.ProvinceContains(geometry, p, label), $"{data.provinces[p].id}: the name would sit outside the province.");
+            }
+        }
+
+        [Test]
+        public void TakingAProvince_RedrawsTheCountries()
+        {
+            int alsace = Pick(7.5f, 48.3f);
+            int france = data.IndexOf("FRA");
+            int germany = data.IndexOf("DEU");
+            Assert.AreEqual(france, territory.OwnerOf(alsace));
+            double franceBefore = territory.AreaOf(france);
+            double germanyBefore = territory.AreaOf(germany);
+
+            try
+            {
+                Assert.IsTrue(territory.SetOwner(alsace, germany));
+
+                Assert.IsTrue(territory.IsOccupied(alsace));
+                Assert.AreEqual(17, territory.ProvincesOf(germany).Count);
+                Assert.AreEqual(franceBefore - data.provinces[alsace].areaKm2, territory.AreaOf(france), 1e-6);
+                Assert.AreEqual(germanyBefore + data.provinces[alsace].areaKm2, territory.AreaOf(germany), 1e-6);
+                CollectionAssert.Contains(NeighborsOf("DEU"), "FRA", "They still share a border, further west.");
+            }
+            finally
+            {
+                territory.Reset();
+            }
+
+            Assert.AreEqual(france, territory.OwnerOf(alsace));
+            Assert.AreEqual(16, territory.ProvincesOf(germany).Count);
         }
     }
 }

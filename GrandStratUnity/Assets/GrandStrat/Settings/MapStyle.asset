@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GrandStrat.Runtime::GrandStrat.Map.MapStyle
   fillShader: {fileID: 4800000, guid: b54c5a198a2ff43cf88a3e8936d45347, type: 3}
   lineShader: {fileID: 4800000, guid: 9caa12dd0c6b248a4854d604c06a1d9a, type: 3}
+  pointShader: {fileID: 4800000, guid: c11329ea835e545c884281db6318c91d, type: 3}
   palette:
   - {r: 0.78431374, g: 0.6431373, b: 0.41568628, a: 1}
   - {r: 0.5254902, g: 0.69803923, b: 0.50980395, a: 1}
@@ -27,10 +28,29 @@ MonoBehaviour:
   colorVariation: 0.08
   ice: {r: 0.89411765, g: 0.91764706, b: 0.93333334, a: 1}
   ocean: {r: 0.11372549, g: 0.18431373, b: 0.27058825, a: 1}
-  borderColor: {r: 0.07, g: 0.09, b: 0.12, a: 0.7}
-  borderWidth: 1.3
+  borderColor: {r: 0.07, g: 0.09, b: 0.12, a: 0.78}
+  borderWidth: 1.5
+  provinceBorderColor: {r: 0.07, g: 0.09, b: 0.12, a: 0.34}
+  provinceBorderWidth: 0.9
   coastColor: {r: 0.05, g: 0.08, b: 0.12, a: 0.85}
   coastWidth: 1.1
+  provinceViewHeight: 62
+  provinceFade: 0.3
+  cityColor: {r: 0.9490196, g: 0.93333334, b: 0.8862745, a: 1}
+  capitalColor: {r: 1, g: 0.8352941, b: 0.41960785, a: 1}
+  cityOutlineColor: {r: 0.07058824, g: 0.09411765, b: 0.13333334, a: 1}
+  cityOutlineWidth: 1.4
+  citySizes:
+  - 8.5
+  - 7.5
+  - 6.5
+  - 5.5
+  capitalSizeBonus: 2.5
+  cityTierViewHeights:
+  - 400
+  - 105
+  - 46
+  - 20
   hoverTint: {r: 1, g: 1, b: 1, a: 0.16}
   selectedTint: {r: 1, g: 1, b: 1, a: 0.24}
   selectionOutlineColor: {r: 1, g: 0.95686275, b: 0.7607843, a: 1}

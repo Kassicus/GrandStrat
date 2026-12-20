@@ -16,7 +16,7 @@ namespace GrandStrat.Map
 
         [Header("Zoom")]
         [Tooltip("Closest zoom, as the height of the view in degrees of latitude at the equator.")]
-        [SerializeField, Min(0.5f)] float minViewHeight = 5f;
+        [SerializeField, Min(0.5f)] float minViewHeight = 2.5f;
         [Tooltip("How much one notch of the scroll wheel zooms. 0.15 changes the view height by about 15%.")]
         [SerializeField, Range(0.02f, 0.5f)] float zoomStep = 0.15f;
 
@@ -37,6 +37,9 @@ namespace GrandStrat.Map
 
         /// <summary>Map units per screen pixel at the current zoom.</summary>
         public float UnitsPerPixel => Camera.orthographicSize * 2f / Mathf.Max(1, Camera.pixelHeight);
+
+        /// <summary>Height of the view in map units at the current zoom. Smaller is closer.</summary>
+        public float ViewHeight => Camera.orthographicSize * 2f;
 
         public WorldMapView Map
         {
@@ -173,12 +176,39 @@ namespace GrandStrat.Map
             targetCenter = center;
         }
 
-        /// <summary>Flies to a country, framing its largest landmass.</summary>
+        /// <summary>Flies to a country, framing the main body of the land it holds now.</summary>
         public void FocusCountry(int country)
         {
-            if (map == null || !map.IsBuilt || country < 0 || country >= map.Geometry.CountryCount) return;
+            if (map == null || !map.IsBuilt || country < 0 || country >= map.Territory.CountryCount) return;
+            if (map.Territory.TryGetFocusBounds(country, out Rect bounds)) Focus(bounds);
+        }
+
+        /// <summary>Flies to a province, framing its largest piece.</summary>
+        public void FocusProvince(int province)
+        {
+            if (map == null || !map.IsBuilt || province < 0 || province >= map.Geometry.ProvinceCount) return;
             MapGeometry geometry = map.Geometry;
-            Focus(geometry.Polygons[geometry.Countries[country].largestPolygon].bounds);
+            ProvinceShape shape = geometry.Provinces[province];
+            if (shape.polygonCount == 0) return;
+
+            // Leave more room than for a country, so the neighbours that give a province its context show too.
+            Focus(geometry.Polygons[shape.largestPolygon].bounds, 2.4f);
+        }
+
+        /// <summary>Flies to whatever is selected: the province if there is one, otherwise the country.</summary>
+        public void FocusSelection()
+        {
+            if (map == null) return;
+            if (map.SelectedProvince >= 0) FocusProvince(map.SelectedProvince);
+            else FocusCountry(map.SelectedCountry);
+        }
+
+        /// <summary>Flies to a map-space point, zooming in to the given view height if the view is wider than that.</summary>
+        public void FocusPoint(Vector2 point, float viewHeight)
+        {
+            targetSize = Mathf.Clamp(Mathf.Min(targetSize, viewHeight * 0.5f), MinSize, MaxSize);
+            point.x = MapProjection.NearestWrappedX(point.x, transform.position.x);
+            targetCenter = point;
         }
 
         /// <summary>Jumps straight to a view without animating.</summary>

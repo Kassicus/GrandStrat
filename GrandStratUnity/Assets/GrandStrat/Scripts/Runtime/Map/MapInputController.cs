@@ -8,8 +8,11 @@ namespace GrandStrat.Map
     /// Turns mouse and keyboard input into map actions.
     ///
     /// Mouse: move to hover, click to select, drag (any button) to pan, scroll to zoom.
-    /// Keyboard: WASD or arrow keys pan, + and - zoom, F frames the selected country, Escape deselects.
+    /// Keyboard: WASD or arrow keys pan, + and - zoom, F frames the selection, Escape deselects.
     /// Input over the HUD is left to the HUD.
+    ///
+    /// From far out the pointer picks whole countries. Once the view is close enough for provinces to
+    /// show (see <see cref="MapStyle.provinceViewHeight"/>), it picks single provinces instead.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class MapInputController : MonoBehaviour
@@ -23,6 +26,8 @@ namespace GrandStrat.Map
         [SerializeField, Min(0f)] float clickTolerance = 5f;
         [Tooltip("Zoom notches per second while + or - is held.")]
         [SerializeField, Min(0.1f)] float keyboardZoomSpeed = 6f;
+        [Tooltip("How close the pointer has to be to a city's dot to be over the city, in pixels at 1080p.")]
+        [SerializeField, Min(1f)] float cityReach = 9f;
 
         bool pressed;        // a press that began on the map is in progress
         bool dragging;       // ... and has moved far enough to be a drag
@@ -34,6 +39,10 @@ namespace GrandStrat.Map
 
         /// <summary>Pointer position in screen pixels, origin bottom-left.</summary>
         public Vector2 PointerPosition { get; private set; }
+
+        /// <summary>True when the view is close enough that the pointer picks provinces rather than whole countries.</summary>
+        public bool PicksProvinces =>
+            map != null && cameraController != null && map.Style != null && map.Style.ShowsProvinces(cameraController.ViewHeight);
 
         public void Configure(WorldMapView mapView, MapCameraController controller, UIDocument hudDocument)
         {
@@ -54,7 +63,7 @@ namespace GrandStrat.Map
         {
             if (dragging && cameraController != null) cameraController.EndDrag();
             pressed = dragging = false;
-            if (map != null) map.SetHovered(-1);
+            if (map != null) map.ClearHover();
         }
 
         void HandleMouse()
@@ -93,7 +102,7 @@ namespace GrandStrat.Map
             if (pressed && !anyHeld)
             {
                 if (dragging) cameraController.EndDrag();
-                else if (pressWasLeft) map.Select(map.PickCountry(cameraController.ScreenToMap(position)));
+                else if (pressWasLeft) Click(position);
 
                 pressed = dragging = false;
             }
@@ -105,7 +114,36 @@ namespace GrandStrat.Map
             }
 
             // No hover highlight while dragging, or while the pointer is on the HUD or off screen.
-            map.SetHovered(onMap && !dragging ? map.PickCountry(cameraController.ScreenToMap(position)) : -1);
+            if (onMap && !dragging)
+            {
+                int province = Pick(position, out int city);
+                if (PicksProvinces) map.SetHover(-1, province, city);
+                else map.SetHover(province >= 0 ? map.Territory.OwnerOf(province) : -1, -1, city);
+            }
+            else
+            {
+                map.ClearHover();
+            }
+        }
+
+        /// <summary>
+        /// Finds the province under a screen position. Pointing at a city's dot counts as pointing at
+        /// the city's province, so a small province can be reached through its city.
+        /// </summary>
+        int Pick(Vector2 screenPosition, out int city)
+        {
+            Vector2 mapPoint = cameraController.ScreenToMap(screenPosition);
+            float reach = cityReach * Mathf.Max(Screen.height / 1080f, 1f) * cameraController.UnitsPerPixel;
+            city = map.PickCity(mapPoint, reach, cameraController.ViewHeight);
+            return city >= 0 ? map.Data.cities[city].province : map.PickProvince(mapPoint);
+        }
+
+        void Click(Vector2 screenPosition)
+        {
+            int province = Pick(screenPosition, out _);
+            if (province < 0) map.ClearSelection();
+            else if (PicksProvinces) map.SelectProvince(province);
+            else map.SelectCountry(map.Territory.OwnerOf(province));
         }
 
         void HandleKeyboard()
@@ -126,7 +164,7 @@ namespace GrandStrat.Map
                 cameraController.ZoomAt(screenCentre, zoom * keyboardZoomSpeed * Time.unscaledDeltaTime);
             }
 
-            if (keyboard.fKey.wasPressedThisFrame && map.SelectedCountry >= 0) cameraController.FocusCountry(map.SelectedCountry);
+            if (keyboard.fKey.wasPressedThisFrame) cameraController.FocusSelection();
             if (keyboard.escapeKey.wasPressedThisFrame) map.ClearSelection();
         }
 

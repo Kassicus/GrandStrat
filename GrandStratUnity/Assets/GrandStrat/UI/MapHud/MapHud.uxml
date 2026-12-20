@@ -3,9 +3,9 @@
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
         <ui:VisualElement name="labelLayer" class="label-layer" picking-mode="Ignore" />
 
-        <ui:VisualElement name="capitalMarker" class="capital-marker hidden" picking-mode="Ignore">
-            <ui:VisualElement class="capital-marker__dot" picking-mode="Ignore" />
-            <ui:Label name="capitalMarkerLabel" class="capital-marker__label" picking-mode="Ignore" />
+        <ui:VisualElement name="cityMarker" class="city-marker hidden" picking-mode="Ignore">
+            <ui:VisualElement class="city-marker__dot" picking-mode="Ignore" />
+            <ui:Label name="cityMarkerLabel" class="city-marker__label" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <ui:VisualElement name="titleBlock" class="title-block" picking-mode="Ignore">
@@ -15,16 +15,16 @@
 
         <ui:VisualElement name="statusBar" class="status-bar" picking-mode="Ignore">
             <ui:Label name="coordinates" class="status-bar__coordinates" picking-mode="Ignore" />
-            <ui:Label text="Drag to pan  ·  Scroll to zoom  ·  Click a country" class="status-bar__hint" picking-mode="Ignore" />
+            <ui:Label name="hint" class="status-bar__hint" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <ui:VisualElement name="infoPanel" class="info-panel hidden">
             <ui:VisualElement class="info-panel__header">
-                <ui:VisualElement name="countrySwatch" class="info-panel__swatch" />
+                <ui:VisualElement name="swatch" class="info-panel__swatch" />
                 <ui:VisualElement class="info-panel__heading">
-                    <ui:Label name="countryName" class="info-panel__name" />
-                    <ui:Label name="countryFormalName" class="info-panel__formal-name" />
-                    <ui:Label name="countryStatus" class="info-panel__status" />
+                    <ui:Label name="panelName" class="info-panel__name" />
+                    <ui:Label name="panelSubtitle" class="info-panel__formal-name" />
+                    <ui:Label name="panelStatus" class="info-panel__status" />
                 </ui:VisualElement>
                 <ui:VisualElement class="info-panel__actions">
                     <ui:Button name="locateButton" text="LOCATE" class="icon-button" />
@@ -32,61 +32,128 @@
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <ui:VisualElement class="stat-grid">
-                <ui:VisualElement class="stat">
-                    <ui:Label text="POPULATION" class="stat__label" />
-                    <ui:Label name="populationValue" class="stat__value" />
-                    <ui:Label name="populationNote" class="stat__note" />
+            <ui:VisualElement name="countryBody">
+                <ui:VisualElement class="stat-grid">
+                    <ui:VisualElement class="stat">
+                        <ui:Label text="POPULATION" class="stat__label" />
+                        <ui:Label name="populationValue" class="stat__value" />
+                        <ui:Label name="populationNote" class="stat__note" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="stat">
+                        <ui:Label text="GDP" class="stat__label" />
+                        <ui:Label name="gdpValue" class="stat__value" />
+                        <ui:Label name="gdpNote" class="stat__note" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="stat">
+                        <ui:Label text="GDP PER PERSON" class="stat__label" />
+                        <ui:Label name="gdpPerPersonValue" class="stat__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="stat">
+                        <ui:Label text="AREA" class="stat__label" />
+                        <ui:Label name="areaValue" class="stat__value" />
+                        <ui:Label name="areaNote" class="stat__note" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="stat">
-                    <ui:Label text="GDP" class="stat__label" />
-                    <ui:Label name="gdpValue" class="stat__value" />
-                    <ui:Label name="gdpNote" class="stat__note" />
+
+                <ui:VisualElement class="detail-list">
+                    <ui:VisualElement class="detail">
+                        <ui:Label text="CAPITAL" class="detail__label" />
+                        <ui:Label name="capitalValue" class="detail__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="detail">
+                        <ui:Label text="REGION" class="detail__label" />
+                        <ui:Label name="regionValue" class="detail__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="detail">
+                        <ui:Label text="DENSITY" class="detail__label" />
+                        <ui:Label name="densityValue" class="detail__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="detail">
+                        <ui:Label text="INCOME GROUP" class="detail__label" />
+                        <ui:Label name="incomeValue" class="detail__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="detail">
+                        <ui:Label text="ECONOMY" class="detail__label" />
+                        <ui:Label name="economyValue" class="detail__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="detail">
+                        <ui:Label text="CODE" class="detail__label" />
+                        <ui:Label name="codeValue" class="detail__value" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="stat">
-                    <ui:Label text="GDP PER PERSON" class="stat__label" />
-                    <ui:Label name="gdpPerPersonValue" class="stat__value" />
+
+                <ui:VisualElement class="section">
+                    <ui:Label name="countryCitiesTitle" text="LARGEST CITIES" class="section__title" />
+                    <ui:VisualElement name="countryCityList" />
+                    <ui:Label name="countryCitiesNone" text="No cities on the map" class="section__none hidden" />
                 </ui:VisualElement>
-                <ui:VisualElement class="stat">
-                    <ui:Label text="AREA" class="stat__label" />
-                    <ui:Label name="areaValue" class="stat__value" />
+
+                <ui:VisualElement class="section">
+                    <ui:Label name="neighborsTitle" text="BORDERS" class="section__title" />
+                    <ui:VisualElement name="neighborList" class="chip-list" />
+                    <ui:Label name="neighborsNone" text="No land borders" class="section__none hidden" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <ui:VisualElement class="detail-list">
-                <ui:VisualElement class="detail">
-                    <ui:Label text="CAPITAL" class="detail__label" />
-                    <ui:Label name="capitalValue" class="detail__value" />
+            <ui:VisualElement name="provinceBody" class="hidden">
+                <ui:VisualElement class="stat-grid">
+                    <ui:VisualElement class="stat">
+                        <ui:Label text="AREA" class="stat__label" />
+                        <ui:Label name="provinceAreaValue" class="stat__value" />
+                        <ui:Label name="provinceAreaNote" class="stat__note" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="stat">
+                        <ui:Label text="MAIN CITY" class="stat__label" />
+                        <ui:Label name="provinceCityValue" class="stat__value" />
+                        <ui:Label name="provinceCityNote" class="stat__note" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="stat">
+                        <ui:Label text="COAST" class="stat__label" />
+                        <ui:Label name="provinceCoastValue" class="stat__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="stat">
+                        <ui:Label text="BORDERS" class="stat__label" />
+                        <ui:Label name="provinceBordersValue" class="stat__value" />
+                        <ui:Label name="provinceBordersNote" class="stat__note" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="detail">
-                    <ui:Label text="REGION" class="detail__label" />
-                    <ui:Label name="regionValue" class="detail__value" />
-                </ui:VisualElement>
-                <ui:VisualElement class="detail">
-                    <ui:Label text="DENSITY" class="detail__label" />
-                    <ui:Label name="densityValue" class="detail__value" />
-                </ui:VisualElement>
-                <ui:VisualElement class="detail">
-                    <ui:Label text="INCOME GROUP" class="detail__label" />
-                    <ui:Label name="incomeValue" class="detail__value" />
-                </ui:VisualElement>
-                <ui:VisualElement class="detail">
-                    <ui:Label text="ECONOMY" class="detail__label" />
-                    <ui:Label name="economyValue" class="detail__value" />
-                </ui:VisualElement>
-                <ui:VisualElement class="detail">
-                    <ui:Label text="CODE" class="detail__label" />
-                    <ui:Label name="codeValue" class="detail__value" />
-                </ui:VisualElement>
-            </ui:VisualElement>
 
-            <ui:VisualElement class="neighbors">
-                <ui:Label name="neighborsTitle" text="BORDERS" class="neighbors__title" />
-                <ui:VisualElement name="neighborList" class="neighbors__list" />
-                <ui:Label name="neighborsNone" text="No land borders" class="neighbors__none hidden" />
+                <ui:VisualElement class="detail-list">
+                    <ui:VisualElement class="detail detail--chip">
+                        <ui:Label text="HELD BY" class="detail__label" />
+                        <ui:Button name="provinceOwnerButton" class="chip" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="provinceOriginRow" class="detail detail--chip hidden">
+                        <ui:Label text="ORIGINALLY" class="detail__label" />
+                        <ui:Button name="provinceOriginButton" class="chip" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="detail">
+                        <ui:Label text="TYPE" class="detail__label" />
+                        <ui:Label name="provinceTypeValue" class="detail__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="detail">
+                        <ui:Label text="CODE" class="detail__label" />
+                        <ui:Label name="provinceCodeValue" class="detail__value" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="section">
+                    <ui:Label name="provinceCitiesTitle" text="CITIES" class="section__title" />
+                    <ui:VisualElement name="provinceCityList" />
+                    <ui:Label name="provinceCitiesNone" text="No cities on the map" class="section__none hidden" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="section">
+                    <ui:Label name="provinceNeighborsTitle" text="NEIGHBOURING PROVINCES" class="section__title" />
+                    <ui:VisualElement name="provinceNeighborList" class="chip-list" />
+                    <ui:Label name="provinceNeighborsNone" text="No land borders" class="section__none hidden" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:Label name="tooltip" class="tooltip hidden" picking-mode="Ignore" />
+        <ui:VisualElement name="tooltip" class="tooltip hidden" picking-mode="Ignore">
+            <ui:Label name="tooltipTitle" class="tooltip__title" picking-mode="Ignore" />
+            <ui:Label name="tooltipDetail" class="tooltip__detail" picking-mode="Ignore" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

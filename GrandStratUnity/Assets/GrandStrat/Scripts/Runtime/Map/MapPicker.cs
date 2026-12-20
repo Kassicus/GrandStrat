@@ -3,28 +3,28 @@ using UnityEngine;
 
 namespace GrandStrat.Map
 {
-    /// <summary>Finds which country a map-space point falls in.</summary>
+    /// <summary>Finds which province a map-space point falls in.</summary>
     public static class MapPicker
     {
         /// <summary>
-        /// Returns the index of the country containing <paramref name="point"/>, or -1 for open water.
+        /// Returns the index of the province containing <paramref name="point"/>, or -1 for open water.
         /// The point may be on any horizontal repeat of the map.
         /// </summary>
-        public static int PickCountry(MapGeometry geometry, Vector2 point)
+        public static int PickProvince(MapGeometry geometry, Vector2 point)
         {
             if (geometry == null) return -1;
 
             point.x = MapProjection.WrapX(point.x);
 
-            CountryShape[] countries = geometry.Countries;
-            for (int c = 0; c < countries.Length; c++)
+            ProvinceShape[] provinces = geometry.Provinces;
+            for (int v = 0; v < provinces.Length; v++)
             {
-                if (!Contains(countries[c].bounds, point)) continue;
+                if (!Contains(provinces[v].bounds, point)) continue;
 
-                int end = countries[c].firstPolygon + countries[c].polygonCount;
-                for (int p = countries[c].firstPolygon; p < end; p++)
+                int end = provinces[v].firstPolygon + provinces[v].polygonCount;
+                for (int p = provinces[v].firstPolygon; p < end; p++)
                 {
-                    if (PolygonContains(geometry, p, point)) return c;
+                    if (PolygonContains(geometry, p, point)) return v;
                 }
             }
 
@@ -59,6 +59,18 @@ namespace GrandStrat.Map
             return inside;
         }
 
+        /// <summary>Whether any of a province's polygons contains a map-space point.</summary>
+        public static bool ProvinceContains(MapGeometry geometry, int province, Vector2 point)
+        {
+            ProvinceShape shape = geometry.Provinces[province];
+            for (int p = shape.firstPolygon; p < shape.firstPolygon + shape.polygonCount; p++)
+            {
+                if (PolygonContains(geometry, p, point)) return true;
+            }
+
+            return false;
+        }
+
         /// <summary>
         /// Finds a stretch of a polygon's interior along the horizontal line at <paramref name="y"/>:
         /// the stretch containing <paramref name="preferX"/> if there is one, otherwise the widest.
@@ -86,6 +98,16 @@ namespace GrandStrat.Map
                 }
             }
 
+            return SelectSpan(crossings, preferX, out left, out right);
+        }
+
+        /// <summary>
+        /// Given where a horizontal line crosses a shape's outline, picks the inside stretch that
+        /// contains <paramref name="preferX"/>, or the widest one. Sorts <paramref name="crossings"/>.
+        /// </summary>
+        public static bool SelectSpan(List<float> crossings, float preferX, out float left, out float right)
+        {
+            left = right = 0f;
             if (crossings.Count < 2) return false;
             crossings.Sort();
 

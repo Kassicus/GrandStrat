@@ -3,7 +3,7 @@ using System.Globalization;
 
 namespace GrandStrat.Map
 {
-    /// <summary>Turns country facts into text for the HUD.</summary>
+    /// <summary>Turns facts about countries, provinces and cities into text for the HUD.</summary>
     public static class CountryFormat
     {
         public const string Missing = "—";
@@ -40,7 +40,8 @@ namespace GrandStrat.Map
 
         public static string Area(double squareKilometres)
         {
-            return squareKilometres > 0 ? Number(squareKilometres) + " km²" : Missing;
+            if (squareKilometres <= 0) return Missing;
+            return squareKilometres < 1 ? "Under 1 km²" : Number(squareKilometres) + " km²";
         }
 
         /// <summary>People per square kilometre.</summary>
@@ -74,6 +75,29 @@ namespace GrandStrat.Map
                 default:
                     return country.isDependency ? "Autonomous territory of " + country.sovereign : "Sovereign state";
             }
+        }
+
+        /// <summary>A city's population, such as 2.1 million or 84,000. Rounded, since the source figures are estimates.</summary>
+        public static string CityPopulation(long population)
+        {
+            if (population <= 0) return Missing;
+            if (population >= 1000000) return Compact(population);
+
+            double step = population >= 100000 ? 1000 : population >= 10000 ? 100 : 10;
+            return Number(Math.Round(population / step) * step);
+        }
+
+        /// <summary>What a city is to its province and country, such as "Capital of France" or "Provincial capital".</summary>
+        public static string CityRole(CityDefinition city, WorldMapData data)
+        {
+            if (city.capitalOf >= 0 && city.capitalOf < data.Count) return "Capital of " + data[city.capitalOf].name;
+            return city.adminCapital ? "Provincial capital" : "City";
+        }
+
+        /// <summary>What kind of unit a province is, such as "State" or "Region". "Province" when the source doesn't say.</summary>
+        public static string ProvinceType(ProvinceDefinition province)
+        {
+            return string.IsNullOrEmpty(province.type) ? "Province" : province.type;
         }
 
         static string Scaled(double value, double unit, string unitName)

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-using GrandStrat.Geometry;
 using GrandStrat.Map;
 using UnityEditor;
 using UnityEngine;
@@ -13,7 +13,11 @@ namespace GrandStrat.EditorTools
 {
     /// <summary>
     /// Bakes Natural Earth GeoJSON into the assets the game loads: a <see cref="WorldMapData"/> asset
-    /// with the facts about each country, and a binary file with their shapes.
+    /// with the facts about each country, province and city, and a binary file with the province shapes.
+    ///
+    /// Provinces come from Natural Earth's first-level administrative units (states, regions,
+    /// departments...). Where a country's units are too small to be useful on a world map they are
+    /// merged; the rules and their thresholds are in <see cref="BakeOptions"/>.
     ///
     /// Run it from GrandStrat &gt; World Map &gt; Rebuild Map Data after changing anything in SourceData/.
     /// </summary>
@@ -21,48 +25,101 @@ namespace GrandStrat.EditorTools
     {
         // Relative to the project folder (the parent of Assets/).
         public const string CountriesSourcePath = "SourceData/NaturalEarth/ne_50m_admin_0_countries.geojson";
-        public const string PlacesSourcePath = "SourceData/NaturalEarth/ne_50m_populated_places_simple.geojson";
+        public const string ProvincesSourcePath = "SourceData/NaturalEarth/ne_10m_admin_1_states_provinces.geojson.gz";
+        public const string PlacesSourcePath = "SourceData/NaturalEarth/ne_10m_populated_places_simple.geojson.gz";
         public const string CapitalOverridesPath = "SourceData/capital_overrides.json";
 
         public const string DataAssetPath = "Assets/GrandStrat/Data/WorldMap.asset";
         public const string GeometryAssetPath = "Assets/GrandStrat/Data/WorldMapGeometry.bytes";
 
         const string SourceDescription =
-            "Natural Earth 1:50m Admin 0 - Countries and Populated Places (public domain, naturalearthdata.com)";
+            "Natural Earth 1:10m Admin 1 - States and Provinces and Populated Places, with country facts from " +
+            "1:50m Admin 0 - Countries (public domain, naturalearthdata.com)";
 
-        const double EarthRadiusKm = 6371.0088;
-        const double Deg2Rad = Math.PI / 180.0;
+        public sealed class BakeOptions
+        {
+            public TopologyOptions topology = new TopologyOptions();
+
+            /// <summary>A country or territory with less land than this (km²) is a single province.</summary>
+            public double microCountryKm2 = 3000;
+
+            /// <summary>
+            /// Where a country's typical unit (the median) is smaller than this (km²), and its units are
+            /// tagged with regions, the units are merged into those regions.
+            /// </summary>
+            public double fineUnitMedianKm2 = 600;
+
+            /// <summary>The share of a country's units that must carry a region for the merge above to happen.</summary>
+            public double regionCoverage = 0.8;
+
+            /// <summary>A unit smaller than this (km²) joins the neighbour in its country it shares the most border with.</summary>
+            public double speckKm2 = 150;
+
+            /// <summary>Towns below this population are left out unless they are a capital or a province's only town.</summary>
+            public double cityMinPopulation = 100000;
+
+            /// <summary>How far outside any province (map units) a city may sit and still be given to the nearest one.</summary>
+            public float cityAssignTolerance = 0.5f;
+        }
 
         public sealed class BakeResult
         {
             public MapGeometry Geometry;
             public List<CountryDefinition> Countries;
+            public List<ProvinceDefinition> Provinces;
+            public List<CityDefinition> Cities;
             public BakeReport Report;
         }
 
         public sealed class BakeReport
         {
             public int countries;
-            public int polygons;
-            public int rings;
-            public int points;
-            public int triangles;
-            public int borderEdges;
-            public int coastEdges;
-            public int seamEdges;
+            public int provinces;
+            public int cities;
+
+            public int sourceUnits;
+            public int microCountries;
+            public int regionMergedCountries;
+            public int absorbedSpecks;
+            public int mergedUnnamed;
+            public int correctedNames;
+            public int provincesNamedForCapital;
+            public readonly List<string> droppedUnits = new List<string>();
+
             public int countriesWithCapital;
-            public int skippedRings;
-            public int untriangulatedPolygons;
-            public double maxTriangulationDeviation;
+            public int nationalCapitals;
+            public int addedCapitals;
+            public int placesOffTheMap;
+            public int provincesWithoutCity;
+
+            public TopologyReport topology = new TopologyReport();
             public readonly List<string> warnings = new List<string>();
 
             public override string ToString()
             {
                 var sb = new StringBuilder();
-                sb.AppendLine($"World map baked: {countries} countries, {polygons} polygons, {rings} rings, {points} points, {triangles} triangles.");
-                sb.AppendLine($"Edges: {borderEdges} land border, {coastEdges} coast, {seamEdges} seam.");
-                sb.AppendLine($"Capitals: {countriesWithCapital} of {countries} countries.");
-                sb.AppendLine($"Triangulation: max area deviation {maxTriangulationDeviation:E2}, {untriangulatedPolygons} polygons without triangles, {skippedRings} degenerate rings skipped.");
+                sb.AppendLine($"World map baked: {countries} countries, {provinces} provinces, {cities} cities.");
+                sb.AppendLine($"Provinces: {sourceUnits} source units; {microCountries} small countries made single provinces, " +
+                              $"{regionMergedCountries} countries merged by region, {absorbedSpecks} specks absorbed, {mergedUnnamed} unnamed pieces attached.");
+                sb.AppendLine($"Names: {correctedNames} wrong English names replaced by the local name, " +
+                              $"{provincesNamedForCapital} provinces named after the capital they took in.");
+                sb.AppendLine($"Shapes: {topology.sourcePoints} source points -> {topology.arcPoints} points in {topology.arcs} arcs " +
+                              $"({topology.borderArcs} border, {topology.coastArcs} coast, {topology.seamArcs} seam); " +
+                              $"{topology.polygons} polygons, {topology.rings} rings, {topology.points} ring points, {topology.triangles} triangles.");
+                sb.AppendLine($"Left out: {topology.droppedIslets} islets, {topology.droppedLakes} lakes" +
+                              (droppedUnits.Count > 0 ? $", units {string.Join(", ", droppedUnits)}." : "."));
+                sb.AppendLine($"Simplification: {topology.relaxedArcs} arcs given detail back over {topology.repairPasses} passes, " +
+                              $"{topology.remainingCrossings} crossings left.");
+                sb.AppendLine($"Triangulation: max area deviation {topology.maxTriangulationDeviation:E2}, " +
+                              $"{topology.untriangulatedPolygons} polygons without triangles.");
+                sb.AppendLine($"Capitals: {countriesWithCapital} of {countries} countries, {nationalCapitals} on the map ({addedCapitals} added from the overrides).");
+                sb.AppendLine($"Cities: {provincesWithoutCity} provinces have none; {placesOffTheMap} places were too far from land to keep.");
+                if (topology.edgesWithExtraOwners + topology.brokenRings + topology.orphanHoles + topology.arcMismatches > 0)
+                {
+                    sb.AppendLine($"Source oddities: {topology.edgesWithExtraOwners} edges with more than two owners, {topology.brokenRings} open rings, " +
+                                  $"{topology.orphanHoles} holes outside any shape, {topology.arcMismatches} arcs that didn't match their other side.");
+                }
+
                 foreach (string warning in warnings) sb.AppendLine("Warning: " + warning);
                 return sb.ToString().TrimEnd();
             }
@@ -80,12 +137,13 @@ namespace GrandStrat.EditorTools
         public static BakeReport Rebuild()
         {
             string root = ProjectRoot;
-            string countriesJson = File.ReadAllText(Path.Combine(root, CountriesSourcePath), Encoding.UTF8);
-            string placesJson = File.ReadAllText(Path.Combine(root, PlacesSourcePath), Encoding.UTF8);
             string overridesPath = Path.Combine(root, CapitalOverridesPath);
-            string overridesJson = File.Exists(overridesPath) ? File.ReadAllText(overridesPath, Encoding.UTF8) : null;
 
-            BakeResult result = Bake(countriesJson, placesJson, overridesJson);
+            BakeResult result = Bake(
+                ReadText(Path.Combine(root, CountriesSourcePath)),
+                ReadText(Path.Combine(root, ProvincesSourcePath)),
+                ReadText(Path.Combine(root, PlacesSourcePath)),
+                File.Exists(overridesPath) ? ReadText(overridesPath) : null);
 
             string geometryFullPath = Path.Combine(root, GeometryAssetPath);
             Directory.CreateDirectory(Path.GetDirectoryName(geometryFullPath));
@@ -102,6 +160,8 @@ namespace GrandStrat.EditorTools
             data.source = SourceDescription;
             data.geometry = AssetDatabase.LoadAssetAtPath<TextAsset>(GeometryAssetPath);
             data.countries = result.Countries;
+            data.provinces = result.Provinces;
+            data.cities = result.Cities;
             EditorUtility.SetDirty(data);
             AssetDatabase.SaveAssetIfDirty(data);
 
@@ -114,169 +174,131 @@ namespace GrandStrat.EditorTools
             return result.Report;
         }
 
-        /// <summary>Bakes GeoJSON text into geometry and country definitions without touching any asset.</summary>
-        /// <param name="countriesGeoJson">Natural Earth "Admin 0 - Countries" feature collection.</param>
-        /// <param name="placesGeoJson">Natural Earth "Populated Places" feature collection, or null.</param>
-        /// <param name="capitalOverridesJson">Contents of capital_overrides.json, or null.</param>
-        public static BakeResult Bake(string countriesGeoJson, string placesGeoJson, string capitalOverridesJson)
+        /// <summary>Reads a text file, unpacking it first when its name ends in .gz.</summary>
+        public static string ReadText(string path)
         {
+            if (!path.EndsWith(".gz", StringComparison.OrdinalIgnoreCase)) return File.ReadAllText(path, Encoding.UTF8);
+
+            using FileStream file = File.OpenRead(path);
+            using var unpacked = new GZipStream(file, CompressionMode.Decompress);
+            using var reader = new StreamReader(unpacked, Encoding.UTF8);
+            return reader.ReadToEnd();
+        }
+
+        /// <summary>Bakes GeoJSON text into shapes and definitions without touching any asset.</summary>
+        /// <param name="countriesGeoJson">Natural Earth "Admin 0 - Countries". Only the properties are used.</param>
+        /// <param name="provincesGeoJson">Natural Earth "Admin 1 - States, Provinces".</param>
+        /// <param name="placesGeoJson">Natural Earth "Populated Places", or null for a map without cities.</param>
+        /// <param name="capitalOverridesJson">Contents of capital_overrides.json, or null.</param>
+        public static BakeResult Bake(
+            string countriesGeoJson, string provincesGeoJson, string placesGeoJson, string capitalOverridesJson, BakeOptions options = null)
+        {
+            options ??= new BakeOptions();
             var report = new BakeReport();
-            List<SourceCountry> source = ReadCountries(countriesGeoJson);
-            source.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
 
-            int n = source.Count;
-            var lonLat = new List<Vector2>(100000);
-            var rings = new List<RingInfo>();
-            var polygons = new List<PolygonInfo>();
-            var shapes = new CountryShape[n];
-
-            // 1. Lay the points out country by country, polygon by polygon, ring by ring.
-            for (int c = 0; c < n; c++)
+            List<SourceCountry> countries = ReadCountries(countriesGeoJson);
+            countries.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+            var countryIndex = new Dictionary<string, int>(StringComparer.Ordinal);
+            var sovereignIndex = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (int c = 0; c < countries.Count; c++)
             {
-                shapes[c].firstPolygon = polygons.Count;
-                shapes[c].firstPoint = lonLat.Count;
-
-                foreach (List<object> polygon in source[c].Polygons)
+                countryIndex[countries[c].Id] = c;
+                string sovereignCode = countries[c].String("SOV_A3");
+                if (sovereignCode.Length > 0 && countries[c].String("ADMIN") == countries[c].String("SOVEREIGNT"))
                 {
-                    int polygonIndex = polygons.Count;
-                    int firstRing = rings.Count;
-
-                    for (int r = 0; r < polygon.Count; r++)
-                    {
-                        List<Vector2> ring = CleanRing((List<object>)polygon[r]);
-                        bool isHole = r > 0;
-                        if (ring.Count < 3)
-                        {
-                            report.skippedRings++;
-                            if (!isHole) break; // without an outer ring there is no polygon
-                            continue;
-                        }
-
-                        // Outer rings run counter-clockwise, holes clockwise.
-                        if ((SignedArea(ring) > 0) == isHole) ring.Reverse();
-
-                        rings.Add(new RingInfo
-                        {
-                            firstPoint = lonLat.Count,
-                            pointCount = ring.Count,
-                            polygon = polygonIndex,
-                            isHole = isHole,
-                        });
-                        lonLat.AddRange(ring);
-                    }
-
-                    if (rings.Count > firstRing)
-                    {
-                        polygons.Add(new PolygonInfo { firstRing = firstRing, ringCount = rings.Count - firstRing, country = c });
-                    }
-                }
-
-                shapes[c].polygonCount = polygons.Count - shapes[c].firstPolygon;
-                shapes[c].pointCount = lonLat.Count - shapes[c].firstPoint;
-                if (shapes[c].polygonCount == 0) report.warnings.Add($"{source[c].Id} has no usable geometry.");
-            }
-
-            // 2. Classify every edge and derive which countries border each other.
-            var edgeKinds = new byte[lonLat.Count];
-            var neighbors = new SortedSet<int>[n];
-            for (int c = 0; c < n; c++) neighbors[c] = new SortedSet<int>();
-            var firstSeen = new Dictionary<EdgeKey, (int point, int country)>(lonLat.Count);
-
-            foreach (RingInfo ring in rings)
-            {
-                int country = polygons[ring.polygon].country;
-                for (int i = ring.firstPoint; i < ring.firstPoint + ring.pointCount; i++)
-                {
-                    Vector2 a = lonLat[i];
-                    Vector2 b = lonLat[MapGeometry.NextInRing(ring, i)];
-
-                    if (IsSeam(a, b))
-                    {
-                        edgeKinds[i] = (byte)EdgeKind.Seam;
-                        report.seamEdges++;
-                        continue;
-                    }
-
-                    var key = new EdgeKey(a, b);
-                    if (!firstSeen.TryGetValue(key, out (int point, int country) first))
-                    {
-                        firstSeen.Add(key, (i, country));
-                    }
-                    else if (first.country != country)
-                    {
-                        edgeKinds[first.point] = (byte)EdgeKind.Border;
-                        edgeKinds[i] = (byte)EdgeKind.BorderDuplicate;
-                        neighbors[country].Add(first.country);
-                        neighbors[first.country].Add(country);
-                    }
+                    sovereignIndex[sovereignCode] = c;
                 }
             }
 
-            foreach (byte kind in edgeKinds)
+            // 1. Provinces: read the units, decide which to merge, and build their shapes.
+            var topology = new MapTopology();
+            List<Unit> units = ReadUnits(provincesGeoJson, topology, countryIndex, sovereignIndex, report);
+            List<ProvinceSeed> seeds = GroupUnits(units, topology, countries, countryIndex, options, report, out int[] groupOfUnit);
+            MapGeometry geometry = topology.Dissolve(groupOfUnit, seeds.Count, options.topology, report.topology);
+
+            var provinces = new List<ProvinceDefinition>(seeds.Count);
+            var neighbors = new SortedSet<int>[seeds.Count];
+            var coastal = new bool[seeds.Count];
+            for (int p = 0; p < seeds.Count; p++) neighbors[p] = new SortedSet<int>();
+            foreach (ArcInfo arc in geometry.Arcs)
             {
-                if (kind == (byte)EdgeKind.Border) report.borderEdges++;
-                else if (kind == (byte)EdgeKind.Coast) report.coastEdges++;
-            }
-
-            // 3. Triangulate each polygon in map space, the space it is drawn in.
-            var projected = new Vector2[lonLat.Count];
-            for (int i = 0; i < projected.Length; i++) projected[i] = MapProjection.Project(lonLat[i]);
-
-            var triangles = new List<int>(lonLat.Count * 3);
-            for (int c = 0; c < n; c++)
-            {
-                shapes[c].firstIndex = triangles.Count;
-
-                for (int p = shapes[c].firstPolygon; p < shapes[c].firstPolygon + shapes[c].polygonCount; p++)
+                if (arc.right >= 0)
                 {
-                    PolygonInfo polygon = polygons[p];
-                    int firstPoint = rings[polygon.firstRing].firstPoint;
-                    int pointCount = 0;
-                    int[] holes = polygon.ringCount > 1 ? new int[polygon.ringCount - 1] : null;
-                    for (int r = 0; r < polygon.ringCount; r++)
-                    {
-                        if (r > 0) holes[r - 1] = pointCount;
-                        pointCount += rings[polygon.firstRing + r].pointCount;
-                    }
-
-                    var coords = new double[pointCount * 2];
-                    for (int i = 0; i < pointCount; i++)
-                    {
-                        coords[i * 2] = projected[firstPoint + i].x;
-                        coords[i * 2 + 1] = projected[firstPoint + i].y;
-                    }
-
-                    List<int> local = Earcut.Triangulate(coords, holes);
-                    if (local.Count == 0)
-                    {
-                        report.untriangulatedPolygons++;
-                        continue;
-                    }
-
-                    report.maxTriangulationDeviation = Math.Max(report.maxTriangulationDeviation, Earcut.Deviation(coords, holes, local));
-                    foreach (int index in local) triangles.Add(firstPoint + index);
+                    neighbors[arc.left].Add(arc.right);
+                    neighbors[arc.right].Add(arc.left);
                 }
-
-                shapes[c].indexCount = triangles.Count - shapes[c].firstIndex;
+                else if (!arc.seam)
+                {
+                    coastal[arc.left] = true;
+                }
             }
 
-            var geometry = new MapGeometry
+            var scratch = new List<float>();
+            for (int p = 0; p < seeds.Count; p++)
             {
-                LonLat = lonLat.ToArray(),
-                EdgeKinds = edgeKinds,
-                Rings = rings.ToArray(),
-                Polygons = polygons.ToArray(),
-                Countries = shapes,
-                Triangles = triangles.ToArray(),
-            };
-            geometry.ComputeDerived();
+                ProvinceSeed seed = seeds[p];
+                if (geometry.Provinces[p].polygonCount == 0) report.warnings.Add($"Province {seed.id} ({seed.name}) has no usable shape.");
 
-            // 4. Country facts.
-            Dictionary<string, Capital> capitals = ResolveCapitals(source, placesGeoJson, capitalOverridesJson, report);
-            var definitions = new List<CountryDefinition>(n);
-            for (int c = 0; c < n; c++)
+                provinces.Add(new ProvinceDefinition
+                {
+                    id = seed.id,
+                    name = seed.name.Length > 0 ? seed.name : countries[seed.country].String("NAME"),
+                    type = seed.type,
+                    country = seed.country,
+                    areaKm2 = Math.Round(seed.areaKm2, 1),
+                    labelLonLat = LabelPoint(geometry, p, seed.hasLabel, seed.label, scratch),
+                    coastal = coastal[p],
+                    neighbors = neighbors[p].ToArray(),
+                });
+            }
+
+            // 2. Capitals and cities.
+            List<SourcePlace> places = ReadPlaces(placesGeoJson, countryIndex, sovereignIndex);
+            Dictionary<string, Capital> capitals = ResolveCapitals(countries, places, capitalOverridesJson, report);
+            List<CityDefinition> cities = BuildCities(places, capitals, countries, provinces, geometry, options, report);
+
+            // A capital's own district is often tiny and has been merged into the unit around it.
+            // The province is then named after the capital: Paris, not the department next door.
+            foreach (CityDefinition city in cities)
             {
-                SourceCountry s = source[c];
+                if (city.capitalOf < 0 || provinces[city.province].country != city.capitalOf) continue;
+
+                List<int> absorbed = seeds[city.province].absorbed;
+                if (absorbed == null) continue;
+
+                foreach (int unit in absorbed)
+                {
+                    if (!topology.UnitContains(unit, city.lonLat.x, city.lonLat.y)) continue;
+
+                    provinces[city.province].name = city.name;
+                    provinces[city.province].type = units[unit].type;
+                    report.provincesNamedForCapital++;
+                    break;
+                }
+            }
+
+            // 3. Country facts.
+            var areas = new double[countries.Count];
+            var provinceCounts = new int[countries.Count];
+            foreach (ProvinceDefinition province in provinces)
+            {
+                areas[province.country] += province.areaKm2;
+                provinceCounts[province.country]++;
+            }
+
+            var capitalCities = new int[countries.Count];
+            for (int c = 0; c < capitalCities.Length; c++) capitalCities[c] = -1;
+            for (int i = 0; i < cities.Count; i++)
+            {
+                if (cities[i].capitalOf >= 0) capitalCities[cities[i].capitalOf] = i;
+            }
+
+            var definitions = new List<CountryDefinition>(countries.Count);
+            for (int c = 0; c < countries.Count; c++)
+            {
+                SourceCountry s = countries[c];
+                if (provinceCounts[c] == 0) report.warnings.Add($"{s.Id} has no provinces.");
+
                 var definition = new CountryDefinition
                 {
                     id = s.Id,
@@ -297,10 +319,10 @@ namespace GrandStrat.EditorTools
                     gdpYear = (int)s.Number("GDP_YEAR"),
                     economy = StripRank(s.String("ECONOMY")),
                     incomeGroup = StripRank(s.String("INCOME_GRP")),
-                    areaKm2 = Math.Round(AreaKm2(geometry, c)),
+                    areaKm2 = Math.Round(areas[c]),
                     labelLonLat = new Vector2((float)s.Number("LABEL_X"), (float)s.Number("LABEL_Y")),
                     mapColor = (int)s.Number("MAPCOLOR9"),
-                    neighbors = neighbors[c].Select(i => source[i].Id).ToList(),
+                    capitalCity = capitalCities[c],
                 };
 
                 if (string.IsNullOrEmpty(definition.longName)) definition.longName = definition.name;
@@ -320,13 +342,18 @@ namespace GrandStrat.EditorTools
                 definitions.Add(definition);
             }
 
-            report.countries = n;
-            report.polygons = polygons.Count;
-            report.rings = rings.Count;
-            report.points = lonLat.Count;
-            report.triangles = triangles.Count / 3;
+            report.countries = countries.Count;
+            report.provinces = provinces.Count;
+            report.cities = cities.Count;
 
-            return new BakeResult { Geometry = geometry, Countries = definitions, Report = report };
+            return new BakeResult
+            {
+                Geometry = geometry,
+                Countries = definitions,
+                Provinces = provinces,
+                Cities = cities,
+                Report = report,
+            };
         }
 
         // ---- Source parsing -------------------------------------------------------------------------
@@ -335,17 +362,32 @@ namespace GrandStrat.EditorTools
         {
             public string Id;
             public Dictionary<string, object> Properties;
-            public List<List<object>> Polygons; // each polygon is a list of rings
 
             public string String(string key)
             {
-                return Properties.TryGetValue(key, out object value) && value is string s ? CleanText(s) : string.Empty;
+                return Text(Properties, key);
             }
 
             public double Number(string key)
             {
-                return Properties.TryGetValue(key, out object value) && value is double d ? d : 0;
+                return NaturalEarthImporter.Number(Properties, key, 0);
             }
+        }
+
+        static string Text(Dictionary<string, object> properties, string key)
+        {
+            return properties.TryGetValue(key, out object value) && value is string s ? CleanText(s) : string.Empty;
+        }
+
+        /// <summary>A name without the dangling hyphen or comma the source leaves where it cut one short ("Plzeň-").</summary>
+        static string WholeName(string name)
+        {
+            return name.TrimEnd('-', '\u2013', ',', ' ');
+        }
+
+        static double Number(Dictionary<string, object> properties, string key, double fallback)
+        {
+            return properties.TryGetValue(key, out object value) && value is double d ? d : fallback;
         }
 
         static List<SourceCountry> ReadCountries(string geoJson)
@@ -355,27 +397,10 @@ namespace GrandStrat.EditorTools
 
             foreach (Dictionary<string, object> feature in Features(geoJson))
             {
-                var properties = (Dictionary<string, object>)feature["properties"];
-                if (!(feature["geometry"] is Dictionary<string, object> geometry)) continue;
-
-                var country = new SourceCountry { Properties = properties, Polygons = new List<List<object>>() };
+                var country = new SourceCountry { Properties = (Dictionary<string, object>)feature["properties"] };
                 country.Id = country.String("ADM0_A3");
                 if (string.IsNullOrEmpty(country.Id)) throw new FormatException("A country feature has no ADM0_A3 code.");
                 if (!ids.Add(country.Id)) throw new FormatException($"Country code {country.Id} appears more than once.");
-
-                var coordinates = (List<object>)geometry["coordinates"];
-                switch ((string)geometry["type"])
-                {
-                    case "Polygon":
-                        country.Polygons.Add(coordinates);
-                        break;
-                    case "MultiPolygon":
-                        foreach (object polygon in coordinates) country.Polygons.Add((List<object>)polygon);
-                        break;
-                    default:
-                        throw new FormatException($"{country.Id} has unsupported geometry type {geometry["type"]}.");
-                }
-
                 result.Add(country);
             }
 
@@ -393,102 +418,494 @@ namespace GrandStrat.EditorTools
             foreach (object feature in list) yield return (Dictionary<string, object>)feature;
         }
 
-        /// <summary>Converts a GeoJSON ring to points, dropping the closing point and any repeats.</summary>
-        static List<Vector2> CleanRing(List<object> ring)
-        {
-            var points = new List<Vector2>(ring.Count);
-            foreach (object position in ring)
-            {
-                var pair = (List<object>)position;
-                var point = new Vector2((float)(double)pair[0], (float)(double)pair[1]);
-                if (points.Count == 0 || points[points.Count - 1] != point) points.Add(point);
-            }
+        // ---- Provinces ------------------------------------------------------------------------------
 
-            if (points.Count > 1 && points[0] == points[points.Count - 1]) points.RemoveAt(points.Count - 1);
-            return points;
+        /// <summary>One first-level administrative unit as Natural Earth lists it.</summary>
+        sealed class Unit
+        {
+            public string code;
+            public string name;
+            public string localName;
+            public string type;
+            public string region;
+            public string sourceCountry;     // the unit's own country code, which may not be a country on this map
+            public string sourceCountryName;
+            public int country;              // index of the country it belongs to on this map
+            public bool hasLabel;
+            public Vector2 label;
+            public double areaKm2;
+
+            // Set when a rule merged the unit into something bigger, to name the result.
+            public string mergedName;
+            public string mergedType;
         }
 
-        // ---- Geometry helpers -----------------------------------------------------------------------
-
-        /// <summary>Twice the signed area of a ring; positive when counter-clockwise.</summary>
-        static double SignedArea(List<Vector2> ring)
+        /// <summary>A province to be: what to call it and which country it starts in.</summary>
+        sealed class ProvinceSeed
         {
-            double sum = 0;
-            for (int i = 0, j = ring.Count - 1; i < ring.Count; j = i, i++)
+            public string id;
+            public string name;
+            public string type;
+            public int country;
+            public double areaKm2;
+            public bool hasLabel;
+            public Vector2 label;
+
+            // Named units that were merged into this province by size alone, when the province kept
+            // its largest unit's name. Null otherwise.
+            public List<int> absorbed;
+        }
+
+        static List<Unit> ReadUnits(
+            string geoJson, MapTopology topology, Dictionary<string, int> countryIndex, Dictionary<string, int> sovereignIndex, BakeReport report)
+        {
+            var units = new List<Unit>();
+            var codes = new HashSet<string>();
+            var coordinates = new List<double>();
+
+            foreach (Dictionary<string, object> feature in Features(geoJson))
             {
-                sum += (double)ring[j].x * ring[i].y - (double)ring[i].x * ring[j].y;
+                var properties = (Dictionary<string, object>)feature["properties"];
+                if (!(feature["geometry"] is Dictionary<string, object> geometry)) continue;
+
+                var unit = new Unit
+                {
+                    code = Text(properties, "adm1_code"),
+                    name = WholeName(Text(properties, "name_en")),
+                    localName = Text(properties, "name"),
+                    type = Text(properties, "type_en"),
+                    region = Text(properties, "region"),
+                    sourceCountry = Text(properties, "adm0_a3"),
+                    sourceCountryName = Text(properties, "admin"),
+                };
+
+                if (unit.name.Length == 0) unit.name = unit.localName;
+                if (unit.code.Length == 0) throw new FormatException("A province feature has no adm1_code.");
+                if (!codes.Add(unit.code)) throw new FormatException($"Province code {unit.code} appears more than once.");
+
+                // Territories that aren't countries on this map are filed under the state they belong to.
+                if (!countryIndex.TryGetValue(unit.sourceCountry, out unit.country) &&
+                    !sovereignIndex.TryGetValue(Text(properties, "sov_a3"), out unit.country))
+                {
+                    report.droppedUnits.Add(unit.code);
+                    continue;
+                }
+
+                if (properties.TryGetValue("longitude", out object lon) && lon is double lonValue &&
+                    properties.TryGetValue("latitude", out object lat) && lat is double latValue)
+                {
+                    unit.hasLabel = true;
+                    unit.label = new Vector2((float)lonValue, (float)latValue);
+                }
+
+                var polygons = new List<List<object>>();
+                var shape = (List<object>)geometry["coordinates"];
+                switch ((string)geometry["type"])
+                {
+                    case "Polygon":
+                        polygons.Add(shape);
+                        break;
+                    case "MultiPolygon":
+                        foreach (object polygon in shape) polygons.Add((List<object>)polygon);
+                        break;
+                    default:
+                        throw new FormatException($"{unit.code} has unsupported geometry type {geometry["type"]}.");
+                }
+
+                int index = topology.AddUnit();
+                foreach (List<object> polygon in polygons)
+                {
+                    for (int r = 0; r < polygon.Count; r++)
+                    {
+                        coordinates.Clear();
+                        foreach (object position in (List<object>)polygon[r])
+                        {
+                            var pair = (List<object>)position;
+                            coordinates.Add((double)pair[0]);
+                            coordinates.Add((double)pair[1]);
+                        }
+
+                        double area = topology.AddRing(index, coordinates, r > 0);
+                        unit.areaKm2 += r > 0 ? -area : area;
+                        if (area == 0 && r == 0) break; // without an outer ring there is no polygon
+                    }
+                }
+
+                unit.areaKm2 = Math.Max(0, unit.areaKm2);
+                units.Add(unit);
             }
 
-            return sum;
+            report.sourceUnits = units.Count;
+            report.correctedNames = CorrectNames(units);
+            return units;
         }
 
         /// <summary>
-        /// An edge that exists only because the source cut a polygon at the antimeridian or closed it
-        /// along the pole. Drawing it would put a line across the map's wrap seam.
+        /// Natural Earth's English names are matched by machine and a few are plainly wrong. Where one
+        /// is the country's own name ("Denmark" for the region around Copenhagen), a type with its
+        /// last word cut off ("Federal"), or a name that properly belongs to a larger unit of the
+        /// country ("Washington" for the District of Columbia), the local name is used instead.
         /// </summary>
-        static bool IsSeam(Vector2 a, Vector2 b)
+        static int CorrectNames(List<Unit> units)
         {
-            const float edgeOfMap = 179.999f;
-            const float pole = -89.9f;
-            return (Mathf.Abs(a.x) >= edgeOfMap && Mathf.Abs(b.x) >= edgeOfMap) || (a.y <= pole && b.y <= pole);
+            var unitsPerCountry = new Dictionary<string, int>(StringComparer.Ordinal);
+
+            // The largest unit of each country that has a name as both its English and its local name.
+            var properlyNamed = new Dictionary<(string country, string name), double>();
+            foreach (Unit unit in units)
+            {
+                unitsPerCountry.TryGetValue(unit.sourceCountry, out int count);
+                unitsPerCountry[unit.sourceCountry] = count + 1;
+                if (!SameName(unit.name, unit.localName)) continue;
+
+                (string, string) key = (unit.sourceCountry, unit.name.ToUpperInvariant());
+                properlyNamed.TryGetValue(key, out double largest);
+                properlyNamed[key] = Math.Max(largest, unit.areaKm2);
+            }
+
+            int corrected = 0;
+            foreach (Unit unit in units)
+            {
+                if (unit.localName.Length == 0 || SameName(unit.name, unit.localName)) continue;
+
+                bool isCountryName = unitsPerCountry[unit.sourceCountry] > 1 && SameName(unit.name, unit.sourceCountryName);
+                bool isCutOffType = unit.type.StartsWith(unit.name + " ", StringComparison.OrdinalIgnoreCase);
+                bool isTaken = properlyNamed.TryGetValue((unit.sourceCountry, unit.name.ToUpperInvariant()), out double holder) &&
+                               holder > unit.areaKm2;
+                if (!isCountryName && !isCutOffType && !isTaken) continue;
+
+                unit.name = unit.localName;
+                corrected++;
+            }
+
+            return corrected;
         }
 
-        /// <summary>Land area of a country on the sphere, from its longitude/latitude rings.</summary>
-        static double AreaKm2(MapGeometry geometry, int country)
+        static bool SameName(string a, string b)
         {
-            CountryShape shape = geometry.Countries[country];
-            double total = 0;
-            for (int p = shape.firstPolygon; p < shape.firstPolygon + shape.polygonCount; p++)
-            {
-                PolygonInfo polygon = geometry.Polygons[p];
-                for (int r = polygon.firstRing; r < polygon.firstRing + polygon.ringCount; r++)
-                {
-                    RingInfo ring = geometry.Rings[r];
-                    double sum = 0;
-                    int end = ring.firstPoint + ring.pointCount;
-                    for (int i = ring.firstPoint, j = end - 1; i < end; j = i, i++)
-                    {
-                        Vector2 a = geometry.LonLat[j];
-                        Vector2 b = geometry.LonLat[i];
-                        sum += (b.x - a.x) * Deg2Rad * (2 + Math.Sin(a.y * Deg2Rad) + Math.Sin(b.y * Deg2Rad));
-                    }
+            return string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+        }
 
-                    double area = Math.Abs(sum) * EarthRadiusKm * EarthRadiusKm / 2;
-                    total += ring.isHole ? -area : area;
+        /// <summary>Union-find over the units, tracking each group's members and area.</summary>
+        sealed class Grouping
+        {
+            readonly int[] parent;
+            public readonly double[] area;
+            public readonly List<int>[] members;
+
+            public Grouping(List<Unit> units)
+            {
+                parent = new int[units.Count];
+                area = new double[units.Count];
+                members = new List<int>[units.Count];
+                for (int i = 0; i < units.Count; i++)
+                {
+                    parent[i] = i;
+                    area[i] = units[i].areaKm2;
+                    members[i] = new List<int> { i };
                 }
             }
 
-            return Math.Max(0, total);
+            public int Find(int unit)
+            {
+                while (parent[unit] != unit)
+                {
+                    parent[unit] = parent[parent[unit]];
+                    unit = parent[unit];
+                }
+
+                return unit;
+            }
+
+            public bool IsRoot(int unit)
+            {
+                return parent[unit] == unit;
+            }
+
+            public int Union(int keep, int absorb)
+            {
+                keep = Find(keep);
+                absorb = Find(absorb);
+                if (keep == absorb) return keep;
+
+                parent[absorb] = keep;
+                area[keep] += area[absorb];
+                members[keep].AddRange(members[absorb]);
+                members[absorb] = null;
+                return keep;
+            }
         }
 
-        readonly struct EdgeKey : IEquatable<EdgeKey>
+        /// <summary>
+        /// Decides which units become provinces on their own and which are merged, and returns the
+        /// provinces in their final order (by country, then id).
+        /// </summary>
+        static List<ProvinceSeed> GroupUnits(
+            List<Unit> units, MapTopology topology, List<SourceCountry> countries, Dictionary<string, int> countryIndex,
+            BakeOptions options, BakeReport report, out int[] groupOfUnit)
         {
-            readonly float ax, ay, bx, by;
+            var grouping = new Grouping(units);
 
-            public EdgeKey(Vector2 a, Vector2 b)
+            var adjacency = new List<(int other, double length)>[units.Count];
+            for (int i = 0; i < adjacency.Length; i++) adjacency[i] = new List<(int, double)>();
+            foreach (KeyValuePair<long, double> border in topology.UnitBorderLengths())
             {
-                // Direction-independent: the two countries sharing a border walk it in opposite directions.
-                if (a.x > b.x || (a.x == b.x && a.y > b.y)) (a, b) = (b, a);
-                ax = a.x;
-                ay = a.y;
-                bx = b.x;
-                by = b.y;
+                int a = (int)(border.Key >> 32);
+                int b = (int)(border.Key & 0xFFFFFFFF);
+                adjacency[a].Add((b, border.Value));
+                adjacency[b].Add((a, border.Value));
             }
 
-            public bool Equals(EdgeKey other)
+            // The group a group shares the most border with, among those `accept` allows; -1 if none.
+            int LongestSharedBorder(int root, Func<int, bool> accept)
             {
-                return ax == other.ax && ay == other.ay && bx == other.bx && by == other.by;
+                var lengths = new SortedDictionary<int, double>();
+                foreach (int member in grouping.members[root])
+                {
+                    foreach ((int other, double length) in adjacency[member])
+                    {
+                        int otherRoot = grouping.Find(other);
+                        if (otherRoot == root || !accept(otherRoot)) continue;
+                        lengths.TryGetValue(otherRoot, out double total);
+                        lengths[otherRoot] = total + length;
+                    }
+                }
+
+                int best = -1;
+                double longest = 0;
+                foreach (KeyValuePair<int, double> entry in lengths)
+                {
+                    if (entry.Value > longest)
+                    {
+                        longest = entry.Value;
+                        best = entry.Key;
+                    }
+                }
+
+                return best;
             }
 
-            public override bool Equals(object obj)
+            var bySourceCountry = new SortedDictionary<string, List<int>>(StringComparer.Ordinal);
+            for (int i = 0; i < units.Count; i++)
             {
-                return obj is EdgeKey other && Equals(other);
+                if (!bySourceCountry.TryGetValue(units[i].sourceCountry, out List<int> list))
+                {
+                    bySourceCountry.Add(units[i].sourceCountry, list = new List<int>());
+                }
+
+                list.Add(i);
             }
 
-            public override int GetHashCode()
+            foreach (KeyValuePair<string, List<int>> entry in bySourceCountry)
             {
-                return HashCode.Combine(ax, ay, bx, by);
+                List<int> list = entry.Value;
+                if (list.Count < 2) continue;
+
+                double total = 0;
+                foreach (int unit in list) total += units[unit].areaKm2;
+
+                // Rule 1: a very small country is one province, named after the country.
+                if (total < options.microCountryKm2)
+                {
+                    string wholeName = countryIndex.TryGetValue(entry.Key, out int known)
+                        ? countries[known].String("NAME")
+                        : units[list[0]].sourceCountryName;
+                    foreach (int unit in list)
+                    {
+                        grouping.Union(list[0], unit);
+                        units[unit].mergedName = wholeName;
+                        units[unit].mergedType = string.Empty;
+                    }
+
+                    report.microCountries++;
+                    continue;
+                }
+
+                // Rule 2: where the units are tiny (municipalities, boroughs), use the regions they are tagged with.
+                List<double> sorted = list.Select(unit => units[unit].areaKm2).OrderBy(area => area).ToList();
+                double median = sorted[sorted.Count / 2];
+                int withRegion = list.Count(unit => units[unit].region.Length > 0);
+                if (median >= options.fineUnitMedianKm2 || withRegion < options.regionCoverage * list.Count) continue;
+
+                var firstOfRegion = new Dictionary<string, int>(StringComparer.Ordinal);
+                foreach (int unit in list)
+                {
+                    string region = units[unit].region;
+                    if (region.Length == 0) continue;
+                    if (firstOfRegion.TryGetValue(region, out int first)) grouping.Union(first, unit);
+                    else firstOfRegion.Add(region, unit);
+                    units[unit].mergedName = region;
+                    units[unit].mergedType = "Region";
+                }
+
+                // Units without a region join the region they share the most border with.
+                string sourceCountry = entry.Key;
+                bool progress = true;
+                while (progress)
+                {
+                    progress = false;
+                    foreach (int unit in list)
+                    {
+                        if (units[unit].mergedName != null) continue;
+
+                        int target = LongestSharedBorder(grouping.Find(unit), root =>
+                            units[root].sourceCountry == sourceCountry && units[root].mergedName != null);
+                        if (target < 0) continue;
+
+                        units[unit].mergedName = units[target].mergedName;
+                        units[unit].mergedType = units[target].mergedType;
+                        grouping.Union(target, unit);
+                        progress = true;
+                    }
+                }
+
+                report.regionMergedCountries++;
             }
+
+            // Rule 3: pieces Natural Earth left unnamed (stray islets) join the nearest named unit of their country.
+            for (int i = 0; i < units.Count; i++)
+            {
+                Unit unit = units[i];
+                if (unit.name.Length > 0 || unit.mergedName != null || !unit.hasLabel) continue;
+
+                int nearest = -1;
+                float nearestDistance = float.MaxValue;
+                for (int j = 0; j < units.Count; j++)
+                {
+                    Unit other = units[j];
+                    if (j == i || other.country != unit.country || !other.hasLabel) continue;
+                    if (other.name.Length == 0 && other.mergedName == null) continue;
+
+                    float distance = DegreesApart(unit.label, other.label);
+                    if (distance < nearestDistance)
+                    {
+                        nearestDistance = distance;
+                        nearest = j;
+                    }
+                }
+
+                if (nearest < 0) continue;
+                grouping.Union(nearest, i);
+                report.mergedUnnamed++;
+            }
+
+            // Rule 4: specks join the neighbour in the same country they share the most border with, smallest first.
+            var stuck = new HashSet<int>();
+            while (true)
+            {
+                int speck = -1;
+                for (int i = 0; i < units.Count; i++)
+                {
+                    if (!grouping.IsRoot(i) || stuck.Contains(i) || grouping.area[i] >= options.speckKm2) continue;
+                    if (speck < 0 || grouping.area[i] < grouping.area[speck]) speck = i;
+                }
+
+                if (speck < 0) break;
+
+                int country = units[speck].country;
+                int target = LongestSharedBorder(speck, root => units[root].country == country);
+                if (target < 0)
+                {
+                    stuck.Add(speck);
+                    continue;
+                }
+
+                grouping.Union(target, speck);
+                report.absorbedSpecks++;
+            }
+
+            // Name each group after its largest unit, or after the rule that made it.
+            var seeds = new List<ProvinceSeed>();
+            var rootOfSeed = new List<int>();
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (!grouping.IsRoot(i)) continue;
+
+                List<int> members = grouping.members[i];
+                int largest = members[0];
+                foreach (int member in members)
+                {
+                    int byArea = units[member].areaKm2.CompareTo(units[largest].areaKm2);
+                    if (byArea > 0 || (byArea == 0 && string.CompareOrdinal(units[member].code, units[largest].code) < 0)) largest = member;
+                }
+
+                Unit main = units[largest];
+                List<int> absorbed = null;
+                if (main.mergedName == null && members.Count > 1)
+                {
+                    absorbed = members.Where(member => member != largest && units[member].name.Length > 0).ToList();
+                }
+
+                seeds.Add(new ProvinceSeed
+                {
+                    id = main.code,
+                    name = main.mergedName ?? main.name,
+                    type = main.mergedName != null ? main.mergedType : main.type,
+                    country = main.country,
+                    areaKm2 = grouping.area[i],
+                    hasLabel = members.Count == 1 && main.hasLabel,
+                    label = main.label,
+                    absorbed = absorbed,
+                });
+                rootOfSeed.Add(i);
+            }
+
+            int[] order = Enumerable.Range(0, seeds.Count).ToArray();
+            Array.Sort(order, (a, b) =>
+            {
+                int byCountry = seeds[a].country.CompareTo(seeds[b].country);
+                return byCountry != 0 ? byCountry : string.CompareOrdinal(seeds[a].id, seeds[b].id);
+            });
+
+            var indexOfRoot = new Dictionary<int, int>();
+            var ordered = new List<ProvinceSeed>(seeds.Count);
+            for (int i = 0; i < order.Length; i++)
+            {
+                ordered.Add(seeds[order[i]]);
+                indexOfRoot[rootOfSeed[order[i]]] = i;
+            }
+
+            groupOfUnit = new int[units.Count];
+            for (int i = 0; i < units.Count; i++) groupOfUnit[i] = indexOfRoot[grouping.Find(i)];
+            return ordered;
+        }
+
+        /// <summary>
+        /// Where a province's name goes: Natural Earth's own label point when it is still inside the
+        /// shape, otherwise the middle of the province's largest piece.
+        /// </summary>
+        static Vector2 LabelPoint(MapGeometry geometry, int province, bool hasSourceLabel, Vector2 sourceLabel, List<float> scratch)
+        {
+            ProvinceShape shape = geometry.Provinces[province];
+            if (shape.polygonCount == 0) return sourceLabel;
+            if (hasSourceLabel && MapPicker.ProvinceContains(geometry, province, MapProjection.Project(sourceLabel))) return sourceLabel;
+
+            int polygon = shape.largestPolygon;
+            RingInfo outer = geometry.Rings[geometry.Polygons[polygon].firstRing];
+            double area = 0, cx = 0, cy = 0;
+            int end = outer.firstPoint + outer.pointCount;
+            for (int i = outer.firstPoint, j = end - 1; i < end; j = i, i++)
+            {
+                Vector2 a = geometry.Points[j];
+                Vector2 b = geometry.Points[i];
+                double cross = (double)a.x * b.y - (double)b.x * a.y;
+                area += cross;
+                cx += (a.x + b.x) * cross;
+                cy += (a.y + b.y) * cross;
+            }
+
+            Vector2 centre = Math.Abs(area) > 1e-12
+                ? new Vector2((float)(cx / (3 * area)), (float)(cy / (3 * area)))
+                : geometry.Polygons[polygon].bounds.center;
+
+            // A crescent's centre of mass can fall outside it; slide sideways onto the widest stretch of land.
+            if (!MapPicker.PolygonContains(geometry, polygon, centre) &&
+                MapPicker.TryGetRowSpan(geometry, polygon, centre.y, centre.x, scratch, out float left, out float right))
+            {
+                centre.x = (left + right) * 0.5f;
+            }
+
+            return MapProjection.Unproject(centre);
         }
 
         // ---- Capitals -------------------------------------------------------------------------------
@@ -500,50 +917,74 @@ namespace GrandStrat.EditorTools
             public Vector2 lonLat;
         }
 
-        sealed class Place
+        sealed class SourcePlace
         {
             public string name;
-            public string country;
-            public int rank;        // 0 = capital, 1 = regional capital, 2 = alternative capital
-            public bool primary;
+            public string countryCode;
+            public string featureClass;
+            public bool primaryCapital;
             public double population;
+            public int scaleRank;
             public Vector2 lonLat;
+
+            public int country = -1;   // index of the country the place is listed under, if it is on this map
+            public int capitalOf = -1;
+            public int province = -1;
+            public int tier;
+
+            /// <summary>0 = capital, 1 = regional capital, 2 = alternative capital. Only meaningful for Admin-0 places.</summary>
+            public int CapitalRank => featureClass == "Admin-0 capital" ? 0 : featureClass == "Admin-0 region capital" ? 1 : 2;
+
+            /// <summary>True for the seat of a first-level unit: a state capital and the like.</summary>
+            public bool IsSeat => featureClass.StartsWith("Admin-1", StringComparison.Ordinal);
+        }
+
+        static List<SourcePlace> ReadPlaces(string geoJson, Dictionary<string, int> countryIndex, Dictionary<string, int> sovereignIndex)
+        {
+            var places = new List<SourcePlace>();
+            if (string.IsNullOrEmpty(geoJson)) return places;
+
+            foreach (Dictionary<string, object> feature in Features(geoJson))
+            {
+                var p = (Dictionary<string, object>)feature["properties"];
+                if (!(feature["geometry"] is Dictionary<string, object> geometry)) continue;
+
+                var position = (List<object>)geometry["coordinates"];
+                var place = new SourcePlace
+                {
+                    name = Text(p, "name"),
+                    countryCode = Text(p, "adm0_a3"),
+                    featureClass = Text(p, "featurecla"),
+                    primaryCapital = Number(p, "adm0cap", 0) >= 1,
+                    population = Math.Max(0, Number(p, "pop_max", 0)),
+                    scaleRank = (int)Number(p, "scalerank", 10),
+                    lonLat = new Vector2((float)(double)position[0], (float)(double)position[1]),
+                };
+
+                if (!countryIndex.TryGetValue(place.countryCode, out place.country) &&
+                    !sovereignIndex.TryGetValue(Text(p, "sov_a3"), out place.country))
+                {
+                    place.country = -1;
+                }
+
+                places.Add(place);
+            }
+
+            return places;
         }
 
         static Dictionary<string, Capital> ResolveCapitals(
-            List<SourceCountry> countries, string placesGeoJson, string overridesJson, BakeReport report)
+            List<SourceCountry> countries, List<SourcePlace> allPlaces, string overridesJson, BakeReport report)
         {
-            var places = new List<Place>();
-            if (!string.IsNullOrEmpty(placesGeoJson))
-            {
-                foreach (Dictionary<string, object> feature in Features(placesGeoJson))
-                {
-                    var p = (Dictionary<string, object>)feature["properties"];
-                    string featureClass = p.TryGetValue("featurecla", out object fc) ? fc as string ?? string.Empty : string.Empty;
-                    if (!featureClass.StartsWith("Admin-0", StringComparison.Ordinal)) continue;
-                    if (!(feature["geometry"] is Dictionary<string, object> geometry)) continue;
-
-                    var position = (List<object>)geometry["coordinates"];
-                    places.Add(new Place
-                    {
-                        name = CleanText(p["name"] as string),
-                        country = p.TryGetValue("adm0_a3", out object code) ? code as string ?? string.Empty : string.Empty,
-                        rank = featureClass == "Admin-0 capital" ? 0 : featureClass == "Admin-0 region capital" ? 1 : 2,
-                        primary = p.TryGetValue("adm0cap", out object cap) && cap is double d && d >= 1,
-                        population = p.TryGetValue("pop_max", out object pop) && pop is double popValue ? popValue : 0,
-                        lonLat = new Vector2((float)(double)position[0], (float)(double)position[1]),
-                    });
-                }
-            }
-
+            List<SourcePlace> places = allPlaces.Where(p => p.featureClass.StartsWith("Admin-0", StringComparison.Ordinal)).ToList();
             var result = new Dictionary<string, Capital>();
 
             // Default: the best-ranked capital Natural Earth lists for the country.
-            foreach (IGrouping<string, Place> group in places.GroupBy(p => p.country))
+            foreach (IGrouping<string, SourcePlace> group in places.GroupBy(p => p.countryCode))
             {
-                Place best = group
-                    .OrderBy(p => p.rank)
-                    .ThenBy(p => p.primary ? 0 : 1)
+                SourcePlace best = group
+                    .OrderBy(p => p.CapitalRank)
+                    .ThenBy(p => p.primaryCapital ? 0 : 1)
                     .ThenByDescending(p => p.population)
                     .First();
                 result[group.Key] = new Capital { name = best.name, hasLocation = true, lonLat = best.lonLat };
@@ -576,8 +1017,8 @@ namespace GrandStrat.EditorTools
                         }
                         else
                         {
-                            Place listed = places.Where(p => p.name == name)
-                                .OrderBy(p => p.country == entry.Key ? 0 : 1)
+                            SourcePlace listed = places.Where(p => p.name == name)
+                                .OrderBy(p => p.countryCode == entry.Key ? 0 : 1)
                                 .FirstOrDefault();
                             if (listed != null)
                             {
@@ -598,6 +1039,233 @@ namespace GrandStrat.EditorTools
             var known = new HashSet<string>(countries.Select(c => c.Id));
             foreach (string code in result.Keys.Where(code => !known.Contains(code)).ToList()) result.Remove(code);
             return result;
+        }
+
+        // ---- Cities ---------------------------------------------------------------------------------
+
+        static List<CityDefinition> BuildCities(
+            List<SourcePlace> places, Dictionary<string, Capital> capitals, List<SourceCountry> countries,
+            List<ProvinceDefinition> provinces, MapGeometry geometry, BakeOptions options, BakeReport report)
+        {
+            // Research stations and ruins aren't cities.
+            List<SourcePlace> candidates = places.Where(p =>
+                p.featureClass != "Scientific station" && p.featureClass != "Meteorological Station" && p.featureClass != "Historic place").ToList();
+
+            // Mark each country's capital. Places with the capital's own name are claimed first, for
+            // every country, so that a neighbour whose capital is the other half of the same city (North
+            // Nicosia) can't take it. Then comes a place of another name on the same spot, and a capital
+            // Natural Earth doesn't list at all is added.
+            var found = new bool[countries.Count];
+            for (int pass = 0; pass < 2; pass++)
+            {
+                bool byName = pass == 0;
+                for (int c = 0; c < countries.Count; c++)
+                {
+                    if (found[c] || !capitals.TryGetValue(countries[c].Id, out Capital capital) || !capital.hasLocation) continue;
+
+                    SourcePlace match = null;
+                    float nearest = byName ? 1.5f : 0.08f;
+                    foreach (SourcePlace place in candidates)
+                    {
+                        if (place.capitalOf >= 0) continue;
+                        if (string.Equals(place.name, capital.name, StringComparison.OrdinalIgnoreCase) != byName) continue;
+
+                        float distance = DegreesApart(place.lonLat, capital.lonLat);
+                        if (distance > nearest) continue;
+                        nearest = distance;
+                        match = place;
+                    }
+
+                    if (match == null && byName) continue;
+
+                    if (match == null)
+                    {
+                        match = new SourcePlace
+                        {
+                            name = capital.name,
+                            countryCode = countries[c].Id,
+                            featureClass = "Admin-0 capital",
+                            scaleRank = 8,
+                            lonLat = capital.lonLat,
+                        };
+                        candidates.Add(match);
+                        report.addedCapitals++;
+                    }
+
+                    match.capitalOf = c;
+                    match.country = c;
+                    found[c] = true;
+                }
+            }
+
+            // Put every place in a province.
+            foreach (SourcePlace place in candidates)
+            {
+                place.province = AssignProvince(geometry, provinces, place, options.cityAssignTolerance);
+                if (place.province < 0) report.placesOffTheMap++;
+            }
+
+            candidates.RemoveAll(place => place.province < 0);
+
+            // Keep the places that matter: capitals, seats of first-level units, and big towns.
+            var keep = new HashSet<SourcePlace>();
+            var hasCity = new bool[provinces.Count];
+            foreach (SourcePlace place in candidates)
+            {
+                if (place.capitalOf < 0 && !place.IsSeat && place.population < options.cityMinPopulation && place.scaleRank > 4) continue;
+                keep.Add(place);
+                hasCity[place.province] = true;
+            }
+
+            // A province with none of those still gets its biggest town, if it has one.
+            foreach (IGrouping<int, SourcePlace> group in candidates.Where(p => !hasCity[p.province]).GroupBy(p => p.province).ToList())
+            {
+                keep.Add(group.OrderByDescending(p => p.population).ThenBy(p => p.name, StringComparer.Ordinal).First());
+                hasCity[group.Key] = true;
+            }
+
+            report.provincesWithoutCity = hasCity.Count(has => !has);
+
+            // Tiers decide how far out a city shows. Roughly: 80 world cities, 400 capitals and
+            // million-cities, 1,500 large cities, and the rest. (Natural Earth's own "megacity" flag is
+            // too generous to use here: it marks nearly 600 places.)
+            foreach (SourcePlace place in keep)
+            {
+                bool capital = place.capitalOf >= 0;
+                if (place.population >= 5e6 || place.scaleRank <= 0 || (capital && place.population >= 2.5e6)) place.tier = 1;
+                else if (capital || place.population >= 1.5e6 || place.scaleRank <= 2) place.tier = 2;
+                else if (place.population >= 300e3 || place.scaleRank <= 4) place.tier = 3;
+                else place.tier = WorldMapData.CityTiers;
+            }
+
+            // Most prominent first, so a city's index says roughly how much it matters.
+            List<SourcePlace> ordered = keep
+                .OrderBy(p => p.tier)
+                .ThenBy(p => p.capitalOf >= 0 ? 0 : 1)
+                .ThenByDescending(p => p.population)
+                .ThenBy(p => p.name, StringComparer.Ordinal)
+                .ThenBy(p => p.lonLat.x)
+                .ThenBy(p => p.lonLat.y)
+                .ToList();
+
+            var cities = new List<CityDefinition>(ordered.Count);
+            var byProvince = new List<int>[provinces.Count];
+            for (int i = 0; i < ordered.Count; i++)
+            {
+                SourcePlace place = ordered[i];
+                cities.Add(new CityDefinition
+                {
+                    name = place.name,
+                    province = place.province,
+                    lonLat = place.lonLat,
+                    population = (long)Math.Round(place.population),
+                    tier = place.tier,
+                    capitalOf = place.capitalOf,
+                    adminCapital = place.IsSeat,
+                });
+
+                (byProvince[place.province] ??= new List<int>()).Add(i);
+                if (place.capitalOf >= 0) report.nationalCapitals++;
+            }
+
+            // In each province the main city comes first: the national capital if it is here, otherwise
+            // the biggest seat of government, otherwise the biggest town. The rest follow by size.
+            for (int p = 0; p < provinces.Count; p++)
+            {
+                List<int> here = byProvince[p];
+                if (here == null) continue;
+
+                int main = here
+                    .OrderBy(i => ordered[i].capitalOf >= 0 ? 0 : ordered[i].IsSeat ? 1 : 2)
+                    .ThenByDescending(i => ordered[i].population)
+                    .ThenBy(i => i)
+                    .First();
+
+                var list = new List<int> { main };
+                list.AddRange(here.Where(i => i != main).OrderByDescending(i => ordered[i].population).ThenBy(i => i));
+                provinces[p].cities = list.ToArray();
+            }
+
+            return cities;
+        }
+
+        /// <summary>
+        /// The province a place belongs to: the one it stands in, unless that belongs to a different
+        /// country and one of its own country's provinces is right next to it (simplified borders can
+        /// put a border town on the wrong side). Places just off the coast get the nearest province.
+        /// </summary>
+        static int AssignProvince(MapGeometry geometry, List<ProvinceDefinition> provinces, SourcePlace place, float tolerance)
+        {
+            Vector2 point = MapProjection.Project(place.lonLat);
+            int standingIn = MapPicker.PickProvince(geometry, point);
+            if (standingIn >= 0 && (place.country < 0 || provinces[standingIn].country == place.country)) return standingIn;
+
+            if (place.country >= 0)
+            {
+                // A capital belongs to its country however far its last scrap of land is.
+                float reach = standingIn >= 0 ? 0.3f : place.capitalOf >= 0 ? float.MaxValue : tolerance;
+                int own = NearestProvince(geometry, provinces, point, place.country, reach);
+                if (own >= 0) return own;
+            }
+
+            return standingIn >= 0 ? standingIn : NearestProvince(geometry, provinces, point, -1, tolerance);
+        }
+
+        static int NearestProvince(MapGeometry geometry, List<ProvinceDefinition> provinces, Vector2 point, int country, float reach)
+        {
+            int best = -1;
+            float bestSquared = reach >= float.MaxValue ? float.MaxValue : reach * reach;
+            for (int p = 0; p < provinces.Count; p++)
+            {
+                if (country >= 0 && provinces[p].country != country) continue;
+
+                ProvinceShape shape = geometry.Provinces[p];
+                if (shape.polygonCount == 0 || SquaredDistance(shape.bounds, point) >= bestSquared) continue;
+
+                for (int g = shape.firstPolygon; g < shape.firstPolygon + shape.polygonCount; g++)
+                {
+                    PolygonInfo polygon = geometry.Polygons[g];
+                    if (SquaredDistance(polygon.bounds, point) >= bestSquared) continue;
+
+                    RingInfo outer = geometry.Rings[polygon.firstRing];
+                    int end = outer.firstPoint + outer.pointCount;
+                    for (int i = outer.firstPoint, j = end - 1; i < end; j = i, i++)
+                    {
+                        float squared = SquaredDistance(geometry.Points[j], geometry.Points[i], point);
+                        if (squared < bestSquared)
+                        {
+                            bestSquared = squared;
+                            best = p;
+                        }
+                    }
+                }
+            }
+
+            return best;
+        }
+
+        static float SquaredDistance(Rect rect, Vector2 point)
+        {
+            float dx = Mathf.Max(rect.xMin - point.x, 0f, point.x - rect.xMax);
+            float dy = Mathf.Max(rect.yMin - point.y, 0f, point.y - rect.yMax);
+            return dx * dx + dy * dy;
+        }
+
+        static float SquaredDistance(Vector2 a, Vector2 b, Vector2 point)
+        {
+            Vector2 along = b - a;
+            float lengthSquared = along.sqrMagnitude;
+            float t = lengthSquared > 0f ? Mathf.Clamp01(Vector2.Dot(point - a, along) / lengthSquared) : 0f;
+            return (a + along * t - point).sqrMagnitude;
+        }
+
+        /// <summary>Rough distance between two (longitude, latitude) points in degrees, the short way round the world.</summary>
+        static float DegreesApart(Vector2 a, Vector2 b)
+        {
+            float dx = Mathf.Abs(a.x - b.x);
+            if (dx > 180f) dx = 360f - dx;
+            float dy = a.y - b.y;
+            return Mathf.Sqrt(dx * dx + dy * dy);
         }
 
         // ---- Text helpers ---------------------------------------------------------------------------

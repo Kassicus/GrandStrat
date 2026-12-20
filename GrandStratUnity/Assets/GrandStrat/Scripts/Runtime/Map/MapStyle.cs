@@ -9,6 +9,7 @@ namespace GrandStrat.Map
         [Header("Shaders")]
         public Shader fillShader;
         public Shader lineShader;
+        public Shader pointShader;
 
         [Header("Land")]
         [Tooltip("Country fill colours. A country uses the entry given by its map colour index, so neighbours differ.")]
@@ -36,16 +37,79 @@ namespace GrandStrat.Map
         public Color ocean = new Color32(0x1D, 0x2F, 0x45, 0xFF);
 
         [Header("Lines (widths in pixels at 1080p)")]
-        public Color borderColor = new Color(0.07f, 0.09f, 0.12f, 0.70f);
-        [Min(0f)] public float borderWidth = 1.3f;
+        [Tooltip("Borders between countries.")]
+        public Color borderColor = new Color(0.07f, 0.09f, 0.12f, 0.78f);
+        [Min(0f)] public float borderWidth = 1.5f;
+        [Tooltip("Borders between two provinces of the same country.")]
+        public Color provinceBorderColor = new Color(0.07f, 0.09f, 0.12f, 0.34f);
+        [Min(0f)] public float provinceBorderWidth = 0.9f;
         public Color coastColor = new Color(0.05f, 0.08f, 0.12f, 0.85f);
         [Min(0f)] public float coastWidth = 1.1f;
+
+        [Header("Provinces")]
+        [Tooltip("Provinces show, and can be clicked, once the view is this many map units tall or less. The whole world is about 200.")]
+        [Min(1f)] public float provinceViewHeight = 62f;
+        [Tooltip("How gradually province borders fade in on the way down to that zoom, as a fraction of it.")]
+        [Range(0.01f, 1f)] public float provinceFade = 0.3f;
+
+        [Header("Cities (sizes in pixels at 1080p)")]
+        public Color cityColor = new Color32(0xF2, 0xEE, 0xE2, 0xFF);
+        public Color capitalColor = new Color32(0xFF, 0xD5, 0x6B, 0xFF);
+        public Color cityOutlineColor = new Color32(0x12, 0x18, 0x22, 0xFF);
+        [Min(0f)] public float cityOutlineWidth = 1.4f;
+        [Tooltip("Dot diameter for each city tier, most prominent first.")]
+        public float[] citySizes = { 8.5f, 7.5f, 6.5f, 5.5f };
+        [Tooltip("How much bigger a national capital's dot is.")]
+        [Min(0f)] public float capitalSizeBonus = 2.5f;
+        [Tooltip("Each city tier shows once the view is this many map units tall or less, most prominent tier first.")]
+        public float[] cityTierViewHeights = { 400f, 105f, 46f, 20f };
 
         [Header("Interaction")]
         public Color hoverTint = new Color(1f, 1f, 1f, 0.16f);
         public Color selectedTint = new Color(1f, 1f, 1f, 0.24f);
         public Color selectionOutlineColor = new Color32(0xFF, 0xF4, 0xC2, 0xFF);
         [Min(0f)] public float selectionOutlineWidth = 2.6f;
+
+        /// <summary>How visible province borders are at a zoom level, from 0 (hidden) to 1.</summary>
+        public float ProvinceVisibility(float viewHeight)
+        {
+            return Mathf.Clamp01(Mathf.InverseLerp(provinceViewHeight * (1f + provinceFade), provinceViewHeight, viewHeight));
+        }
+
+        /// <summary>Whether the view is close enough that the pointer picks provinces rather than whole countries.</summary>
+        public bool ShowsProvinces(float viewHeight)
+        {
+            return viewHeight <= provinceViewHeight;
+        }
+
+        /// <summary>How visible a tier of cities is at a zoom level, from 0 (hidden) to 1.</summary>
+        /// <param name="tier">1 for the most prominent cities, up to <see cref="WorldMapData.CityTiers"/>.</param>
+        public float CityTierVisibility(int tier, float viewHeight)
+        {
+            float appearsAt = CityTierViewHeight(tier);
+            return Mathf.Clamp01(Mathf.InverseLerp(appearsAt * 1.12f, appearsAt, viewHeight));
+        }
+
+        /// <summary>Whether a tier of cities can be seen, and so pointed at, at a zoom level.</summary>
+        public bool ShowsCityTier(int tier, float viewHeight)
+        {
+            return viewHeight <= CityTierViewHeight(tier);
+        }
+
+        /// <summary>Dot diameter for a city, in pixels at 1080p.</summary>
+        public float CitySize(CityDefinition city)
+        {
+            float size = citySizes != null && citySizes.Length > 0
+                ? citySizes[Mathf.Clamp(city.tier - 1, 0, citySizes.Length - 1)]
+                : 6f;
+            return city.IsNationalCapital ? size + capitalSizeBonus : size;
+        }
+
+        float CityTierViewHeight(int tier)
+        {
+            if (cityTierViewHeights == null || cityTierViewHeights.Length == 0) return float.MaxValue;
+            return cityTierViewHeights[Mathf.Clamp(tier - 1, 0, cityTierViewHeights.Length - 1)];
+        }
 
         /// <summary>The fill colour for a country, in sRGB.</summary>
         public Color CountryColor(CountryDefinition country)

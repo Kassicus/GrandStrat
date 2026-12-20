@@ -35,8 +35,8 @@
     overflow: hidden;
 }
 
-/* A point on the map. The name inside is centred on it, whatever size the text turns out to be. */
-.country-label-anchor {
+/* A point on the map. The name inside is placed against it, whatever size the text turns out to be. */
+.map-label-anchor {
     position: absolute;
     left: 0;
     top: 0;
@@ -60,7 +60,48 @@
     color: rgb(12, 16, 22);
 }
 
-.capital-marker {
+/* Province names sit on the province, like country names, but smaller and lighter. */
+.province-label {
+    position: absolute;
+    translate: -50% -50%;
+    margin: 0;
+    padding: 0;
+    color: rgba(22, 28, 36, 0.66);
+    -unity-font-style: italic;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+.province-label--selected {
+    color: rgb(12, 16, 22);
+    -unity-font-style: bold-and-italic;
+}
+
+/* City names start just right of the city's dot. The pale halo keeps them readable on any fill. */
+.city-label {
+    position: absolute;
+    translate: 0 -50%;
+    margin: 0;
+    padding: 0;
+    color: rgb(14, 19, 27);
+    font-size: 12px;
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    text-shadow: 0 0 3px rgba(246, 242, 230, 0.95);
+}
+
+.city-label--left {
+    translate: -100% -50%;
+    -unity-text-align: middle-right;
+}
+
+.city-label--major {
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+/* Marks the selection's main city: the capital of a country, or a province's chief city. */
+.city-marker {
     position: absolute;
     left: 0;
     top: 0;
@@ -68,18 +109,18 @@
     align-items: center;
 }
 
-.capital-marker__dot {
-    width: 11px;
-    height: 11px;
-    margin-left: -6px;
+.city-marker__dot {
+    width: 13px;
+    height: 13px;
+    margin-left: -7px;
     margin-right: 6px;
-    border-radius: 6px;
+    border-radius: 7px;
     border-width: 2px;
     border-color: rgb(16, 22, 30);
     background-color: rgb(255, 244, 194);
 }
 
-.capital-marker__label {
+.city-marker__label {
     margin: 0;
     padding: 1px 7px 2px 7px;
     border-radius: 3px;
@@ -153,14 +194,26 @@
     position: absolute;
     left: 0;
     top: 0;
-    margin: 0;
     padding: 4px 10px 5px 10px;
     border-radius: 3px;
     border-width: 1px;
     border-color: var(--gs-rule);
     background-color: var(--gs-surface);
+}
+
+.tooltip__title {
+    margin: 0;
+    padding: 0;
     color: var(--gs-ink);
     font-size: 14px;
+    white-space: nowrap;
+}
+
+.tooltip__detail {
+    margin: 1px 0 0 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 12px;
     white-space: nowrap;
 }
 
@@ -286,6 +339,7 @@
     padding: 0;
     font-size: 20px;
     -unity-font-style: bold;
+    white-space: normal;
 }
 
 .stat__note {
@@ -326,14 +380,24 @@
     white-space: normal;
 }
 
-.neighbors {
+/* A detail whose value is a chip rather than text. */
+.detail--chip {
+    align-items: center;
+    padding: 2px 0;
+}
+
+.detail--chip .chip {
+    margin-bottom: 0;
+}
+
+.section {
     margin: 0 22px;
-    padding: 12px 0 16px 0;
+    padding: 12px 0 12px 0;
     border-top-width: 1px;
     border-top-color: var(--gs-rule);
 }
 
-.neighbors__title {
+.section__title {
     margin: 0 0 8px 0;
     padding: 0;
     color: var(--gs-ink-faint);
@@ -341,17 +405,91 @@
     letter-spacing: 1.5px;
 }
 
-.neighbors__list {
+.section__none {
+    margin: 0;
+    padding: 0 0 4px 0;
+    color: var(--gs-ink-muted);
+    font-size: 14px;
+}
+
+.chip-list {
     flex-direction: row;
     flex-wrap: wrap;
     margin-right: -6px;
 }
 
-.neighbors__none {
+/* ---- City rows ---- */
+
+.city-row {
+    flex-direction: row;
+    align-items: center;
+    height: 28px;
+    margin: 0 -8px;
+    padding: 0 8px;
+    border-width: 0;
+    border-radius: 4px;
+    background-color: rgba(0, 0, 0, 0);
+    transition-duration: 0.12s;
+}
+
+.city-row:hover {
+    background-color: var(--gs-surface-hover);
+}
+
+.city-row:active {
+    background-color: rgba(214, 190, 138, 0.25);
+}
+
+.city-row__dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    margin-right: 10px;
+    border-radius: 4px;
+    background-color: var(--gs-ink);
+}
+
+.city-row__dot--capital {
+    width: 10px;
+    height: 10px;
+    margin-left: -1px;
+    margin-right: 9px;
+    border-radius: 5px;
+    border-width: 2px;
+    border-color: rgb(255, 213, 107);
+    background-color: var(--gs-surface);
+}
+
+.city-row__name {
+    flex-shrink: 1;
     margin: 0;
     padding: 0;
-    color: var(--gs-ink-muted);
+    color: var(--gs-ink);
     font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.city-row__role {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0 0 0 9px;
+    padding: 0;
+    color: var(--gs-ink-faint);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.city-row__population {
+    flex-shrink: 0;
+    margin: 0 0 0 9px;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 13px;
+    -unity-text-align: middle-right;
 }
 
 .chip {
@@ -374,4 +512,10 @@
 
 .chip:active {
     background-color: rgba(214, 190, 138, 0.25);
+}
+
+/* A neighbouring province that belongs to another country. */
+.chip--foreign {
+    border-color: rgba(214, 190, 138, 0.55);
+    color: var(--gs-accent);
 }
