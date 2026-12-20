@@ -86,3 +86,6 @@ InitTestScene*.unity*
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Screenshots captured from the editor while testing
+/Screenshots/

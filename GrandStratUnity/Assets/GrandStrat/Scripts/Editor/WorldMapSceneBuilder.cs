@@ -1,0 +1,168 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using GrandStrat.Map;
+using GrandStrat.UI;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+
+namespace GrandStrat.EditorTools
+{
+    /// <summary>
+    /// Creates the world map scene and the assets it needs. Everything it makes is an ordinary asset
+    /// that can be edited afterwards; run it again only to start the scene over.
+    /// </summary>
+    public static class WorldMapSceneBuilder
+    {
+        public const string ScenePath = "Assets/GrandStrat/Scenes/WorldMap.unity";
+        public const string StylePath = "Assets/GrandStrat/Settings/MapStyle.asset";
+        public const string PanelSettingsPath = "Assets/GrandStrat/UI/MapPanelSettings.asset";
+        public const string ThemePath = "Assets/GrandStrat/UI/GrandStratTheme.tss";
+        public const string HudPath = "Assets/GrandStrat/UI/MapHud/MapHud.uxml";
+
+        const string FillShaderName = "GrandStrat/MapFill";
+        const string LineShaderName = "GrandStrat/MapLine";
+
+        [MenuItem("GrandStrat/World Map/Create Map Scene", priority = 20)]
+        static void CreateFromMenu()
+        {
+            if (File.Exists(ScenePath) &&
+                !EditorUtility.DisplayDialog("Create Map Scene", $"{ScenePath} already exists. Replace it?", "Replace", "Cancel"))
+            {
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            Debug.Log(Create());
+        }
+
+        /// <summary>Builds the scene, replacing any existing one, and opens it. Returns a summary.</summary>
+        public static string Create()
+        {
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene open = SceneManager.GetSceneAt(i);
+                if (open.isDirty)
+                {
+                    throw new System.InvalidOperationException(
+                        $"The open scene '{open.name}' has unsaved changes. Save or discard them before creating the map scene.");
+                }
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<WorldMapData>(NaturalEarthImporter.DataAssetPath) == null)
+            {
+                NaturalEarthImporter.Rebuild();
+            }
+
+            // Open the new scene before loading anything it will reference: replacing the open scene
+            // unloads assets nothing is using, which would leave references taken earlier pointing at nothing.
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var data = AssetDatabase.LoadAssetAtPath<WorldMapData>(NaturalEarthImporter.DataAssetPath);
+            if (data == null) throw new FileNotFoundException("The baked map data is missing.", NaturalEarthImporter.DataAssetPath);
+            MapStyle style = EnsureStyle();
+            PanelSettings panelSettings = EnsurePanelSettings();
+            var hudTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(HudPath);
+            if (hudTree == null) throw new FileNotFoundException("The map HUD layout is missing.", HudPath);
+
+            var mapObject = new GameObject("World Map");
+            var map = mapObject.AddComponent<WorldMapView>();
+            map.Configure(data, style);
+
+            var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = 100f; // about the whole world; the controller fits it to the screen on play
+            camera.nearClipPlane = 0.1f;
+            camera.farClipPlane = 100f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = style.ocean;
+            cameraObject.transform.position = new Vector3(0f, (map.ViewMinY + map.ViewMaxY) * 0.5f, -10f);
+            cameraObject.AddComponent<AudioListener>();
+            camera.GetUniversalAdditionalCameraData();
+            var cameraController = cameraObject.AddComponent<MapCameraController>();
+            cameraController.Map = map;
+
+            var hudObject = new GameObject("HUD");
+            var document = hudObject.AddComponent<UIDocument>();
+            document.panelSettings = panelSettings;
+            document.visualTreeAsset = hudTree;
+            var hud = hudObject.AddComponent<MapHud>();
+
+            var input = mapObject.AddComponent<MapInputController>();
+            input.Configure(map, cameraController, document);
+            hud.Configure(map, cameraController, input);
+
+            foreach (Object changed in new Object[] { map, camera, cameraController, document, hud, input })
+            {
+                EditorUtility.SetDirty(changed);
+            }
+
+            if (!map.IsBuilt || document.panelSettings == null || document.visualTreeAsset == null)
+            {
+                throw new System.InvalidOperationException("The map scene was put together but is missing its data, style or HUD.");
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+            if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException($"Could not save {ScenePath}.");
+
+            // Make it the scene a build starts in.
+            List<EditorBuildSettingsScene> buildScenes = EditorBuildSettings.scenes.Where(s => s.path != ScenePath).ToList();
+            buildScenes.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
+            EditorBuildSettings.scenes = buildScenes.ToArray();
+
+            AssetDatabase.SaveAssets();
+            return $"Created {ScenePath} with {data.Count} countries and made it the first scene in the build.";
+        }
+
+        static MapStyle EnsureStyle()
+        {
+            var style = AssetDatabase.LoadAssetAtPath<MapStyle>(StylePath);
+            if (style == null)
+            {
+                style = ScriptableObject.CreateInstance<MapStyle>();
+                Directory.CreateDirectory(Path.GetDirectoryName(StylePath));
+                AssetDatabase.CreateAsset(style, StylePath);
+            }
+
+            if (style.fillShader == null) style.fillShader = RequireShader(FillShaderName);
+            if (style.lineShader == null) style.lineShader = RequireShader(LineShaderName);
+            EditorUtility.SetDirty(style);
+            AssetDatabase.SaveAssetIfDirty(style);
+            return style;
+        }
+
+        static Shader RequireShader(string shaderName)
+        {
+            Shader shader = Shader.Find(shaderName);
+            if (shader == null) throw new FileNotFoundException($"Shader '{shaderName}' is missing or failed to compile.");
+            return shader;
+        }
+
+        static PanelSettings EnsurePanelSettings()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+            if (settings == null)
+            {
+                settings = ScriptableObject.CreateInstance<PanelSettings>();
+                AssetDatabase.CreateAsset(settings, PanelSettingsPath);
+            }
+
+            var theme = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(ThemePath);
+            if (theme == null) throw new FileNotFoundException("The UI theme is missing.", ThemePath);
+
+            settings.themeStyleSheet = theme;
+            settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            settings.referenceResolution = new Vector2Int(1920, 1080);
+            settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            settings.match = 0.5f;
+            EditorUtility.SetDirty(settings);
+            AssetDatabase.SaveAssetIfDirty(settings);
+            return settings;
+        }
+    }
+}

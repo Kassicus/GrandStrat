@@ -1,0 +1,377 @@
+:root {
+    --gs-ink: rgb(232, 226, 210);
+    --gs-ink-muted: rgb(150, 160, 172);
+    --gs-ink-faint: rgb(108, 120, 134);
+    --gs-surface: rgb(14, 21, 31);
+    --gs-surface-raised: rgba(255, 255, 255, 0.045);
+    --gs-surface-hover: rgba(255, 255, 255, 0.11);
+    --gs-rule: rgba(214, 190, 138, 0.22);
+    --gs-accent: rgb(214, 190, 138);
+    --gs-map-ink: rgba(22, 28, 36, 0.82);
+}
+
+.hud {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    color: var(--gs-ink);
+    font-size: 15px;
+}
+
+.hidden {
+    display: none;
+}
+
+/* ---- Names drawn on the map ---- */
+
+.label-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+
+/* A point on the map. The name inside is centred on it, whatever size the text turns out to be. */
+.country-label-anchor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+}
+
+.country-label {
+    position: absolute;
+    translate: -50% -50%;
+    margin: 0;
+    padding: 0;
+    color: var(--gs-map-ink);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    letter-spacing: 1px;
+}
+
+.country-label--selected {
+    color: rgb(12, 16, 22);
+}
+
+.capital-marker {
+    position: absolute;
+    left: 0;
+    top: 0;
+    flex-direction: row;
+    align-items: center;
+}
+
+.capital-marker__dot {
+    width: 11px;
+    height: 11px;
+    margin-left: -6px;
+    margin-right: 6px;
+    border-radius: 6px;
+    border-width: 2px;
+    border-color: rgb(16, 22, 30);
+    background-color: rgb(255, 244, 194);
+}
+
+.capital-marker__label {
+    margin: 0;
+    padding: 1px 7px 2px 7px;
+    border-radius: 3px;
+    background-color: var(--gs-surface);
+    color: var(--gs-ink);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* ---- Fixed furniture ---- */
+
+.title-block {
+    position: absolute;
+    left: 22px;
+    top: 22px;
+    padding: 9px 16px 10px 16px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: var(--gs-rule);
+    background-color: var(--gs-surface);
+}
+
+.title-block__brand {
+    margin: 0;
+    padding: 0;
+    color: var(--gs-ink);
+    font-size: 20px;
+    -unity-font-style: bold;
+    letter-spacing: 7px;
+}
+
+.title-block__summary {
+    margin: 3px 0 0 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.status-bar {
+    position: absolute;
+    left: 22px;
+    bottom: 22px;
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: var(--gs-rule);
+    background-color: var(--gs-surface);
+}
+
+.status-bar__coordinates {
+    min-width: 132px;
+    margin: 0 14px 0 0;
+    padding: 0 14px 0 0;
+    border-right-width: 1px;
+    border-right-color: var(--gs-rule);
+    color: var(--gs-accent);
+    font-size: 13px;
+}
+
+.status-bar__hint {
+    margin: 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 13px;
+}
+
+.tooltip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+    padding: 4px 10px 5px 10px;
+    border-radius: 3px;
+    border-width: 1px;
+    border-color: var(--gs-rule);
+    background-color: var(--gs-surface);
+    color: var(--gs-ink);
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+/* ---- Country panel ---- */
+
+.info-panel {
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    width: 404px;
+    max-height: 96%;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: var(--gs-rule);
+    background-color: var(--gs-surface);
+    overflow: hidden;
+}
+
+.info-panel__header {
+    flex-direction: row;
+    padding: 18px 14px 16px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--gs-rule);
+}
+
+.info-panel__swatch {
+    width: 6px;
+    margin-right: 16px;
+    border-top-right-radius: 3px;
+    border-bottom-right-radius: 3px;
+    background-color: var(--gs-accent);
+}
+
+.info-panel__heading {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.info-panel__name {
+    margin: 0;
+    padding: 0;
+    font-size: 27px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.info-panel__formal-name {
+    margin: 2px 0 0 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 14px;
+    white-space: normal;
+}
+
+.info-panel__status {
+    margin: 9px 0 0 0;
+    padding: 0;
+    color: var(--gs-accent);
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    white-space: normal;
+}
+
+.info-panel__actions {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: flex-start;
+    margin-left: 8px;
+}
+
+.icon-button {
+    height: 28px;
+    min-width: 28px;
+    margin: 0 0 0 6px;
+    padding: 0 9px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: var(--gs-surface-raised);
+    color: var(--gs-ink-muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+    transition-duration: 0.12s;
+}
+
+.icon-button:hover {
+    border-color: var(--gs-accent);
+    background-color: var(--gs-surface-hover);
+    color: var(--gs-ink);
+}
+
+.icon-button:active {
+    background-color: rgba(214, 190, 138, 0.25);
+}
+
+.icon-button--close {
+    padding: 0;
+    font-size: 19px;
+    letter-spacing: 0;
+}
+
+.stat-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 12px 14px 4px 22px;
+}
+
+.stat {
+    width: 50%;
+    padding: 6px 8px 10px 0;
+}
+
+.stat__label {
+    margin: 0;
+    padding: 0;
+    color: var(--gs-ink-faint);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+}
+
+.stat__value {
+    margin: 3px 0 0 0;
+    padding: 0;
+    font-size: 20px;
+    -unity-font-style: bold;
+}
+
+.stat__note {
+    margin: 1px 0 0 0;
+    padding: 0;
+    color: var(--gs-ink-faint);
+    font-size: 12px;
+}
+
+.detail-list {
+    margin: 0 22px;
+    padding: 8px 0 10px 0;
+    border-top-width: 1px;
+    border-top-color: var(--gs-rule);
+}
+
+.detail {
+    flex-direction: row;
+    padding: 5px 0;
+}
+
+.detail__label {
+    width: 124px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 2px 0 0 0;
+    color: var(--gs-ink-faint);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+}
+
+.detail__value {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    white-space: normal;
+}
+
+.neighbors {
+    margin: 0 22px;
+    padding: 12px 0 16px 0;
+    border-top-width: 1px;
+    border-top-color: var(--gs-rule);
+}
+
+.neighbors__title {
+    margin: 0 0 8px 0;
+    padding: 0;
+    color: var(--gs-ink-faint);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+}
+
+.neighbors__list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-right: -6px;
+}
+
+.neighbors__none {
+    margin: 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 14px;
+}
+
+.chip {
+    height: 26px;
+    margin: 0 6px 6px 0;
+    padding: 0 10px;
+    border-width: 1px;
+    border-radius: 13px;
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: var(--gs-surface-raised);
+    color: var(--gs-ink);
+    font-size: 13px;
+    transition-duration: 0.12s;
+}
+
+.chip:hover {
+    border-color: var(--gs-accent);
+    background-color: var(--gs-surface-hover);
+}
+
+.chip:active {
+    background-color: rgba(214, 190, 138, 0.25);
+}

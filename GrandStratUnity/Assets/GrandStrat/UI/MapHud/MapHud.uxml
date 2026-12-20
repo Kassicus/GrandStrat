@@ -1,0 +1,92 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="MapHud.uss" />
+    <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+        <ui:VisualElement name="labelLayer" class="label-layer" picking-mode="Ignore" />
+
+        <ui:VisualElement name="capitalMarker" class="capital-marker hidden" picking-mode="Ignore">
+            <ui:VisualElement class="capital-marker__dot" picking-mode="Ignore" />
+            <ui:Label name="capitalMarkerLabel" class="capital-marker__label" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="titleBlock" class="title-block" picking-mode="Ignore">
+            <ui:Label text="GRANDSTRAT" class="title-block__brand" picking-mode="Ignore" />
+            <ui:Label name="titleSummary" class="title-block__summary" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="statusBar" class="status-bar" picking-mode="Ignore">
+            <ui:Label name="coordinates" class="status-bar__coordinates" picking-mode="Ignore" />
+            <ui:Label text="Drag to pan  ·  Scroll to zoom  ·  Click a country" class="status-bar__hint" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="infoPanel" class="info-panel hidden">
+            <ui:VisualElement class="info-panel__header">
+                <ui:VisualElement name="countrySwatch" class="info-panel__swatch" />
+                <ui:VisualElement class="info-panel__heading">
+                    <ui:Label name="countryName" class="info-panel__name" />
+                    <ui:Label name="countryFormalName" class="info-panel__formal-name" />
+                    <ui:Label name="countryStatus" class="info-panel__status" />
+                </ui:VisualElement>
+                <ui:VisualElement class="info-panel__actions">
+                    <ui:Button name="locateButton" text="LOCATE" class="icon-button" />
+                    <ui:Button name="closeButton" text="×" class="icon-button icon-button--close" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="stat-grid">
+                <ui:VisualElement class="stat">
+                    <ui:Label text="POPULATION" class="stat__label" />
+                    <ui:Label name="populationValue" class="stat__value" />
+                    <ui:Label name="populationNote" class="stat__note" />
+                </ui:VisualElement>
+                <ui:VisualElement class="stat">
+                    <ui:Label text="GDP" class="stat__label" />
+                    <ui:Label name="gdpValue" class="stat__value" />
+                    <ui:Label name="gdpNote" class="stat__note" />
+                </ui:VisualElement>
+                <ui:VisualElement class="stat">
+                    <ui:Label text="GDP PER PERSON" class="stat__label" />
+                    <ui:Label name="gdpPerPersonValue" class="stat__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="stat">
+                    <ui:Label text="AREA" class="stat__label" />
+                    <ui:Label name="areaValue" class="stat__value" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="detail-list">
+                <ui:VisualElement class="detail">
+                    <ui:Label text="CAPITAL" class="detail__label" />
+                    <ui:Label name="capitalValue" class="detail__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="detail">
+                    <ui:Label text="REGION" class="detail__label" />
+                    <ui:Label name="regionValue" class="detail__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="detail">
+                    <ui:Label text="DENSITY" class="detail__label" />
+                    <ui:Label name="densityValue" class="detail__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="detail">
+                    <ui:Label text="INCOME GROUP" class="detail__label" />
+                    <ui:Label name="incomeValue" class="detail__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="detail">
+                    <ui:Label text="ECONOMY" class="detail__label" />
+                    <ui:Label name="economyValue" class="detail__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="detail">
+                    <ui:Label text="CODE" class="detail__label" />
+                    <ui:Label name="codeValue" class="detail__value" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="neighbors">
+                <ui:Label name="neighborsTitle" text="BORDERS" class="neighbors__title" />
+                <ui:VisualElement name="neighborList" class="neighbors__list" />
+                <ui:Label name="neighborsNone" text="No land borders" class="neighbors__none hidden" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:Label name="tooltip" class="tooltip hidden" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

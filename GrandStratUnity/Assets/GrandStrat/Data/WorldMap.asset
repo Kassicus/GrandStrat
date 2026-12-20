@@ -1,0 +1,6721 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34f389dea69074f4fa0e95df815279f7, type: 3}
+  m_Name: WorldMap
+  m_EditorClassIdentifier: GrandStrat.Runtime::GrandStrat.Map.WorldMapData
+  source: Natural Earth 1:50m Admin 0 - Countries and Populated Places (public domain, naturalearthdata.com)
+  geometry: {fileID: 4900000, guid: 6bf7795aa6af3461d89fb18796f99e8d, type: 3}
+  countries:
+  - id: ABW
+    iso2: AW
+    iso3: ABW
+    name: Aruba
+    longName: Aruba
+    formalName: Aruba
+    sovereign: Netherlands
+    isDependency: 1
+    type: Country
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Oranjestad
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -70.02553, y: 12.521503}
+    population: 106314
+    populationYear: 2019
+    gdpMillionsUsd: 3056
+    gdpYear: 2017
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 155
+    labelLonLat: {x: -69.97279, y: 12.5174}
+    mapColor: 2
+    neighbors: []
+  - id: AFG
+    iso2: AF
+    iso3: AFG
+    name: Afghanistan
+    longName: Afghanistan
+    formalName: Islamic State of Afghanistan
+    sovereign: Afghanistan
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Southern Asia
+    capital: Kabul
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 69.18131, y: 34.518635}
+    population: 38041754
+    populationYear: 2019
+    gdpMillionsUsd: 19291
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 642054
+    labelLonLat: {x: 66.49659, y: 34.16426}
+    mapColor: 8
+    neighbors:
+    - CHN
+    - IRN
+    - PAK
+    - TJK
+    - TKM
+    - UZB
+  - id: AGO
+    iso2: AO
+    iso3: AGO
+    name: Angola
+    longName: Angola
+    formalName: People's Republic of Angola
+    sovereign: Angola
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Middle Africa
+    capital: Luanda
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 13.232481, y: -8.83634}
+    population: 31825295
+    populationYear: 2019
+    gdpMillionsUsd: 88815
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Upper middle income
+    areaKm2: 1249457
+    labelLonLat: {x: 17.98425, y: -12.182762}
+    mapColor: 6
+    neighbors:
+    - COD
+    - COG
+    - NAM
+    - ZMB
+  - id: AIA
+    iso2: AI
+    iso3: AIA
+    name: Anguilla
+    longName: Anguilla
+    formalName: 
+    sovereign: United Kingdom
+    isDependency: 1
+    type: Dependency
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: The Valley
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -63.05, y: 18.22}
+    population: 14731
+    populationYear: 2018
+    gdpMillionsUsd: 175
+    gdpYear: 2009
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 83
+    labelLonLat: {x: -63.02636, y: 18.24298}
+    mapColor: 6
+    neighbors: []
+  - id: ALB
+    iso2: AL
+    iso3: ALB
+    name: Albania
+    longName: Albania
+    formalName: Republic of Albania
+    sovereign: Albania
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Southern Europe
+    capital: Tirana
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 19.818884, y: 41.32754}
+    population: 2854191
+    populationYear: 2019
+    gdpMillionsUsd: 15279
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 28336
+    labelLonLat: {x: 20.11384, y: 40.654854}
+    mapColor: 1
+    neighbors:
+    - GRC
+    - KOS
+    - MKD
+    - MNE
+  - id: ALD
+    iso2: AX
+    iso3: ALA
+    name: "\xC5land"
+    longName: "\xC5land Islands"
+    formalName: "\xC5land Islands"
+    sovereign: Finland
+    isDependency: 1
+    type: Country
+    continent: Europe
+    region: Europe
+    subregion: Northern Europe
+    capital: Mariehamn
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 19.949005, y: 60.096996}
+    population: 29884
+    populationYear: 2019
+    gdpMillionsUsd: 1563
+    gdpYear: 2016
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 760
+    labelLonLat: {x: 19.86967, y: 60.156467}
+    mapColor: 4
+    neighbors: []
+  - id: AND
+    iso2: AD
+    iso3: AND
+    name: Andorra
+    longName: Andorra
+    formalName: Principality of Andorra
+    sovereign: Andorra
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Southern Europe
+    capital: Andorra
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 1.526594, y: 42.510754}
+    population: 77142
+    populationYear: 2019
+    gdpMillionsUsd: 3154
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 442
+    labelLonLat: {x: 1.539409, y: 42.54764}
+    mapColor: 1
+    neighbors:
+    - ESP
+    - FRA
+  - id: ARE
+    iso2: AE
+    iso3: ARE
+    name: United Arab Emirates
+    longName: United Arab Emirates
+    formalName: United Arab Emirates
+    sovereign: United Arab Emirates
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Abu Dhabi
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 54.366592, y: 24.466684}
+    population: 9770529
+    populationYear: 2019
+    gdpMillionsUsd: 421142
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 71276
+    labelLonLat: {x: 54.547256, y: 23.466286}
+    mapColor: 3
+    neighbors:
+    - OMN
+    - SAU
+  - id: ARG
+    iso2: AR
+    iso3: ARG
+    name: Argentina
+    longName: Argentina
+    formalName: Argentine Republic
+    sovereign: Argentina
+    isDependency: 0
+    type: Sovereign country
+    continent: South America
+    region: Americas
+    subregion: South America
+    capital: Buenos Aires
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -58.432514, y: -34.610714}
+    population: 44938712
+    populationYear: 2019
+    gdpMillionsUsd: 445445
+    gdpYear: 2019
+    economy: 'Emerging region: G20'
+    incomeGroup: Upper middle income
+    areaKm2: 2782678
+    labelLonLat: {x: -64.17333, y: -33.50116}
+    mapColor: 3
+    neighbors:
+    - BOL
+    - BRA
+    - CHL
+    - PRY
+    - URY
+  - id: ARM
+    iso2: AM
+    iso3: ARM
+    name: Armenia
+    longName: Armenia
+    formalName: Republic of Armenia
+    sovereign: Armenia
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Yerevan
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 44.511604, y: 40.183098}
+    population: 2957731
+    populationYear: 2019
+    gdpMillionsUsd: 13672
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 29558
+    labelLonLat: {x: 44.800564, y: 40.459076}
+    mapColor: 2
+    neighbors:
+    - AZE
+    - GEO
+    - IRN
+    - TUR
+  - id: ASM
+    iso2: AS
+    iso3: ASM
+    name: American Samoa
+    longName: American Samoa
+    formalName: American Samoa
+    sovereign: United States of America
+    isDependency: 1
+    type: Dependency
+    continent: Oceania
+    region: Oceania
+    subregion: Polynesia
+    capital: Pago Pago
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -170.70665, y: -14.276611}
+    population: 55312
+    populationYear: 2019
+    gdpMillionsUsd: 636
+    gdpYear: 2018
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 120
+    labelLonLat: {x: -170.74715, y: -14.32671}
+    mapColor: 1
+    neighbors: []
+  - id: ATA
+    iso2: AQ
+    iso3: ATA
+    name: Antarctica
+    longName: Antarctica
+    formalName: 
+    sovereign: Antarctica
+    isDependency: 0
+    type: Indeterminate
+    continent: Antarctica
+    region: Antarctica
+    subregion: Antarctica
+    capital: 
+    hasCapitalLocation: 0
+    capitalLonLat: {x: 0, y: 0}
+    population: 4490
+    populationYear: 2019
+    gdpMillionsUsd: 898
+    gdpYear: 2013
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 12256671
+    labelLonLat: {x: 35.885456, y: -79.84322}
+    mapColor: 1
+    neighbors: []
+  - id: ATC
+    iso2: AU
+    iso3: AUS
+    name: Ashmore and Cartier Is.
+    longName: Ashmore and Cartier Islands
+    formalName: Territory of Ashmore and Cartier Islands
+    sovereign: Australia
+    isDependency: 1
+    type: Dependency
+    continent: Oceania
+    region: Oceania
+    subregion: Australia and New Zealand
+    capital: 
+    hasCapitalLocation: 0
+    capitalLonLat: {x: 0, y: 0}
+    population: 0
+    populationYear: 2019
+    gdpMillionsUsd: 0
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 3
+    labelLonLat: {x: 123.586365, y: -12.432571}
+    mapColor: 2
+    neighbors: []
+  - id: ATF
+    iso2: TF
+    iso3: ATF
+    name: Fr. S. Antarctic Lands
+    longName: French Southern and Antarctic Lands
+    formalName: Territory of the French Southern and Antarctic Lands
+    sovereign: France
+    isDependency: 1
+    type: Dependency
+    continent: Seven seas (open ocean)
+    region: Africa
+    subregion: Seven seas (open ocean)
+    capital: 
+    hasCapitalLocation: 0
+    capitalLonLat: {x: 0, y: 0}
+    population: 140
+    populationYear: 2017
+    gdpMillionsUsd: 16
+    gdpYear: 2016
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 6972
+    labelLonLat: {x: 69.12214, y: -49.303722}
+    mapColor: 9
+    neighbors: []
+  - id: ATG
+    iso2: AG
+    iso3: ATG
+    name: Antigua and Barb.
+    longName: Antigua and Barbuda
+    formalName: Antigua and Barbuda
+    sovereign: Antigua and Barbuda
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Saint John's
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -61.850033, y: 17.118036}
+    population: 97118
+    populationYear: 2019
+    gdpMillionsUsd: 1661
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 433
+    labelLonLat: {x: -61.79061, y: 17.35225}
+    mapColor: 5
+    neighbors: []
+  - id: AUS
+    iso2: AU
+    iso3: AUS
+    name: Australia
+    longName: Australia
+    formalName: Commonwealth of Australia
+    sovereign: Australia
+    isDependency: 0
+    type: Country
+    continent: Oceania
+    region: Oceania
+    subregion: Australia and New Zealand
+    capital: Canberra
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 149.12903, y: -35.283028}
+    population: 25364307
+    populationYear: 2019
+    gdpMillionsUsd: 1396567
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 7705990
+    labelLonLat: {x: 134.04971, y: -24.129522}
+    mapColor: 2
+    neighbors: []
+  - id: AUT
+    iso2: AT
+    iso3: AUT
+    name: Austria
+    longName: Austria
+    formalName: Republic of Austria
+    sovereign: Austria
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Western Europe
+    capital: Vienna
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 16.364693, y: 48.20196}
+    population: 8877067
+    populationYear: 2019
+    gdpMillionsUsd: 445075
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 83911
+    labelLonLat: {x: 14.130515, y: 47.51886}
+    mapColor: 3
+    neighbors:
+    - CHE
+    - CZE
+    - DEU
+    - HUN
+    - ITA
+    - LIE
+    - SVK
+    - SVN
+  - id: AZE
+    iso2: AZ
+    iso3: AZE
+    name: Azerbaijan
+    longName: Azerbaijan
+    formalName: Republic of Azerbaijan
+    sovereign: Azerbaijan
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Baku
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 49.86027, y: 40.397217}
+    population: 10023318
+    populationYear: 2019
+    gdpMillionsUsd: 48047
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 86404
+    labelLonLat: {x: 47.210995, y: 40.402386}
+    mapColor: 5
+    neighbors:
+    - ARM
+    - GEO
+    - IRN
+    - RUS
+    - TUR
+  - id: BDI
+    iso2: BI
+    iso3: BDI
+    name: Burundi
+    longName: Burundi
+    formalName: Republic of Burundi
+    sovereign: Burundi
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Bujumbura
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 29.360006, y: -3.376087}
+    population: 11530580
+    populationYear: 2019
+    gdpMillionsUsd: 3012
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 27207
+    labelLonLat: {x: 29.917086, y: -3.332836}
+    mapColor: 5
+    neighbors:
+    - COD
+    - RWA
+    - TZA
+  - id: BEL
+    iso2: BE
+    iso3: BEL
+    name: Belgium
+    longName: Belgium
+    formalName: Kingdom of Belgium
+    sovereign: Belgium
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Western Europe
+    capital: Brussels
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 4.331371, y: 50.835262}
+    population: 11484055
+    populationYear: 2019
+    gdpMillionsUsd: 533097
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 30631
+    labelLonLat: {x: 4.800448, y: 50.785393}
+    mapColor: 1
+    neighbors:
+    - DEU
+    - FRA
+    - LUX
+    - NLD
+  - id: BEN
+    iso2: BJ
+    iso3: BEN
+    name: Benin
+    longName: Benin
+    formalName: Republic of Benin
+    sovereign: Benin
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Western Africa
+    capital: Porto-Novo
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 2.616626, y: 6.483311}
+    population: 11801151
+    populationYear: 2019
+    gdpMillionsUsd: 14390
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 116582
+    labelLonLat: {x: 2.352018, y: 10.324775}
+    mapColor: 2
+    neighbors:
+    - BFA
+    - NER
+    - NGA
+    - TGO
+  - id: BFA
+    iso2: BF
+    iso3: BFA
+    name: Burkina Faso
+    longName: Burkina Faso
+    formalName: Burkina Faso
+    sovereign: Burkina Faso
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Western Africa
+    capital: Ouagadougou
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -1.52667, y: 12.372262}
+    population: 20321378
+    populationYear: 2019
+    gdpMillionsUsd: 15990
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 273684
+    labelLonLat: {x: -1.36388, y: 12.673048}
+    mapColor: 5
+    neighbors:
+    - BEN
+    - CIV
+    - GHA
+    - MLI
+    - NER
+    - TGO
+  - id: BGD
+    iso2: BD
+    iso3: BGD
+    name: Bangladesh
+    longName: Bangladesh
+    formalName: People's Republic of Bangladesh
+    sovereign: Bangladesh
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Southern Asia
+    capital: Dhaka
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 90.40663, y: 23.725006}
+    population: 163046161
+    populationYear: 2019
+    gdpMillionsUsd: 302571
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 135650
+    labelLonLat: {x: 89.68496, y: 24.214956}
+    mapColor: 7
+    neighbors:
+    - IND
+    - MMR
+  - id: BGR
+    iso2: BG
+    iso3: BGR
+    name: Bulgaria
+    longName: Bulgaria
+    formalName: Republic of Bulgaria
+    sovereign: Bulgaria
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Eastern Europe
+    capital: Sofia
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 23.314709, y: 42.685295}
+    population: 6975761
+    populationYear: 2019
+    gdpMillionsUsd: 68558
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: Upper middle income
+    areaKm2: 112419
+    labelLonLat: {x: 25.15709, y: 42.508785}
+    mapColor: 1
+    neighbors:
+    - GRC
+    - MKD
+    - ROU
+    - SRB
+    - TUR
+  - id: BHR
+    iso2: BH
+    iso3: BHR
+    name: Bahrain
+    longName: Bahrain
+    formalName: Kingdom of Bahrain
+    sovereign: Bahrain
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Manama
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 50.583054, y: 26.236135}
+    population: 1641172
+    populationYear: 2019
+    gdpMillionsUsd: 38574
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 541
+    labelLonLat: {x: 50.554817, y: 26.055971}
+    mapColor: 1
+    neighbors: []
+  - id: BHS
+    iso2: BS
+    iso3: BHS
+    name: Bahamas
+    longName: Bahamas
+    formalName: Commonwealth of the Bahamas
+    sovereign: The Bahamas
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Nassau
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -77.350044, y: 25.08339}
+    population: 389482
+    populationYear: 2019
+    gdpMillionsUsd: 13578
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 12668
+    labelLonLat: {x: -77.14669, y: 26.401789}
+    mapColor: 2
+    neighbors: []
+  - id: BIH
+    iso2: BA
+    iso3: BIH
+    name: Bosnia and Herz.
+    longName: Bosnia and Herzegovina
+    formalName: Bosnia and Herzegovina
+    sovereign: Bosnia and Herzegovina
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Southern Europe
+    capital: Sarajevo
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 18.383001, y: 43.85002}
+    population: 3301000
+    populationYear: 2019
+    gdpMillionsUsd: 20164
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 51685
+    labelLonLat: {x: 18.06841, y: 44.09105}
+    mapColor: 1
+    neighbors:
+    - HRV
+    - MNE
+    - SRB
+  - id: BLM
+    iso2: BL
+    iso3: BLM
+    name: "St-Barth\xE9lemy"
+    longName: "Saint-Barth\xE9lemy"
+    formalName: "Saint-Barth\xE9lemy"
+    sovereign: France
+    isDependency: 1
+    type: Dependency
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Gustavia
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -62.85, y: 17.9}
+    population: 9961
+    populationYear: 2017
+    gdpMillionsUsd: 255
+    gdpYear: 2016
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 25
+    labelLonLat: {x: -62.833195, y: 17.901987}
+    mapColor: 9
+    neighbors: []
+  - id: BLR
+    iso2: BY
+    iso3: BLR
+    name: Belarus
+    longName: Belarus
+    formalName: Republic of Belarus
+    sovereign: Belarus
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Eastern Europe
+    capital: Minsk
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 27.56468, y: 53.901924}
+    population: 9466856
+    populationYear: 2019
+    gdpMillionsUsd: 63080
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 206693
+    labelLonLat: {x: 28.417702, y: 53.821888}
+    mapColor: 5
+    neighbors:
+    - LTU
+    - LVA
+    - POL
+    - RUS
+    - UKR
+  - id: BLZ
+    iso2: BZ
+    iso3: BLZ
+    name: Belize
+    longName: Belize
+    formalName: Belize
+    sovereign: Belize
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Central America
+    capital: Belmopan
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -88.767075, y: 17.252033}
+    population: 390353
+    populationYear: 2019
+    gdpMillionsUsd: 1879
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 22781
+    labelLonLat: {x: -88.71296, y: 17.202068}
+    mapColor: 5
+    neighbors:
+    - GTM
+    - MEX
+  - id: BMU
+    iso2: BM
+    iso3: BMU
+    name: Bermuda
+    longName: Bermuda
+    formalName: The Bermudas or Somers Isles
+    sovereign: United Kingdom
+    isDependency: 1
+    type: Dependency
+    continent: North America
+    region: Americas
+    subregion: Northern America
+    capital: Hamilton
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -64.783936, y: 32.29419}
+    population: 63918
+    populationYear: 2019
+    gdpMillionsUsd: 7484
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 66
+    labelLonLat: {x: -64.76357, y: 32.296593}
+    mapColor: 6
+    neighbors: []
+  - id: BOL
+    iso2: BO
+    iso3: BOL
+    name: Bolivia
+    longName: Bolivia
+    formalName: Plurinational State of Bolivia
+    sovereign: Bolivia
+    isDependency: 0
+    type: Sovereign country
+    continent: South America
+    region: Americas
+    subregion: South America
+    capital: La Paz
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -68.15193, y: -16.496029}
+    population: 11513100
+    populationYear: 2019
+    gdpMillionsUsd: 40895
+    gdpYear: 2019
+    economy: 'Emerging region: G20'
+    incomeGroup: Lower middle income
+    areaKm2: 1090269
+    labelLonLat: {x: -64.59343, y: -16.666016}
+    mapColor: 2
+    neighbors:
+    - ARG
+    - BRA
+    - CHL
+    - PER
+    - PRY
+  - id: BRA
+    iso2: BR
+    iso3: BRA
+    name: Brazil
+    longName: Brazil
+    formalName: Federative Republic of Brazil
+    sovereign: Brazil
+    isDependency: 0
+    type: Sovereign country
+    continent: South America
+    region: Americas
+    subregion: South America
+    capital: "Bras\xEDlia"
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -47.918, y: -15.781394}
+    population: 211049527
+    populationYear: 2019
+    gdpMillionsUsd: 1839758
+    gdpYear: 2019
+    economy: 'Emerging region: BRIC'
+    incomeGroup: Upper middle income
+    areaKm2: 8499361
+    labelLonLat: {x: -49.55945, y: -12.098687}
+    mapColor: 5
+    neighbors:
+    - ARG
+    - BOL
+    - COL
+    - FRA
+    - GUY
+    - PER
+    - PRY
+    - SUR
+    - URY
+    - VEN
+  - id: BRB
+    iso2: BB
+    iso3: BRB
+    name: Barbados
+    longName: Barbados
+    formalName: Barbados
+    sovereign: Barbados
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Bridgetown
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -59.616528, y: 13.102003}
+    population: 287025
+    populationYear: 2019
+    gdpMillionsUsd: 5209
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 389
+    labelLonLat: {x: -59.568966, y: 13.163709}
+    mapColor: 5
+    neighbors: []
+  - id: BRN
+    iso2: BN
+    iso3: BRN
+    name: Brunei
+    longName: Brunei Darussalam
+    formalName: Negara Brunei Darussalam
+    sovereign: Brunei
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: South-Eastern Asia
+    capital: Bandar Seri Begawan
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 114.93328, y: 4.883331}
+    population: 433285
+    populationYear: 2019
+    gdpMillionsUsd: 13469
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 5672
+    labelLonLat: {x: 114.55194, y: 4.448298}
+    mapColor: 6
+    neighbors:
+    - MYS
+  - id: BTN
+    iso2: BT
+    iso3: BTN
+    name: Bhutan
+    longName: Bhutan
+    formalName: Kingdom of Bhutan
+    sovereign: Bhutan
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Southern Asia
+    capital: Thimphu
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 89.639015, y: 27.472986}
+    population: 763092
+    populationYear: 2019
+    gdpMillionsUsd: 2530
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Lower middle income
+    areaKm2: 39877
+    labelLonLat: {x: 90.04029, y: 27.536686}
+    mapColor: 1
+    neighbors:
+    - CHN
+    - IND
+  - id: BWA
+    iso2: BW
+    iso3: BWA
+    name: Botswana
+    longName: Botswana
+    formalName: Republic of Botswana
+    sovereign: Botswana
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Southern Africa
+    capital: Gaborone
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 25.911947, y: -24.646315}
+    population: 2303697
+    populationYear: 2019
+    gdpMillionsUsd: 18340
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 580623
+    labelLonLat: {x: 24.179216, y: -22.102634}
+    mapColor: 7
+    neighbors:
+    - NAM
+    - ZAF
+    - ZWE
+  - id: CAF
+    iso2: CF
+    iso3: CAF
+    name: Central African Rep.
+    longName: Central African Republic
+    formalName: Central African Republic
+    sovereign: Central African Republic
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Middle Africa
+    capital: Bangui
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 18.558289, y: 4.366644}
+    population: 4745185
+    populationYear: 2019
+    gdpMillionsUsd: 2220
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 620984
+    labelLonLat: {x: 20.906897, y: 6.989681}
+    mapColor: 6
+    neighbors:
+    - CMR
+    - COD
+    - COG
+    - SDN
+    - SDS
+    - TCD
+  - id: CAN
+    iso2: CA
+    iso3: CAN
+    name: Canada
+    longName: Canada
+    formalName: Canada
+    sovereign: Canada
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Northern America
+    capital: Ottawa
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -75.70196, y: 45.418644}
+    population: 37589262
+    populationYear: 2019
+    gdpMillionsUsd: 1736425
+    gdpYear: 2019
+    economy: 'Developed region: G7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 9872085
+    labelLonLat: {x: -101.9107, y: 60.324287}
+    mapColor: 2
+    neighbors:
+    - USA
+  - id: CHE
+    iso2: CH
+    iso3: CHE
+    name: Switzerland
+    longName: Switzerland
+    formalName: Swiss Confederation
+    sovereign: Switzerland
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Western Europe
+    capital: Bern
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 7.466976, y: 46.916683}
+    population: 8574832
+    populationYear: 2019
+    gdpMillionsUsd: 703082
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 41207
+    labelLonLat: {x: 7.463965, y: 46.719112}
+    mapColor: 7
+    neighbors:
+    - AUT
+    - DEU
+    - FRA
+    - ITA
+    - LIE
+  - id: CHL
+    iso2: CL
+    iso3: CHL
+    name: Chile
+    longName: Chile
+    formalName: Republic of Chile
+    sovereign: Chile
+    isDependency: 0
+    type: Sovereign country
+    continent: South America
+    region: Americas
+    subregion: South America
+    capital: Santiago
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -70.650505, y: -33.440205}
+    population: 18952038
+    populationYear: 2019
+    gdpMillionsUsd: 282318
+    gdpYear: 2019
+    economy: 'Emerging region: G20'
+    incomeGroup: Upper middle income
+    areaKm2: 737447
+    labelLonLat: {x: -72.31887, y: -38.15177}
+    mapColor: 5
+    neighbors:
+    - ARG
+    - BOL
+    - PER
+  - id: CHN
+    iso2: CN
+    iso3: CHN
+    name: China
+    longName: China
+    formalName: People's Republic of China
+    sovereign: China
+    isDependency: 0
+    type: Country
+    continent: Asia
+    region: Asia
+    subregion: Eastern Asia
+    capital: Beijing
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 116.3942, y: 39.90172}
+    population: 1397715000
+    populationYear: 2019
+    gdpMillionsUsd: 14342903
+    gdpYear: 2019
+    economy: 'Emerging region: BRIC'
+    incomeGroup: Upper middle income
+    areaKm2: 9371215
+    labelLonLat: {x: 106.33729, y: 32.498177}
+    mapColor: 4
+    neighbors:
+    - AFG
+    - BTN
+    - HKG
+    - IND
+    - KAS
+    - KAZ
+    - KGZ
+    - LAO
+    - MAC
+    - MMR
+    - MNG
+    - NPL
+    - PAK
+    - PRK
+    - RUS
+    - TJK
+    - VNM
+  - id: CIV
+    iso2: CI
+    iso3: CIV
+    name: "C\xF4te d'Ivoire"
+    longName: "C\xF4te d'Ivoire"
+    formalName: Republic of Ivory Coast
+    sovereign: Ivory Coast
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Western Africa
+    capital: Yamoussoukro
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -5.275503, y: 6.818381}
+    population: 25716544
+    populationYear: 2019
+    gdpMillionsUsd: 58539
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 322297
+    labelLonLat: {x: -5.568618, y: 7.49139}
+    mapColor: 3
+    neighbors:
+    - BFA
+    - GHA
+    - GIN
+    - LBR
+    - MLI
+  - id: CMR
+    iso2: CM
+    iso3: CMR
+    name: Cameroon
+    longName: Cameroon
+    formalName: Republic of Cameroon
+    sovereign: Cameroon
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Middle Africa
+    capital: "Yaound\xE9"
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 11.514705, y: 3.868647}
+    population: 25876380
+    populationYear: 2019
+    gdpMillionsUsd: 39007
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 465882
+    labelLonLat: {x: 12.473488, y: 4.585041}
+    mapColor: 1
+    neighbors:
+    - CAF
+    - COG
+    - GAB
+    - GNQ
+    - NGA
+    - TCD
+  - id: COD
+    iso2: CD
+    iso3: COD
+    name: Dem. Rep. Congo
+    longName: Democratic Republic of the Congo
+    formalName: Democratic Republic of the Congo
+    sovereign: Democratic Republic of the Congo
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Middle Africa
+    capital: Kinshasa
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 15.313026, y: -4.327778}
+    population: 86790567
+    populationYear: 2019
+    gdpMillionsUsd: 50400
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 2334626
+    labelLonLat: {x: 23.45883, y: -1.858167}
+    mapColor: 4
+    neighbors:
+    - AGO
+    - BDI
+    - CAF
+    - COG
+    - RWA
+    - SDS
+    - TZA
+    - UGA
+    - ZMB
+  - id: COG
+    iso2: CG
+    iso3: COG
+    name: Congo
+    longName: Republic of the Congo
+    formalName: Republic of the Congo
+    sovereign: Republic of the Congo
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Middle Africa
+    capital: Brazzaville
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 15.282744, y: -4.25724}
+    population: 5380508
+    populationYear: 2019
+    gdpMillionsUsd: 12267
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 346876
+    labelLonLat: {x: 15.9005, y: 0.142331}
+    mapColor: 3
+    neighbors:
+    - AGO
+    - CAF
+    - CMR
+    - COD
+    - GAB
+  - id: COK
+    iso2: CK
+    iso3: COK
+    name: Cook Is.
+    longName: Cook Islands
+    formalName: 
+    sovereign: New Zealand
+    isDependency: 1
+    type: Dependency
+    continent: Oceania
+    region: Oceania
+    subregion: Polynesia
+    capital: Avarua
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -159.78, y: -21.21}
+    population: 17459
+    populationYear: 2016
+    gdpMillionsUsd: 244
+    gdpYear: 2010
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 61
+    labelLonLat: {x: -159.78568, y: -21.215994}
+    mapColor: 4
+    neighbors: []
+  - id: COL
+    iso2: CO
+    iso3: COL
+    name: Colombia
+    longName: Colombia
+    formalName: Republic of Colombia
+    sovereign: Colombia
+    isDependency: 0
+    type: Sovereign country
+    continent: South America
+    region: Americas
+    subregion: South America
+    capital: Bogota
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -74.08529, y: 4.598369}
+    population: 50339443
+    populationYear: 2019
+    gdpMillionsUsd: 323615
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 1139431
+    labelLonLat: {x: -73.17435, y: 3.373111}
+    mapColor: 3
+    neighbors:
+    - BRA
+    - ECU
+    - PAN
+    - PER
+    - VEN
+  - id: COM
+    iso2: KM
+    iso3: COM
+    name: Comoros
+    longName: Comoros
+    formalName: Union of the Comoros
+    sovereign: Comoros
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Moroni
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 43.240246, y: -11.704158}
+    population: 850886
+    populationYear: 2019
+    gdpMillionsUsd: 1165
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 1586
+    labelLonLat: {x: 43.318092, y: -11.727683}
+    mapColor: 4
+    neighbors: []
+  - id: CPV
+    iso2: CV
+    iso3: CPV
+    name: Cabo Verde
+    longName: Republic of Cabo Verde
+    formalName: Republic of Cabo Verde
+    sovereign: Cabo Verde
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Western Africa
+    capital: Praia
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -23.51669, y: 14.916698}
+    population: 549935
+    populationYear: 2019
+    gdpMillionsUsd: 1981
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 3585
+    labelLonLat: {x: -23.639435, y: 15.074761}
+    mapColor: 4
+    neighbors: []
+  - id: CRI
+    iso2: CR
+    iso3: CRI
+    name: Costa Rica
+    longName: Costa Rica
+    formalName: Republic of Costa Rica
+    sovereign: Costa Rica
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Central America
+    capital: "San Jos\xE9"
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -84.07881, y: 9.930371}
+    population: 5047561
+    populationYear: 2019
+    gdpMillionsUsd: 61801
+    gdpYear: 2019
+    economy: 'Emerging region: G20'
+    incomeGroup: Upper middle income
+    areaKm2: 51513
+    labelLonLat: {x: -84.07792, y: 10.0651}
+    mapColor: 4
+    neighbors:
+    - NIC
+    - PAN
+  - id: CUB
+    iso2: CU
+    iso3: CUB
+    name: Cuba
+    longName: Cuba
+    formalName: Republic of Cuba
+    sovereign: Cuba
+    isDependency: 0
+    type: Sovereignty
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Havana
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -82.36613, y: 23.133905}
+    population: 11333483
+    populationYear: 2019
+    gdpMillionsUsd: 100023
+    gdpYear: 2018
+    economy: 'Emerging region: G20'
+    incomeGroup: Upper middle income
+    areaKm2: 109296
+    labelLonLat: {x: -77.97585, y: 21.334024}
+    mapColor: 3
+    neighbors: []
+  - id: CUW
+    iso2: CW
+    iso3: CUW
+    name: "Cura\xE7ao"
+    longName: "Cura\xE7ao"
+    formalName: "Cura\xE7ao"
+    sovereign: Netherlands
+    isDependency: 1
+    type: Country
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Willemstad
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -68.87235, y: 12.11229}
+    population: 157538
+    populationYear: 2019
+    gdpMillionsUsd: 3101
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 430
+    labelLonLat: {x: -68.92058, y: 12.145039}
+    mapColor: 2
+    neighbors: []
+  - id: CYM
+    iso2: KY
+    iso3: CYM
+    name: Cayman Is.
+    longName: Cayman Islands
+    formalName: Cayman Islands
+    sovereign: United Kingdom
+    isDependency: 1
+    type: Dependency
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: George Town
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -81.37157, y: 19.294748}
+    population: 64948
+    populationYear: 2019
+    gdpMillionsUsd: 5517
+    gdpYear: 2018
+    economy: 'Emerging region: G20'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 301
+    labelLonLat: {x: -81.24055, y: 19.319862}
+    mapColor: 6
+    neighbors: []
+  - id: CYN
+    iso2: 
+    iso3: 
+    name: N. Cyprus
+    longName: Northern Cyprus
+    formalName: Turkish Republic of Northern Cyprus
+    sovereign: Northern Cyprus
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: North Nicosia
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 33.36, y: 35.19}
+    population: 326000
+    populationYear: 2017
+    gdpMillionsUsd: 3600
+    gdpYear: 2013
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 3472
+    labelLonLat: {x: 33.692432, y: 35.216072}
+    mapColor: 4
+    neighbors:
+    - CYP
+  - id: CYP
+    iso2: CY
+    iso3: CYP
+    name: Cyprus
+    longName: Cyprus
+    formalName: Republic of Cyprus
+    sovereign: Cyprus
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Nicosia
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 33.366634, y: 35.166676}
+    population: 1198575
+    populationYear: 2019
+    gdpMillionsUsd: 24948
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 5708
+    labelLonLat: {x: 33.084183, y: 34.91333}
+    mapColor: 3
+    neighbors:
+    - CYN
+  - id: CZE
+    iso2: CZ
+    iso3: CZE
+    name: Czechia
+    longName: Czech Republic
+    formalName: Czech Republic
+    sovereign: Czechia
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Eastern Europe
+    capital: Prague
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 14.422939, y: 50.086967}
+    population: 10669709
+    populationYear: 2019
+    gdpMillionsUsd: 250680
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 78482
+    labelLonLat: {x: 15.377555, y: 49.882362}
+    mapColor: 2
+    neighbors:
+    - AUT
+    - DEU
+    - POL
+    - SVK
+  - id: DEU
+    iso2: DE
+    iso3: DEU
+    name: Germany
+    longName: Germany
+    formalName: Federal Republic of Germany
+    sovereign: Germany
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Western Europe
+    capital: Berlin
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 13.399603, y: 52.523766}
+    population: 83132799
+    populationYear: 2019
+    gdpMillionsUsd: 3861123
+    gdpYear: 2019
+    economy: 'Developed region: G7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 356163
+    labelLonLat: {x: 9.678348, y: 50.961735}
+    mapColor: 5
+    neighbors:
+    - AUT
+    - BEL
+    - CHE
+    - CZE
+    - DNK
+    - FRA
+    - LUX
+    - NLD
+    - POL
+  - id: DJI
+    iso2: DJ
+    iso3: DJI
+    name: Djibouti
+    longName: Djibouti
+    formalName: Republic of Djibouti
+    sovereign: Djibouti
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Djibouti
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 43.148003, y: 11.595014}
+    population: 973560
+    populationYear: 2019
+    gdpMillionsUsd: 3324
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Lower middle income
+    areaKm2: 21704
+    labelLonLat: {x: 42.498825, y: 11.976343}
+    mapColor: 4
+    neighbors:
+    - ERI
+    - ETH
+    - SOL
+  - id: DMA
+    iso2: DM
+    iso3: DMA
+    name: Dominica
+    longName: Dominica
+    formalName: Commonwealth of Dominica
+    sovereign: Dominica
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Roseau
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -61.387012, y: 15.301016}
+    population: 71808
+    populationYear: 2019
+    gdpMillionsUsd: 582
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 698
+    labelLonLat: {x: -61.34496, y: 15.458829}
+    mapColor: 2
+    neighbors: []
+  - id: DNK
+    iso2: DK
+    iso3: DNK
+    name: Denmark
+    longName: Denmark
+    formalName: Kingdom of Denmark
+    sovereign: Denmark
+    isDependency: 0
+    type: Country
+    continent: Europe
+    region: Europe
+    subregion: Northern Europe
+    capital: "K\xF8benhavn"
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 12.56154, y: 55.68051}
+    population: 5818553
+    populationYear: 2019
+    gdpMillionsUsd: 350104
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 42417
+    labelLonLat: {x: 9.018163, y: 55.966965}
+    mapColor: 3
+    neighbors:
+    - DEU
+  - id: DOM
+    iso2: DO
+    iso3: DOM
+    name: Dominican Rep.
+    longName: Dominican Republic
+    formalName: Dominican Republic
+    sovereign: Dominican Republic
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Santo Domingo
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -69.92974, y: 18.470745}
+    population: 10738958
+    populationYear: 2019
+    gdpMillionsUsd: 88941
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 48589
+    labelLonLat: {x: -70.654, y: 19.104137}
+    mapColor: 5
+    neighbors:
+    - HTI
+  - id: DZA
+    iso2: DZ
+    iso3: DZA
+    name: Algeria
+    longName: Algeria
+    formalName: People's Democratic Republic of Algeria
+    sovereign: Algeria
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Northern Africa
+    capital: Algiers
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 3.048607, y: 36.76501}
+    population: 43053054
+    populationYear: 2019
+    gdpMillionsUsd: 171091
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 2322755
+    labelLonLat: {x: 2.808241, y: 27.397406}
+    mapColor: 6
+    neighbors:
+    - LBY
+    - MAR
+    - MLI
+    - MRT
+    - NER
+    - SAH
+    - TUN
+  - id: ECU
+    iso2: EC
+    iso3: ECU
+    name: Ecuador
+    longName: Ecuador
+    formalName: Republic of Ecuador
+    sovereign: Ecuador
+    isDependency: 0
+    type: Sovereign country
+    continent: South America
+    region: Americas
+    subregion: South America
+    capital: Quito
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -78.502, y: -0.213042}
+    population: 17373662
+    populationYear: 2019
+    gdpMillionsUsd: 107435
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 255667
+    labelLonLat: {x: -78.18838, y: -1.259076}
+    mapColor: 2
+    neighbors:
+    - COL
+    - PER
+  - id: EGY
+    iso2: EG
+    iso3: EGY
+    name: Egypt
+    longName: Egypt
+    formalName: Arab Republic of Egypt
+    sovereign: Egypt
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Northern Africa
+    capital: Cairo
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 31.248022, y: 30.051907}
+    population: 100388073
+    populationYear: 2019
+    gdpMillionsUsd: 303092
+    gdpYear: 2019
+    economy: 'Emerging region: G20'
+    incomeGroup: Lower middle income
+    areaKm2: 1003584
+    labelLonLat: {x: 29.445837, y: 26.186172}
+    mapColor: 7
+    neighbors:
+    - ISR
+    - LBY
+    - PSX
+    - SDN
+  - id: ERI
+    iso2: ER
+    iso3: ERI
+    name: Eritrea
+    longName: Eritrea
+    formalName: State of Eritrea
+    sovereign: Eritrea
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Asmara
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 38.933323, y: 15.333339}
+    population: 6081196
+    populationYear: 2020
+    gdpMillionsUsd: 2065
+    gdpYear: 2011
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 123679
+    labelLonLat: {x: 38.285564, y: 15.787401}
+    mapColor: 2
+    neighbors:
+    - DJI
+    - ETH
+    - SDN
+  - id: ESP
+    iso2: ES
+    iso3: ESP
+    name: Spain
+    longName: Spain
+    formalName: Kingdom of Spain
+    sovereign: Spain
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Southern Europe
+    capital: Madrid
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -3.685297, y: 40.401974}
+    population: 47076781
+    populationYear: 2019
+    gdpMillionsUsd: 1393490
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 506174
+    labelLonLat: {x: -3.464718, y: 40.090954}
+    mapColor: 5
+    neighbors:
+    - AND
+    - FRA
+    - PRT
+  - id: EST
+    iso2: EE
+    iso3: EST
+    name: Estonia
+    longName: Estonia
+    formalName: Republic of Estonia
+    sovereign: Estonia
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Northern Europe
+    capital: Tallinn
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 24.72804, y: 59.433876}
+    population: 1326590
+    populationYear: 2019
+    gdpMillionsUsd: 31471
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 45452
+    labelLonLat: {x: 25.867126, y: 58.724865}
+    mapColor: 1
+    neighbors:
+    - LVA
+    - RUS
+  - id: ETH
+    iso2: ET
+    iso3: ETH
+    name: Ethiopia
+    longName: Ethiopia
+    formalName: Federal Democratic Republic of Ethiopia
+    sovereign: Ethiopia
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Addis Ababa
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 38.69806, y: 9.035256}
+    population: 112078730
+    populationYear: 2019
+    gdpMillionsUsd: 95912
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 1131785
+    labelLonLat: {x: 39.0886, y: 8.032795}
+    mapColor: 1
+    neighbors:
+    - DJI
+    - ERI
+    - KEN
+    - SDN
+    - SDS
+    - SOL
+    - SOM
+  - id: FIN
+    iso2: FI
+    iso3: FIN
+    name: Finland
+    longName: Finland
+    formalName: Republic of Finland
+    sovereign: Finland
+    isDependency: 0
+    type: Country
+    continent: Europe
+    region: Europe
+    subregion: Northern Europe
+    capital: Helsinki
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 24.932457, y: 60.163803}
+    population: 5520314
+    populationYear: 2019
+    gdpMillionsUsd: 269296
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 330494
+    labelLonLat: {x: 27.27645, y: 63.25236}
+    mapColor: 4
+    neighbors:
+    - NOR
+    - RUS
+    - SWE
+  - id: FJI
+    iso2: FJ
+    iso3: FJI
+    name: Fiji
+    longName: Fiji
+    formalName: Republic of Fiji
+    sovereign: Fiji
+    isDependency: 0
+    type: Sovereign country
+    continent: Oceania
+    region: Oceania
+    subregion: Melanesia
+    capital: Suva
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 178.44171, y: -18.133017}
+    population: 889953
+    populationYear: 2019
+    gdpMillionsUsd: 5496
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 18407
+    labelLonLat: {x: 177.97543, y: -17.8261}
+    mapColor: 2
+    neighbors: []
+  - id: FLK
+    iso2: FK
+    iso3: FLK
+    name: Falkland Is.
+    longName: Falkland Islands / Malvinas
+    formalName: Falkland Islands
+    sovereign: United Kingdom
+    isDependency: 1
+    type: Disputed
+    continent: South America
+    region: Americas
+    subregion: South America
+    capital: Stanley
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -57.849968, y: -51.700012}
+    population: 3398
+    populationYear: 2016
+    gdpMillionsUsd: 282
+    gdpYear: 2012
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 11386
+    labelLonLat: {x: -58.7386, y: -51.608913}
+    mapColor: 6
+    neighbors: []
+  - id: FRA
+    iso2: FR
+    iso3: FRA
+    name: France
+    longName: France
+    formalName: French Republic
+    sovereign: France
+    isDependency: 0
+    type: Country
+    continent: Europe
+    region: Europe
+    subregion: Western Europe
+    capital: Paris
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 2.352992, y: 48.858093}
+    population: 67059887
+    populationYear: 2019
+    gdpMillionsUsd: 2715518
+    gdpYear: 2019
+    economy: 'Developed region: G7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 635045
+    labelLonLat: {x: 2.552275, y: 46.696114}
+    mapColor: 9
+    neighbors:
+    - AND
+    - BEL
+    - BRA
+    - CHE
+    - DEU
+    - ESP
+    - ITA
+    - LUX
+    - MCO
+    - SUR
+  - id: FRO
+    iso2: FO
+    iso3: FRO
+    name: Faeroe Is.
+    longName: Faeroe Islands
+    formalName: "F\xF8royar Is. (Faeroe Is.)"
+    sovereign: Denmark
+    isDependency: 1
+    type: Dependency
+    continent: Europe
+    region: Europe
+    subregion: Northern Europe
+    capital: "T\xF3rshavn"
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -6.77, y: 62.01}
+    population: 48678
+    populationYear: 2019
+    gdpMillionsUsd: 3116
+    gdpYear: 2018
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 1036
+    labelLonLat: {x: -7.058429, y: 62.185604}
+    mapColor: 3
+    neighbors: []
+  - id: FSM
+    iso2: FM
+    iso3: FSM
+    name: Micronesia
+    longName: Federated States of Micronesia
+    formalName: Federated States of Micronesia
+    sovereign: Federated States of Micronesia
+    isDependency: 0
+    type: Sovereign country
+    continent: Oceania
+    region: Oceania
+    subregion: Micronesia
+    capital: Palikir
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 158.14998, y: 6.916644}
+    population: 113815
+    populationYear: 2019
+    gdpMillionsUsd: 401
+    gdpYear: 2018
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 524
+    labelLonLat: {x: 158.23402, y: 6.887553}
+    mapColor: 4
+    neighbors: []
+  - id: GAB
+    iso2: GA
+    iso3: GAB
+    name: Gabon
+    longName: Gabon
+    formalName: Gabonese Republic
+    sovereign: Gabon
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Middle Africa
+    capital: Libreville
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 9.457965, y: 0.385389}
+    population: 2172579
+    populationYear: 2019
+    gdpMillionsUsd: 16874
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 260662
+    labelLonLat: {x: 11.835939, y: -0.437739}
+    mapColor: 5
+    neighbors:
+    - CMR
+    - COG
+    - GNQ
+  - id: GBR
+    iso2: GB
+    iso3: GBR
+    name: United Kingdom
+    longName: United Kingdom
+    formalName: United Kingdom of Great Britain and Northern Ireland
+    sovereign: United Kingdom
+    isDependency: 0
+    type: Country
+    continent: Europe
+    region: Europe
+    subregion: Northern Europe
+    capital: London
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -0.118668, y: 51.50194}
+    population: 66834405
+    populationYear: 2019
+    gdpMillionsUsd: 2829108
+    gdpYear: 2019
+    economy: 'Developed region: G7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 239611
+    labelLonLat: {x: -2.116346, y: 54.40274}
+    mapColor: 6
+    neighbors:
+    - IRL
+  - id: GEO
+    iso2: GE
+    iso3: GEO
+    name: Georgia
+    longName: Georgia
+    formalName: Georgia
+    sovereign: Georgia
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Tbilisi
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 44.78885, y: 41.726955}
+    population: 3720382
+    populationYear: 2019
+    gdpMillionsUsd: 17477
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 69305
+    labelLonLat: {x: 43.735725, y: 41.870087}
+    mapColor: 3
+    neighbors:
+    - ARM
+    - AZE
+    - RUS
+    - TUR
+  - id: GGY
+    iso2: GG
+    iso3: GGY
+    name: Guernsey
+    longName: Guernsey
+    formalName: Bailiwick of Guernsey
+    sovereign: United Kingdom
+    isDependency: 1
+    type: Country
+    continent: Europe
+    region: Europe
+    subregion: Northern Europe
+    capital: Saint Peter Port
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -2.54, y: 49.46}
+    population: 62792
+    populationYear: 2019
+    gdpMillionsUsd: 3465
+    gdpYear: 2015
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 48
+    labelLonLat: {x: -2.561736, y: 49.46353}
+    mapColor: 6
+    neighbors: []
+  - id: GHA
+    iso2: GH
+    iso3: GHA
+    name: Ghana
+    longName: Ghana
+    formalName: Republic of Ghana
+    sovereign: Ghana
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Western Africa
+    capital: Accra
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -0.218662, y: 5.55198}
+    population: 30417856
+    populationYear: 2019
+    gdpMillionsUsd: 66983
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 239566
+    labelLonLat: {x: -1.036941, y: 7.717639}
+    mapColor: 1
+    neighbors:
+    - BFA
+    - CIV
+    - TGO
+  - id: GIN
+    iso2: GN
+    iso3: GIN
+    name: Guinea
+    longName: Guinea
+    formalName: Republic of Guinea
+    sovereign: Guinea
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Western Africa
+    capital: Conakry
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -13.682181, y: 9.533469}
+    population: 12771246
+    populationYear: 2019
+    gdpMillionsUsd: 12296
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 244926
+    labelLonLat: {x: -10.016402, y: 10.618516}
+    mapColor: 7
+    neighbors:
+    - CIV
+    - GNB
+    - LBR
+    - MLI
+    - SEN
+    - SLE
+  - id: GMB
+    iso2: GM
+    iso3: GMB
+    name: Gambia
+    longName: The Gambia
+    formalName: Republic of the Gambia
+    sovereign: Gambia
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Western Africa
+    capital: Banjul
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -16.591702, y: 13.453876}
+    population: 2347706
+    populationYear: 2019
+    gdpMillionsUsd: 1826
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 10314
+    labelLonLat: {x: -14.998318, y: 13.641721}
+    mapColor: 1
+    neighbors:
+    - SEN
+  - id: GNB
+    iso2: GW
+    iso3: GNB
+    name: Guinea-Bissau
+    longName: Guinea-Bissau
+    formalName: Republic of Guinea-Bissau
+    sovereign: Guinea-Bissau
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Western Africa
+    capital: Bissau
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -15.598361, y: 11.865024}
+    population: 1920922
+    populationYear: 2019
+    gdpMillionsUsd: 1339
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 32056
+    labelLonLat: {x: -14.52413, y: 12.163712}
+    mapColor: 3
+    neighbors:
+    - GIN
+    - SEN
+  - id: GNQ
+    iso2: GQ
+    iso3: GNQ
+    name: Eq. Guinea
+    longName: Equatorial Guinea
+    formalName: Republic of Equatorial Guinea
+    sovereign: Equatorial Guinea
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Middle Africa
+    capital: Malabo
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 8.783278, y: 3.750015}
+    population: 1355986
+    populationYear: 2019
+    gdpMillionsUsd: 11026
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 26644
+    labelLonLat: {x: 8.9902, y: 2.333}
+    mapColor: 4
+    neighbors:
+    - CMR
+    - GAB
+  - id: GRC
+    iso2: GR
+    iso3: GRC
+    name: Greece
+    longName: Greece
+    formalName: Hellenic Republic
+    sovereign: Greece
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Southern Europe
+    capital: Athens
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 23.731375, y: 37.98527}
+    population: 10716322
+    populationYear: 2019
+    gdpMillionsUsd: 209852
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 130167
+    labelLonLat: {x: 21.72568, y: 39.492764}
+    mapColor: 2
+    neighbors:
+    - ALB
+    - BGR
+    - MKD
+    - TUR
+  - id: GRD
+    iso2: GD
+    iso3: GRD
+    name: Grenada
+    longName: Grenada
+    formalName: Grenada
+    sovereign: Grenada
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Saint George's
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -61.741642, y: 12.052633}
+    population: 112003
+    populationYear: 2019
+    gdpMillionsUsd: 1210
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 286
+    labelLonLat: {x: -61.68046, y: 12.113156}
+    mapColor: 3
+    neighbors: []
+  - id: GRL
+    iso2: GL
+    iso3: GRL
+    name: Greenland
+    longName: Greenland
+    formalName: Greenland
+    sovereign: Denmark
+    isDependency: 1
+    type: Country
+    continent: North America
+    region: Americas
+    subregion: Northern America
+    capital: Nuuk
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -51.73266, y: 64.19828}
+    population: 56225
+    populationYear: 2019
+    gdpMillionsUsd: 3051
+    gdpYear: 2018
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 2154808
+    labelLonLat: {x: -39.33525, y: 74.31939}
+    mapColor: 3
+    neighbors: []
+  - id: GTM
+    iso2: GT
+    iso3: GTM
+    name: Guatemala
+    longName: Guatemala
+    formalName: Republic of Guatemala
+    sovereign: Guatemala
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Central America
+    capital: Guatemala City
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -90.52891, y: 14.623081}
+    population: 16604026
+    populationYear: 2019
+    gdpMillionsUsd: 76710
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 108481
+    labelLonLat: {x: -90.49713, y: 14.982133}
+    mapColor: 3
+    neighbors:
+    - BLZ
+    - HND
+    - MEX
+    - SLV
+  - id: GUM
+    iso2: GU
+    iso3: GUM
+    name: Guam
+    longName: Guam
+    formalName: Territory of Guam
+    sovereign: United States of America
+    isDependency: 1
+    type: Dependency
+    continent: Oceania
+    region: Oceania
+    subregion: Micronesia
+    capital: Agana
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 144.75002, y: 13.470016}
+    population: 167294
+    populationYear: 2019
+    gdpMillionsUsd: 5920
+    gdpYear: 2018
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 482
+    labelLonLat: {x: 144.70361, y: 13.354173}
+    mapColor: 1
+    neighbors: []
+  - id: GUY
+    iso2: GY
+    iso3: GUY
+    name: Guyana
+    longName: Guyana
+    formalName: Co-operative Republic of Guyana
+    sovereign: Guyana
+    isDependency: 0
+    type: Sovereign country
+    continent: South America
+    region: Americas
+    subregion: South America
+    capital: Georgetown
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -58.16703, y: 6.801974}
+    population: 782766
+    populationYear: 2019
+    gdpMillionsUsd: 5173
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 211947
+    labelLonLat: {x: -58.942642, y: 5.124317}
+    mapColor: 4
+    neighbors:
+    - BRA
+    - SUR
+    - VEN
+  - id: HKG
+    iso2: HK
+    iso3: HKG
+    name: Hong Kong
+    longName: Hong Kong
+    formalName: Hong Kong Special Administrative Region, PRC
+    sovereign: China
+    isDependency: 1
+    type: Country
+    continent: Asia
+    region: Asia
+    subregion: Eastern Asia
+    capital: Hong Kong
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 114.18307, y: 22.306927}
+    population: 7507400
+    populationYear: 2019
+    gdpMillionsUsd: 365711
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 1029
+    labelLonLat: {x: 114.09777, y: 22.44883}
+    mapColor: 4
+    neighbors:
+    - CHN
+  - id: HMD
+    iso2: HM
+    iso3: HMD
+    name: Heard I. and McDonald Is.
+    longName: Heard I. and McDonald Islands
+    formalName: Territory of Heard Island and McDonald Islands
+    sovereign: Australia
+    isDependency: 1
+    type: Dependency
+    continent: Seven seas (open ocean)
+    region: Africa
+    subregion: Seven seas (open ocean)
+    capital: 
+    hasCapitalLocation: 0
+    capitalLonLat: {x: 0, y: 0}
+    population: 0
+    populationYear: 2019
+    gdpMillionsUsd: 0
+    gdpYear: 2016
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 419
+    labelLonLat: {x: 73.50521, y: -53.103462}
+    mapColor: 2
+    neighbors: []
+  - id: HND
+    iso2: HN
+    iso3: HND
+    name: Honduras
+    longName: Honduras
+    formalName: Republic of Honduras
+    sovereign: Honduras
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Central America
+    capital: Tegucigalpa
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -87.219475, y: 14.103991}
+    population: 9746117
+    populationYear: 2019
+    gdpMillionsUsd: 25095
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 113514
+    labelLonLat: {x: -86.8876, y: 14.794801}
+    mapColor: 2
+    neighbors:
+    - GTM
+    - NIC
+    - SLV
+  - id: HRV
+    iso2: HR
+    iso3: HRV
+    name: Croatia
+    longName: Croatia
+    formalName: Republic of Croatia
+    sovereign: Croatia
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Southern Europe
+    capital: Zagreb
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 15.999995, y: 45.800007}
+    population: 4067500
+    populationYear: 2019
+    gdpMillionsUsd: 60752
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 54422
+    labelLonLat: {x: 16.37241, y: 45.805798}
+    mapColor: 5
+    neighbors:
+    - BIH
+    - HUN
+    - MNE
+    - SRB
+    - SVN
+  - id: HTI
+    iso2: HT
+    iso3: HTI
+    name: Haiti
+    longName: Haiti
+    formalName: Republic of Haiti
+    sovereign: Haiti
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Port-au-Prince
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -72.33798, y: 18.54297}
+    population: 11263077
+    populationYear: 2019
+    gdpMillionsUsd: 14332
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 26805
+    labelLonLat: {x: -72.22405, y: 19.263784}
+    mapColor: 7
+    neighbors:
+    - DOM
+  - id: HUN
+    iso2: HU
+    iso3: HUN
+    name: Hungary
+    longName: Hungary
+    formalName: Republic of Hungary
+    sovereign: Hungary
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Eastern Europe
+    capital: Budapest
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 19.081375, y: 47.501953}
+    population: 9769949
+    populationYear: 2019
+    gdpMillionsUsd: 163469
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 92959
+    labelLonLat: {x: 19.447866, y: 47.08684}
+    mapColor: 1
+    neighbors:
+    - AUT
+    - HRV
+    - ROU
+    - SRB
+    - SVK
+    - SVN
+    - UKR
+  - id: IDN
+    iso2: ID
+    iso3: IDN
+    name: Indonesia
+    longName: Indonesia
+    formalName: Republic of Indonesia
+    sovereign: Indonesia
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: South-Eastern Asia
+    capital: Jakarta
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 106.82749, y: -6.172472}
+    population: 270625568
+    populationYear: 2019
+    gdpMillionsUsd: 1119190
+    gdpYear: 2019
+    economy: 'Emerging region: MIKT'
+    incomeGroup: Lower middle income
+    areaKm2: 1872160
+    labelLonLat: {x: 101.89295, y: -0.954404}
+    mapColor: 6
+    neighbors:
+    - MYS
+    - PNG
+    - TLS
+  - id: IMN
+    iso2: IM
+    iso3: IMN
+    name: Isle of Man
+    longName: Isle of Man
+    formalName: 
+    sovereign: United Kingdom
+    isDependency: 1
+    type: Country
+    continent: Europe
+    region: Europe
+    subregion: Northern Europe
+    capital: Douglas
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -4.480269, y: 54.14912}
+    population: 84584
+    populationYear: 2019
+    gdpMillionsUsd: 7491
+    gdpYear: 2018
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 557
+    labelLonLat: {x: -4.530069, y: 54.220833}
+    mapColor: 6
+    neighbors: []
+  - id: IND
+    iso2: IN
+    iso3: IND
+    name: India
+    longName: India
+    formalName: Republic of India
+    sovereign: India
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Southern Asia
+    capital: New Delhi
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 77.19998, y: 28.600023}
+    population: 1366417754
+    populationYear: 2019
+    gdpMillionsUsd: 2868929
+    gdpYear: 2019
+    economy: 'Emerging region: BRIC'
+    incomeGroup: Lower middle income
+    areaKm2: 3155830
+    labelLonLat: {x: 79.35811, y: 22.686852}
+    mapColor: 2
+    neighbors:
+    - BGD
+    - BTN
+    - CHN
+    - KAS
+    - MMR
+    - NPL
+    - PAK
+  - id: IOA
+    iso2: AU
+    iso3: AUS
+    name: Indian Ocean Ter.
+    longName: Indian Ocean Territories
+    formalName: 
+    sovereign: Australia
+    isDependency: 1
+    type: Dependency
+    continent: Asia
+    region: Africa
+    subregion: Seven seas (open ocean)
+    capital: 
+    hasCapitalLocation: 0
+    capitalLonLat: {x: 0, y: 0}
+    population: 2387
+    populationYear: 2016
+    gdpMillionsUsd: 35
+    gdpYear: 2016
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 144
+    labelLonLat: {x: 105.67259, y: -10.490789}
+    mapColor: 2
+    neighbors: []
+  - id: IOT
+    iso2: IO
+    iso3: IOT
+    name: Br. Indian Ocean Ter.
+    longName: British Indian Ocean Territory
+    formalName: 
+    sovereign: United Kingdom
+    isDependency: 1
+    type: Disputed
+    continent: Seven seas (open ocean)
+    region: Africa
+    subregion: Seven seas (open ocean)
+    capital: 
+    hasCapitalLocation: 0
+    capitalLonLat: {x: 0, y: 0}
+    population: 3000
+    populationYear: 2018
+    gdpMillionsUsd: 120
+    gdpYear: 2013
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 132
+    labelLonLat: {x: 71.34835, y: -6.190826}
+    mapColor: 6
+    neighbors: []
+  - id: IRL
+    iso2: IE
+    iso3: IRL
+    name: Ireland
+    longName: Ireland
+    formalName: Ireland
+    sovereign: Ireland
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Northern Europe
+    capital: Dublin
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -6.25698, y: 53.34673}
+    population: 4941444
+    populationYear: 2019
+    gdpMillionsUsd: 388698
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 68700
+    labelLonLat: {x: -7.798588, y: 53.078728}
+    mapColor: 2
+    neighbors:
+    - GBR
+  - id: IRN
+    iso2: IR
+    iso3: IRN
+    name: Iran
+    longName: Iran
+    formalName: Islamic Republic of Iran
+    sovereign: Iran
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Southern Asia
+    capital: Tehran
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 51.422398, y: 35.67389}
+    population: 82913906
+    populationYear: 2019
+    gdpMillionsUsd: 453996
+    gdpYear: 2018
+    economy: 'Emerging region: G20'
+    incomeGroup: Upper middle income
+    areaKm2: 1622819
+    labelLonLat: {x: 54.931496, y: 32.166225}
+    mapColor: 4
+    neighbors:
+    - AFG
+    - ARM
+    - AZE
+    - IRQ
+    - PAK
+    - TKM
+    - TUR
+  - id: IRQ
+    iso2: IQ
+    iso3: IRQ
+    name: Iraq
+    longName: Iraq
+    formalName: Republic of Iraq
+    sovereign: Iraq
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Baghdad
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 44.391922, y: 33.340595}
+    population: 39309783
+    populationYear: 2019
+    gdpMillionsUsd: 234094
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 437457
+    labelLonLat: {x: 43.26181, y: 33.09403}
+    mapColor: 3
+    neighbors:
+    - IRN
+    - JOR
+    - KWT
+    - SAU
+    - SYR
+    - TUR
+  - id: ISL
+    iso2: IS
+    iso3: ISL
+    name: Iceland
+    longName: Iceland
+    formalName: Republic of Iceland
+    sovereign: Iceland
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Northern Europe
+    capital: "Reykjav\xEDk"
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -21.936546, y: 64.143456}
+    population: 361313
+    populationYear: 2019
+    gdpMillionsUsd: 24188
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 101161
+    labelLonLat: {x: -18.673712, y: 64.77929}
+    mapColor: 4
+    neighbors: []
+  - id: ISR
+    iso2: IL
+    iso3: ISR
+    name: Israel
+    longName: Israel
+    formalName: State of Israel
+    sovereign: Israel
+    isDependency: 0
+    type: Disputed
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Jerusalem
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 35.206627, y: 31.778408}
+    population: 9053300
+    populationYear: 2019
+    gdpMillionsUsd: 394652
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 22050
+    labelLonLat: {x: 34.847916, y: 30.911148}
+    mapColor: 5
+    neighbors:
+    - EGY
+    - JOR
+    - LBN
+    - PSX
+    - SYR
+  - id: ITA
+    iso2: IT
+    iso3: ITA
+    name: Italy
+    longName: Italy
+    formalName: Italian Republic
+    sovereign: Italy
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Southern Europe
+    capital: Rome
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 12.481313, y: 41.897903}
+    population: 60297396
+    populationYear: 2019
+    gdpMillionsUsd: 2003576
+    gdpYear: 2019
+    economy: 'Developed region: G7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 300288
+    labelLonLat: {x: 11.076907, y: 44.732483}
+    mapColor: 8
+    neighbors:
+    - AUT
+    - CHE
+    - FRA
+    - SMR
+    - SVN
+    - VAT
+  - id: JAM
+    iso2: JM
+    iso3: JAM
+    name: Jamaica
+    longName: Jamaica
+    formalName: Jamaica
+    sovereign: Jamaica
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Kingston
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -76.76743, y: 17.977077}
+    population: 2948279
+    populationYear: 2019
+    gdpMillionsUsd: 16458
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 10932
+    labelLonLat: {x: -77.31876, y: 18.137123}
+    mapColor: 4
+    neighbors: []
+  - id: JEY
+    iso2: JE
+    iso3: JEY
+    name: Jersey
+    longName: Jersey
+    formalName: Bailiwick of Jersey
+    sovereign: United Kingdom
+    isDependency: 1
+    type: Country
+    continent: Europe
+    region: Europe
+    subregion: Northern Europe
+    capital: Saint Helier
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -2.11, y: 49.19}
+    population: 107800
+    populationYear: 2019
+    gdpMillionsUsd: 5080
+    gdpYear: 2015
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 126
+    labelLonLat: {x: -2.090146, y: 49.220806}
+    mapColor: 6
+    neighbors: []
+  - id: JOR
+    iso2: JO
+    iso3: JOR
+    name: Jordan
+    longName: Jordan
+    formalName: Hashemite Kingdom of Jordan
+    sovereign: Jordan
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Amman
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 35.931355, y: 31.951971}
+    population: 10101694
+    populationYear: 2019
+    gdpMillionsUsd: 44502
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 88859
+    labelLonLat: {x: 36.37599, y: 30.805025}
+    mapColor: 4
+    neighbors:
+    - IRQ
+    - ISR
+    - PSX
+    - SAU
+    - SYR
+  - id: JPN
+    iso2: JP
+    iso3: JPN
+    name: Japan
+    longName: Japan
+    formalName: Japan
+    sovereign: Japan
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Eastern Asia
+    capital: Tokyo
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 139.74947, y: 35.686962}
+    population: 126264931
+    populationYear: 2019
+    gdpMillionsUsd: 5081769
+    gdpYear: 2019
+    economy: 'Developed region: G7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 370099
+    labelLonLat: {x: 138.44217, y: 36.142536}
+    mapColor: 5
+    neighbors: []
+  - id: KAS
+    iso2: 
+    iso3: 
+    name: Siachen Glacier
+    longName: Siachen Glacier
+    formalName: 
+    sovereign: Kashmir
+    isDependency: 1
+    type: Indeterminate
+    continent: Asia
+    region: Asia
+    subregion: Southern Asia
+    capital: 
+    hasCapitalLocation: 0
+    capitalLonLat: {x: 0, y: 0}
+    population: 6000
+    populationYear: 2013
+    gdpMillionsUsd: 15
+    gdpYear: 2013
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 2118
+    labelLonLat: {x: 77.129555, y: 35.340607}
+    mapColor: 6
+    neighbors:
+    - CHN
+    - IND
+    - PAK
+  - id: KAZ
+    iso2: KZ
+    iso3: KAZ
+    name: Kazakhstan
+    longName: Kazakhstan
+    formalName: Republic of Kazakhstan
+    sovereign: Kazakhstan
+    isDependency: 0
+    type: Sovereignty
+    continent: Asia
+    region: Asia
+    subregion: Central Asia
+    capital: Nur-Sultan
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 71.42777, y: 51.181126}
+    population: 18513930
+    populationYear: 2019
+    gdpMillionsUsd: 181665
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 2712778
+    labelLonLat: {x: 68.68555, y: 49.05415}
+    mapColor: 6
+    neighbors:
+    - CHN
+    - KGZ
+    - RUS
+    - TKM
+    - UZB
+  - id: KEN
+    iso2: KE
+    iso3: KEN
+    name: Kenya
+    longName: Kenya
+    formalName: Republic of Kenya
+    sovereign: Kenya
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Nairobi
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 36.814713, y: -1.281401}
+    population: 52573973
+    populationYear: 2019
+    gdpMillionsUsd: 95503
+    gdpYear: 2019
+    economy: 'Emerging region: G20'
+    incomeGroup: Low income
+    areaKm2: 594835
+    labelLonLat: {x: 37.90763, y: 0.549043}
+    mapColor: 7
+    neighbors:
+    - ETH
+    - SDS
+    - SOM
+    - TZA
+    - UGA
+  - id: KGZ
+    iso2: KG
+    iso3: KGZ
+    name: Kyrgyzstan
+    longName: Kyrgyzstan
+    formalName: Kyrgyz Republic
+    sovereign: Kyrgyzstan
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Central Asia
+    capital: Bishkek
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 74.58326, y: 42.875027}
+    population: 6456900
+    populationYear: 2019
+    gdpMillionsUsd: 8454
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Low income
+    areaKm2: 198650
+    labelLonLat: {x: 74.53264, y: 41.66854}
+    mapColor: 7
+    neighbors:
+    - CHN
+    - KAZ
+    - TJK
+    - UZB
+  - id: KHM
+    iso2: KH
+    iso3: KHM
+    name: Cambodia
+    longName: Cambodia
+    formalName: Kingdom of Cambodia
+    sovereign: Cambodia
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: South-Eastern Asia
+    capital: Phnom Penh
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 104.91469, y: 11.551976}
+    population: 16486542
+    populationYear: 2019
+    gdpMillionsUsd: 27089
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 181363
+    labelLonLat: {x: 104.50487, y: 12.647584}
+    mapColor: 6
+    neighbors:
+    - LAO
+    - THA
+    - VNM
+  - id: KIR
+    iso2: KI
+    iso3: KIR
+    name: Kiribati
+    longName: Kiribati
+    formalName: Republic of Kiribati
+    sovereign: Kiribati
+    isDependency: 0
+    type: Sovereign country
+    continent: Oceania
+    region: Oceania
+    subregion: Micronesia
+    capital: Tarawa
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 173.01758, y: 1.338188}
+    population: 117606
+    populationYear: 2019
+    gdpMillionsUsd: 194
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Lower middle income
+    areaKm2: 938
+    labelLonLat: {x: -157.38458, y: 1.820437}
+    mapColor: 6
+    neighbors: []
+  - id: KNA
+    iso2: KN
+    iso3: KNA
+    name: St. Kitts and Nevis
+    longName: Saint Kitts and Nevis
+    formalName: Federation of Saint Kitts and Nevis
+    sovereign: Saint Kitts and Nevis
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Basseterre
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -62.71701, y: 17.30203}
+    population: 52834
+    populationYear: 2019
+    gdpMillionsUsd: 1053
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 233
+    labelLonLat: {x: -62.757977, y: 17.336557}
+    mapColor: 1
+    neighbors: []
+  - id: KOR
+    iso2: KR
+    iso3: KOR
+    name: South Korea
+    longName: Republic of Korea
+    formalName: Republic of Korea
+    sovereign: South Korea
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Eastern Asia
+    capital: Seoul
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 126.99779, y: 37.568295}
+    population: 51709098
+    populationYear: 2019
+    gdpMillionsUsd: 1646739
+    gdpYear: 2019
+    economy: 'Emerging region: MIKT'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 97150
+    labelLonLat: {x: 128.1295, y: 36.384926}
+    mapColor: 1
+    neighbors:
+    - PRK
+  - id: KOS
+    iso2: XK
+    iso3: 
+    name: Kosovo
+    longName: Kosovo
+    formalName: Republic of Kosovo
+    sovereign: Kosovo
+    isDependency: 0
+    type: Disputed
+    continent: Europe
+    region: Europe
+    subregion: Southern Europe
+    capital: Pristina
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 21.165983, y: 42.66671}
+    population: 1794248
+    populationYear: 2019
+    gdpMillionsUsd: 7926
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 10912
+    labelLonLat: {x: 20.86072, y: 42.593586}
+    mapColor: 3
+    neighbors:
+    - ALB
+    - MKD
+    - MNE
+    - SRB
+  - id: KWT
+    iso2: KW
+    iso3: KWT
+    name: Kuwait
+    longName: Kuwait
+    formalName: State of Kuwait
+    sovereign: Kuwait
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Kuwait City
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 47.976357, y: 29.371664}
+    population: 4207083
+    populationYear: 2019
+    gdpMillionsUsd: 134628
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 17329
+    labelLonLat: {x: 47.314, y: 29.413628}
+    mapColor: 2
+    neighbors:
+    - IRQ
+    - SAU
+  - id: LAO
+    iso2: LA
+    iso3: LAO
+    name: Laos
+    longName: Lao PDR
+    formalName: Lao People's Democratic Republic
+    sovereign: Laos
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: South-Eastern Asia
+    capital: Vientiane
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 102.59998, y: 17.966694}
+    population: 7169455
+    populationYear: 2019
+    gdpMillionsUsd: 18173
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Lower middle income
+    areaKm2: 228945
+    labelLonLat: {x: 102.53391, y: 19.431822}
+    mapColor: 1
+    neighbors:
+    - CHN
+    - KHM
+    - MMR
+    - THA
+    - VNM
+  - id: LBN
+    iso2: LB
+    iso3: LBN
+    name: Lebanon
+    longName: Lebanon
+    formalName: Lebanese Republic
+    sovereign: Lebanon
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Beirut
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 35.507763, y: 33.87392}
+    population: 6855713
+    populationYear: 2019
+    gdpMillionsUsd: 51991
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 10011
+    labelLonLat: {x: 35.992893, y: 34.13337}
+    mapColor: 4
+    neighbors:
+    - ISR
+    - SYR
+  - id: LBR
+    iso2: LR
+    iso3: LBR
+    name: Liberia
+    longName: Liberia
+    formalName: Republic of Liberia
+    sovereign: Liberia
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Western Africa
+    capital: Monrovia
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -10.79966, y: 6.314582}
+    population: 4937374
+    populationYear: 2019
+    gdpMillionsUsd: 3070
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 95667
+    labelLonLat: {x: -9.460379, y: 6.447177}
+    mapColor: 4
+    neighbors:
+    - CIV
+    - GIN
+    - SLE
+  - id: LBY
+    iso2: LY
+    iso3: LBY
+    name: Libya
+    longName: Libya
+    formalName: Libya
+    sovereign: Libya
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Northern Africa
+    capital: Tripoli
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 13.180012, y: 32.8925}
+    population: 6777452
+    populationYear: 2019
+    gdpMillionsUsd: 52091
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 1626511
+    labelLonLat: {x: 18.011015, y: 26.638945}
+    mapColor: 2
+    neighbors:
+    - DZA
+    - EGY
+    - NER
+    - SDN
+    - TCD
+    - TUN
+  - id: LCA
+    iso2: LC
+    iso3: LCA
+    name: Saint Lucia
+    longName: Saint Lucia
+    formalName: Saint Lucia
+    sovereign: Saint Lucia
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Castries
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -60.992874, y: 14.007875}
+    population: 182790
+    populationYear: 2019
+    gdpMillionsUsd: 2122
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 551
+    labelLonLat: {x: -60.980095, y: 13.892371}
+    mapColor: 3
+    neighbors: []
+  - id: LIE
+    iso2: LI
+    iso3: LIE
+    name: Liechtenstein
+    longName: Liechtenstein
+    formalName: Principality of Liechtenstein
+    sovereign: Liechtenstein
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Western Europe
+    capital: Vaduz
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 9.51667, y: 47.133724}
+    population: 38019
+    populationYear: 2019
+    gdpMillionsUsd: 6876
+    gdpYear: 2018
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 138
+    labelLonLat: {x: 9.559439, y: 47.111404}
+    mapColor: 2
+    neighbors:
+    - AUT
+    - CHE
+  - id: LKA
+    iso2: LK
+    iso3: LKA
+    name: Sri Lanka
+    longName: Sri Lanka
+    formalName: Democratic Socialist Republic of Sri Lanka
+    sovereign: Sri Lanka
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Southern Asia
+    capital: Colombo
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 79.85775, y: 6.931966}
+    population: 21803000
+    populationYear: 2019
+    gdpMillionsUsd: 84008
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 66043
+    labelLonLat: {x: 80.70483, y: 7.581097}
+    mapColor: 4
+    neighbors: []
+  - id: LSO
+    iso2: LS
+    iso3: LSO
+    name: Lesotho
+    longName: Lesotho
+    formalName: Kingdom of Lesotho
+    sovereign: Lesotho
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Southern Africa
+    capital: Maseru
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 27.483273, y: -29.316673}
+    population: 2125268
+    populationYear: 2019
+    gdpMillionsUsd: 2376
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Lower middle income
+    areaKm2: 30028
+    labelLonLat: {x: 28.24664, y: -29.480158}
+    mapColor: 2
+    neighbors:
+    - ZAF
+  - id: LTU
+    iso2: LT
+    iso3: LTU
+    name: Lithuania
+    longName: Lithuania
+    formalName: Republic of Lithuania
+    sovereign: Lithuania
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Northern Europe
+    capital: Vilnius
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 25.316635, y: 54.683365}
+    population: 2786844
+    populationYear: 2019
+    gdpMillionsUsd: 54627
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: Upper middle income
+    areaKm2: 64518
+    labelLonLat: {x: 24.089931, y: 55.103703}
+    mapColor: 3
+    neighbors:
+    - BLR
+    - LVA
+    - POL
+    - RUS
+  - id: LUX
+    iso2: LU
+    iso3: LUX
+    name: Luxembourg
+    longName: Luxembourg
+    formalName: Grand Duchy of Luxembourg
+    sovereign: Luxembourg
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Western Europe
+    capital: Luxembourg
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 6.130003, y: 49.61166}
+    population: 619896
+    populationYear: 2019
+    gdpMillionsUsd: 71104
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 2612
+    labelLonLat: {x: 6.07762, y: 49.73373}
+    mapColor: 3
+    neighbors:
+    - BEL
+    - DEU
+    - FRA
+  - id: LVA
+    iso2: LV
+    iso3: LVA
+    name: Latvia
+    longName: Latvia
+    formalName: Republic of Latvia
+    sovereign: Latvia
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Northern Europe
+    capital: Riga
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 24.099964, y: 56.950024}
+    population: 1912789
+    populationYear: 2019
+    gdpMillionsUsd: 34102
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: Upper middle income
+    areaKm2: 64260
+    labelLonLat: {x: 25.458723, y: 57.06687}
+    mapColor: 6
+    neighbors:
+    - BLR
+    - EST
+    - LTU
+    - RUS
+  - id: MAC
+    iso2: MO
+    iso3: MAC
+    name: Macao
+    longName: Macao
+    formalName: Macao Special Administrative Region, PRC
+    sovereign: China
+    isDependency: 1
+    type: Country
+    continent: Asia
+    region: Asia
+    subregion: Eastern Asia
+    capital: Macau
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 113.54437, y: 22.189135}
+    population: 640445
+    populationYear: 2019
+    gdpMillionsUsd: 53859
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 23
+    labelLonLat: {x: 113.55604, y: 22.129736}
+    mapColor: 4
+    neighbors:
+    - CHN
+  - id: MAF
+    iso2: MF
+    iso3: MAF
+    name: St-Martin
+    longName: Saint-Martin
+    formalName: Saint-Martin (French part)
+    sovereign: France
+    isDependency: 1
+    type: Dependency
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Marigot
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -63.08, y: 18.07}
+    population: 38002
+    populationYear: 2019
+    gdpMillionsUsd: 562
+    gdpYear: 2016
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 49
+    labelLonLat: {x: -63.0494, y: 18.081303}
+    mapColor: 9
+    neighbors:
+    - SXM
+  - id: MAR
+    iso2: MA
+    iso3: MAR
+    name: Morocco
+    longName: Morocco
+    formalName: Kingdom of Morocco
+    sovereign: Morocco
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Northern Africa
+    capital: Rabat
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -6.836408, y: 34.025307}
+    population: 36471769
+    populationYear: 2019
+    gdpMillionsUsd: 119700
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 582388
+    labelLonLat: {x: -7.187296, y: 31.650723}
+    mapColor: 3
+    neighbors:
+    - DZA
+    - SAH
+  - id: MCO
+    iso2: MC
+    iso3: MCO
+    name: Monaco
+    longName: Monaco
+    formalName: Principality of Monaco
+    sovereign: Monaco
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Western Europe
+    capital: Monaco
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 7.406913, y: 43.739647}
+    population: 38964
+    populationYear: 2019
+    gdpMillionsUsd: 7188
+    gdpYear: 2018
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 12
+    labelLonLat: {x: 7.398291, y: 43.73965}
+    mapColor: 2
+    neighbors:
+    - FRA
+  - id: MDA
+    iso2: MD
+    iso3: MDA
+    name: Moldova
+    longName: Moldova
+    formalName: Republic of Moldova
+    sovereign: Moldova
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Eastern Europe
+    capital: "Chi\u0219in\u0103u"
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 28.857712, y: 47.005024}
+    population: 2657637
+    populationYear: 2019
+    gdpMillionsUsd: 11968
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 33117
+    labelLonLat: {x: 28.487904, y: 47.434998}
+    mapColor: 4
+    neighbors:
+    - ROU
+    - UKR
+  - id: MDG
+    iso2: MG
+    iso3: MDG
+    name: Madagascar
+    longName: Madagascar
+    formalName: Republic of Madagascar
+    sovereign: Madagascar
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Antananarivo
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 47.51468, y: -18.914692}
+    population: 26969307
+    populationYear: 2019
+    gdpMillionsUsd: 14114
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 594597
+    labelLonLat: {x: 46.704243, y: -18.628288}
+    mapColor: 2
+    neighbors: []
+  - id: MDV
+    iso2: MV
+    iso3: MDV
+    name: Maldives
+    longName: Maldives
+    formalName: Republic of Maldives
+    sovereign: Maldives
+    isDependency: 0
+    type: Sovereign country
+    continent: Seven seas (open ocean)
+    region: Asia
+    subregion: Southern Asia
+    capital: "Mal\xE9"
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 73.5089, y: 4.172037}
+    population: 530953
+    populationYear: 2019
+    gdpMillionsUsd: 5642
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 66
+    labelLonLat: {x: 73.50755, y: 4.174441}
+    mapColor: 1
+    neighbors: []
+  - id: MEX
+    iso2: MX
+    iso3: MEX
+    name: Mexico
+    longName: Mexico
+    formalName: United Mexican States
+    sovereign: Mexico
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Central America
+    capital: Mexico City
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -99.132935, y: 19.444387}
+    population: 127575529
+    populationYear: 2019
+    gdpMillionsUsd: 1268870
+    gdpYear: 2019
+    economy: 'Emerging region: MIKT'
+    incomeGroup: Upper middle income
+    areaKm2: 1962277
+    labelLonLat: {x: -102.28945, y: 23.919989}
+    mapColor: 7
+    neighbors:
+    - BLZ
+    - GTM
+    - USA
+  - id: MHL
+    iso2: MH
+    iso3: MHL
+    name: Marshall Is.
+    longName: Marshall Islands
+    formalName: Republic of the Marshall Islands
+    sovereign: Marshall Islands
+    isDependency: 0
+    type: Sovereign country
+    continent: Oceania
+    region: Oceania
+    subregion: Micronesia
+    capital: Majuro
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 171.38, y: 7.103004}
+    population: 58791
+    populationYear: 2019
+    gdpMillionsUsd: 221
+    gdpYear: 2018
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 237
+    labelLonLat: {x: 171.1936, y: 7.082568}
+    mapColor: 5
+    neighbors: []
+  - id: MKD
+    iso2: MK
+    iso3: MKD
+    name: North Macedonia
+    longName: North Macedonia
+    formalName: Republic of North Macedonia
+    sovereign: North Macedonia
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Southern Europe
+    capital: Skopje
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 21.43346, y: 42.000008}
+    population: 2083459
+    populationYear: 2019
+    gdpMillionsUsd: 12547
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 25364
+    labelLonLat: {x: 21.55584, y: 41.558224}
+    mapColor: 7
+    neighbors:
+    - ALB
+    - BGR
+    - GRC
+    - KOS
+    - SRB
+  - id: MLI
+    iso2: ML
+    iso3: MLI
+    name: Mali
+    longName: Mali
+    formalName: Republic of Mali
+    sovereign: Mali
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Western Africa
+    capital: Bamako
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -8.001985, y: 12.65196}
+    population: 19658031
+    populationYear: 2019
+    gdpMillionsUsd: 17279
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 1258205
+    labelLonLat: {x: -2.038455, y: 18.692713}
+    mapColor: 1
+    neighbors:
+    - BFA
+    - CIV
+    - DZA
+    - GIN
+    - MRT
+    - NER
+    - SEN
+  - id: MLT
+    iso2: MT
+    iso3: MLT
+    name: Malta
+    longName: Malta
+    formalName: Republic of Malta
+    sovereign: Malta
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Southern Europe
+    capital: Valletta
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 14.514711, y: 35.89973}
+    population: 502653
+    populationYear: 2019
+    gdpMillionsUsd: 14989
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 274
+    labelLonLat: {x: 14.433005, y: 35.892887}
+    mapColor: 1
+    neighbors: []
+  - id: MMR
+    iso2: MM
+    iso3: MMR
+    name: Myanmar
+    longName: Myanmar
+    formalName: Republic of the Union of Myanmar
+    sovereign: Myanmar
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: South-Eastern Asia
+    capital: Naypyidaw
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 96.11668, y: 19.768503}
+    population: 54045420
+    populationYear: 2019
+    gdpMillionsUsd: 76085
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 662766
+    labelLonLat: {x: 95.8045, y: 21.573854}
+    mapColor: 5
+    neighbors:
+    - BGD
+    - CHN
+    - IND
+    - LAO
+    - THA
+  - id: MNE
+    iso2: ME
+    iso3: MNE
+    name: Montenegro
+    longName: Montenegro
+    formalName: Montenegro
+    sovereign: Montenegro
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Southern Europe
+    capital: Podgorica
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 19.266308, y: 42.465973}
+    population: 622137
+    populationYear: 2019
+    gdpMillionsUsd: 5542
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 13667
+    labelLonLat: {x: 19.143726, y: 42.8031}
+    mapColor: 4
+    neighbors:
+    - ALB
+    - BIH
+    - HRV
+    - KOS
+    - SRB
+  - id: MNG
+    iso2: MN
+    iso3: MNG
+    name: Mongolia
+    longName: Mongolia
+    formalName: Mongolia
+    sovereign: Mongolia
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Eastern Asia
+    capital: Ulaanbaatar
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 106.91467, y: 47.918617}
+    population: 3225167
+    populationYear: 2019
+    gdpMillionsUsd: 13996
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 1560411
+    labelLonLat: {x: 104.150406, y: 45.997486}
+    mapColor: 5
+    neighbors:
+    - CHN
+    - RUS
+  - id: MNP
+    iso2: MP
+    iso3: MNP
+    name: N. Mariana Is.
+    longName: Northern Mariana Islands
+    formalName: Commonwealth of the Northern Mariana Islands
+    sovereign: United States of America
+    isDependency: 1
+    type: Dependency
+    continent: Oceania
+    region: Oceania
+    subregion: Micronesia
+    capital: Saipan
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 145.75, y: 15.18}
+    population: 57216
+    populationYear: 2019
+    gdpMillionsUsd: 1323
+    gdpYear: 2018
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 394
+    labelLonLat: {x: 145.73439, y: 15.188188}
+    mapColor: 1
+    neighbors: []
+  - id: MOZ
+    iso2: MZ
+    iso3: MOZ
+    name: Mozambique
+    longName: Mozambique
+    formalName: Republic of Mozambique
+    sovereign: Mozambique
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Maputo
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 32.587215, y: -25.953333}
+    population: 30366036
+    populationYear: 2019
+    gdpMillionsUsd: 15291
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 790668
+    labelLonLat: {x: 37.83789, y: -13.94323}
+    mapColor: 1
+    neighbors:
+    - MWI
+    - SWZ
+    - TZA
+    - ZAF
+    - ZMB
+    - ZWE
+  - id: MRT
+    iso2: MR
+    iso3: MRT
+    name: Mauritania
+    longName: Mauritania
+    formalName: Islamic Republic of Mauritania
+    sovereign: Mauritania
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Western Africa
+    capital: Nouakchott
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -15.97534, y: 18.086428}
+    population: 4525696
+    populationYear: 2019
+    gdpMillionsUsd: 7600
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 1038343
+    labelLonLat: {x: -9.740299, y: 19.587063}
+    mapColor: 2
+    neighbors:
+    - DZA
+    - MLI
+    - SAH
+    - SEN
+  - id: MSR
+    iso2: MS
+    iso3: MSR
+    name: Montserrat
+    longName: Montserrat
+    formalName: 
+    sovereign: United Kingdom
+    isDependency: 1
+    type: Dependency
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Brades
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -62.21, y: 16.79}
+    population: 4649
+    populationYear: 2019
+    gdpMillionsUsd: 44
+    gdpYear: 2006
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 80
+    labelLonLat: {x: -62.18825, y: 16.73717}
+    mapColor: 6
+    neighbors: []
+  - id: MUS
+    iso2: MU
+    iso3: MUS
+    name: Mauritius
+    longName: Mauritius
+    formalName: Republic of Mauritius
+    sovereign: Mauritius
+    isDependency: 0
+    type: Sovereign country
+    continent: Seven seas (open ocean)
+    region: Africa
+    subregion: Eastern Africa
+    capital: Port Louis
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 57.499992, y: -20.16664}
+    population: 1265711
+    populationYear: 2019
+    gdpMillionsUsd: 14048
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 1879
+    labelLonLat: {x: 57.56585, y: -20.299505}
+    mapColor: 5
+    neighbors: []
+  - id: MWI
+    iso2: MW
+    iso3: MWI
+    name: Malawi
+    longName: Malawi
+    formalName: Republic of Malawi
+    sovereign: Malawi
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Lilongwe
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 33.783302, y: -13.983295}
+    population: 18628747
+    populationYear: 2019
+    gdpMillionsUsd: 7666
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 119795
+    labelLonLat: {x: 33.60808, y: -13.386737}
+    mapColor: 4
+    neighbors:
+    - MOZ
+    - TZA
+    - ZMB
+  - id: MYS
+    iso2: MY
+    iso3: MYS
+    name: Malaysia
+    longName: Malaysia
+    formalName: Malaysia
+    sovereign: Malaysia
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: South-Eastern Asia
+    capital: Kuala Lumpur
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 101.6887, y: 3.139797}
+    population: 31949777
+    populationYear: 2019
+    gdpMillionsUsd: 364681
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 327644
+    labelLonLat: {x: 113.83708, y: 2.528667}
+    mapColor: 3
+    neighbors:
+    - BRN
+    - IDN
+    - THA
+  - id: NAM
+    iso2: NA
+    iso3: NAM
+    name: Namibia
+    longName: Namibia
+    formalName: Republic of Namibia
+    sovereign: Namibia
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Southern Africa
+    capital: Windhoek
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 17.083546, y: -22.570005}
+    population: 2494530
+    populationYear: 2019
+    gdpMillionsUsd: 12366
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 824633
+    labelLonLat: {x: 17.108166, y: -20.575298}
+    mapColor: 1
+    neighbors:
+    - AGO
+    - BWA
+    - ZAF
+    - ZMB
+  - id: NCL
+    iso2: NC
+    iso3: NCL
+    name: New Caledonia
+    longName: New Caledonia
+    formalName: New Caledonia
+    sovereign: France
+    isDependency: 1
+    type: Dependency
+    continent: Oceania
+    region: Oceania
+    subregion: Melanesia
+    capital: "Noum\xE9a"
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 166.44429, y: -22.262527}
+    population: 287800
+    populationYear: 2019
+    gdpMillionsUsd: 10770
+    gdpYear: 2016
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 18667
+    labelLonLat: {x: 165.084, y: -21.064697}
+    mapColor: 9
+    neighbors: []
+  - id: NER
+    iso2: NE
+    iso3: NER
+    name: Niger
+    longName: Niger
+    formalName: Republic of Niger
+    sovereign: Niger
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Western Africa
+    capital: Niamey
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 2.11471, y: 13.518652}
+    population: 23310715
+    populationYear: 2019
+    gdpMillionsUsd: 12911
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 1185044
+    labelLonLat: {x: 9.504356, y: 17.446196}
+    mapColor: 3
+    neighbors:
+    - BEN
+    - BFA
+    - DZA
+    - LBY
+    - MLI
+    - NGA
+    - TCD
+  - id: NFK
+    iso2: NF
+    iso3: NFK
+    name: Norfolk Island
+    longName: Norfolk Island
+    formalName: Territory of Norfolk Island
+    sovereign: Australia
+    isDependency: 1
+    type: Dependency
+    continent: Oceania
+    region: Oceania
+    subregion: Australia and New Zealand
+    capital: Kingston
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 167.96, y: -29.06}
+    population: 2169
+    populationYear: 2011
+    gdpMillionsUsd: 32
+    gdpYear: 2016
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 41
+    labelLonLat: {x: 167.95453, y: -29.033043}
+    mapColor: 2
+    neighbors: []
+  - id: NGA
+    iso2: NG
+    iso3: NGA
+    name: Nigeria
+    longName: Nigeria
+    formalName: Federal Republic of Nigeria
+    sovereign: Nigeria
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Western Africa
+    capital: Abuja
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 7.489505, y: 9.05462}
+    population: 200963599
+    populationYear: 2019
+    gdpMillionsUsd: 448120
+    gdpYear: 2019
+    economy: 'Emerging region: G20'
+    incomeGroup: Lower middle income
+    areaKm2: 911553
+    labelLonLat: {x: 7.50322, y: 9.439799}
+    mapColor: 5
+    neighbors:
+    - BEN
+    - CMR
+    - NER
+    - TCD
+  - id: NIC
+    iso2: NI
+    iso3: NIC
+    name: Nicaragua
+    longName: Nicaragua
+    formalName: Republic of Nicaragua
+    sovereign: Nicaragua
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Central America
+    capital: Managua
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -86.27044, y: 12.154962}
+    population: 6545502
+    populationYear: 2019
+    gdpMillionsUsd: 12520
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 129244
+    labelLonLat: {x: -85.06934, y: 12.670697}
+    mapColor: 1
+    neighbors:
+    - CRI
+    - HND
+  - id: NIU
+    iso2: NU
+    iso3: NIU
+    name: Niue
+    longName: Niue
+    formalName: 
+    sovereign: New Zealand
+    isDependency: 1
+    type: Dependency
+    continent: Oceania
+    region: Oceania
+    subregion: Polynesia
+    capital: Alofi
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -169.92, y: -19.06}
+    population: 1620
+    populationYear: 2018
+    gdpMillionsUsd: 10
+    gdpYear: 2003
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 197
+    labelLonLat: {x: -169.86256, y: -19.045956}
+    mapColor: 4
+    neighbors: []
+  - id: NLD
+    iso2: NL
+    iso3: NLD
+    name: Netherlands
+    longName: Netherlands
+    formalName: Kingdom of the Netherlands
+    sovereign: Netherlands
+    isDependency: 0
+    type: Country
+    continent: Europe
+    region: Europe
+    subregion: Western Europe
+    capital: Amsterdam
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 4.914694, y: 52.351913}
+    population: 17332850
+    populationYear: 2019
+    gdpMillionsUsd: 907050
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 37132
+    labelLonLat: {x: 5.61144, y: 52.42221}
+    mapColor: 2
+    neighbors:
+    - BEL
+    - DEU
+  - id: NOR
+    iso2: NO
+    iso3: NOR
+    name: Norway
+    longName: Norway
+    formalName: Kingdom of Norway
+    sovereign: Norway
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Northern Europe
+    capital: Oslo
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 10.748033, y: 59.918636}
+    population: 5347896
+    populationYear: 2019
+    gdpMillionsUsd: 403336
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 384251
+    labelLonLat: {x: 9.679975, y: 61.357094}
+    mapColor: 8
+    neighbors:
+    - FIN
+    - RUS
+    - SWE
+  - id: NPL
+    iso2: NP
+    iso3: NPL
+    name: Nepal
+    longName: Nepal
+    formalName: Nepal
+    sovereign: Nepal
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Southern Asia
+    capital: Kathmandu
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 85.3147, y: 27.718637}
+    population: 28608710
+    populationYear: 2019
+    gdpMillionsUsd: 30641
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 147194
+    labelLonLat: {x: 83.639915, y: 28.297926}
+    mapColor: 3
+    neighbors:
+    - CHN
+    - IND
+  - id: NRU
+    iso2: NR
+    iso3: NRU
+    name: Nauru
+    longName: Nauru
+    formalName: Republic of Nauru
+    sovereign: Nauru
+    isDependency: 0
+    type: Sovereign country
+    continent: Oceania
+    region: Oceania
+    subregion: Micronesia
+    capital: Yaren
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 166.92, y: -0.55}
+    population: 12581
+    populationYear: 2019
+    gdpMillionsUsd: 118
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 28
+    labelLonLat: {x: 166.93265, y: -0.520261}
+    mapColor: 6
+    neighbors: []
+  - id: NZL
+    iso2: NZ
+    iso3: NZL
+    name: New Zealand
+    longName: New Zealand
+    formalName: New Zealand
+    sovereign: New Zealand
+    isDependency: 0
+    type: Country
+    continent: Oceania
+    region: Oceania
+    subregion: Australia and New Zealand
+    capital: Wellington
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 174.7772, y: -41.29207}
+    population: 4917000
+    populationYear: 2019
+    gdpMillionsUsd: 206928
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 266855
+    labelLonLat: {x: 172.787, y: -39.759}
+    mapColor: 4
+    neighbors: []
+  - id: OMN
+    iso2: OM
+    iso3: OMN
+    name: Oman
+    longName: Oman
+    formalName: Sultanate of Oman
+    sovereign: Oman
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Muscat
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 58.37831, y: 23.585178}
+    population: 4974986
+    populationYear: 2019
+    gdpMillionsUsd: 76331
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 312072
+    labelLonLat: {x: 57.33655, y: 22.120426}
+    mapColor: 1
+    neighbors:
+    - ARE
+    - SAU
+    - YEM
+  - id: PAK
+    iso2: PK
+    iso3: PAK
+    name: Pakistan
+    longName: Pakistan
+    formalName: Islamic Republic of Pakistan
+    sovereign: Pakistan
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Southern Asia
+    capital: Islamabad
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 73.08063, y: 33.68937}
+    population: 216565318
+    populationYear: 2019
+    gdpMillionsUsd: 278221
+    gdpYear: 2019
+    economy: 'Emerging region: G20'
+    incomeGroup: Lower middle income
+    areaKm2: 873773
+    labelLonLat: {x: 68.54563, y: 29.328388}
+    mapColor: 3
+    neighbors:
+    - AFG
+    - CHN
+    - IND
+    - IRN
+    - KAS
+  - id: PAN
+    iso2: PA
+    iso3: PAN
+    name: Panama
+    longName: Panama
+    formalName: Republic of Panama
+    sovereign: Panama
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Central America
+    capital: Panama City
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -79.53498, y: 8.969963}
+    population: 4246439
+    populationYear: 2019
+    gdpMillionsUsd: 66800
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 74245
+    labelLonLat: {x: -80.352104, y: 8.72198}
+    mapColor: 6
+    neighbors:
+    - COL
+    - CRI
+  - id: PCN
+    iso2: PN
+    iso3: PCN
+    name: Pitcairn Is.
+    longName: Pitcairn Islands
+    formalName: Pitcairn, Henderson, Ducie and Oeno Islands
+    sovereign: United Kingdom
+    isDependency: 1
+    type: Dependency
+    continent: Oceania
+    region: Oceania
+    subregion: Polynesia
+    capital: Adamstown
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -130.1, y: -25.07}
+    population: 54
+    populationYear: 2016
+    gdpMillionsUsd: 0
+    gdpYear: 2016
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 39
+    labelLonLat: {x: -128.31754, y: -24.364576}
+    mapColor: 6
+    neighbors: []
+  - id: PER
+    iso2: PE
+    iso3: PER
+    name: Peru
+    longName: Peru
+    formalName: Republic of Peru
+    sovereign: Peru
+    isDependency: 0
+    type: Sovereign country
+    continent: South America
+    region: Americas
+    subregion: South America
+    capital: Lima
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -77.05201, y: -12.046067}
+    population: 32510453
+    populationYear: 2019
+    gdpMillionsUsd: 226848
+    gdpYear: 2019
+    economy: 'Emerging region: G20'
+    incomeGroup: Upper middle income
+    areaKm2: 1296283
+    labelLonLat: {x: -72.90016, y: -12.976679}
+    mapColor: 4
+    neighbors:
+    - BOL
+    - BRA
+    - CHL
+    - COL
+    - ECU
+  - id: PHL
+    iso2: PH
+    iso3: PHL
+    name: Philippines
+    longName: Philippines
+    formalName: Republic of the Philippines
+    sovereign: Philippines
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: South-Eastern Asia
+    capital: Manila
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 120.98027, y: 14.606105}
+    population: 108116615
+    populationYear: 2019
+    gdpMillionsUsd: 376795
+    gdpYear: 2019
+    economy: 'Emerging region: G20'
+    incomeGroup: Lower middle income
+    areaKm2: 290305
+    labelLonLat: {x: 122.465, y: 11.198}
+    mapColor: 2
+    neighbors: []
+  - id: PLW
+    iso2: PW
+    iso3: PLW
+    name: Palau
+    longName: Palau
+    formalName: Republic of Palau
+    sovereign: Palau
+    isDependency: 0
+    type: Sovereign country
+    continent: Oceania
+    region: Oceania
+    subregion: Micronesia
+    capital: Melekeok
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 134.62656, y: 7.487396}
+    population: 18008
+    populationYear: 2019
+    gdpMillionsUsd: 268
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 341
+    labelLonLat: {x: 134.58015, y: 7.518252}
+    mapColor: 1
+    neighbors: []
+  - id: PNG
+    iso2: PG
+    iso3: PNG
+    name: Papua New Guinea
+    longName: Papua New Guinea
+    formalName: Independent State of Papua New Guinea
+    sovereign: Papua New Guinea
+    isDependency: 0
+    type: Sovereign country
+    continent: Oceania
+    region: Oceania
+    subregion: Melanesia
+    capital: Port Moresby
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 147.1925, y: -9.464708}
+    population: 8776109
+    populationYear: 2019
+    gdpMillionsUsd: 24829
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 464292
+    labelLonLat: {x: 143.91022, y: -5.695285}
+    mapColor: 3
+    neighbors:
+    - IDN
+  - id: POL
+    iso2: PL
+    iso3: POL
+    name: Poland
+    longName: Poland
+    formalName: Republic of Poland
+    sovereign: Poland
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Eastern Europe
+    capital: Warsaw
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 21.005346, y: 52.230873}
+    population: 37970874
+    populationYear: 2019
+    gdpMillionsUsd: 595858
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 312544
+    labelLonLat: {x: 19.490467, y: 51.990314}
+    mapColor: 1
+    neighbors:
+    - BLR
+    - CZE
+    - DEU
+    - LTU
+    - RUS
+    - SVK
+    - UKR
+  - id: PRI
+    iso2: PR
+    iso3: PRI
+    name: Puerto Rico
+    longName: Puerto Rico
+    formalName: Commonwealth of Puerto Rico
+    sovereign: United States of America
+    isDependency: 1
+    type: Dependency
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: San Juan
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -66.11, y: 18.45}
+    population: 3193694
+    populationYear: 2019
+    gdpMillionsUsd: 104988
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 8943
+    labelLonLat: {x: -66.481064, y: 18.234669}
+    mapColor: 1
+    neighbors: []
+  - id: PRK
+    iso2: KP
+    iso3: PRK
+    name: North Korea
+    longName: Dem. Rep. Korea
+    formalName: Democratic People's Republic of Korea
+    sovereign: North Korea
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Eastern Asia
+    capital: Pyongyang
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 125.75275, y: 39.021385}
+    population: 25666161
+    populationYear: 2019
+    gdpMillionsUsd: 40000
+    gdpYear: 2016
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 122494
+    labelLonLat: {x: 126.44452, y: 39.885254}
+    mapColor: 3
+    neighbors:
+    - CHN
+    - KOR
+    - RUS
+  - id: PRT
+    iso2: PT
+    iso3: PRT
+    name: Portugal
+    longName: Portugal
+    formalName: Portuguese Republic
+    sovereign: Portugal
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Southern Europe
+    capital: Lisbon
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -9.146812, y: 38.72467}
+    population: 10269417
+    populationYear: 2019
+    gdpMillionsUsd: 238785
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 90758
+    labelLonLat: {x: -8.271754, y: 39.606674}
+    mapColor: 1
+    neighbors:
+    - ESP
+  - id: PRY
+    iso2: PY
+    iso3: PRY
+    name: Paraguay
+    longName: Paraguay
+    formalName: Republic of Paraguay
+    sovereign: Paraguay
+    isDependency: 0
+    type: Sovereign country
+    continent: South America
+    region: Americas
+    subregion: South America
+    capital: "Asunci\xF3n"
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -57.625835, y: -25.29067}
+    population: 7044636
+    populationYear: 2019
+    gdpMillionsUsd: 38145
+    gdpYear: 2019
+    economy: 'Emerging region: G20'
+    incomeGroup: Lower middle income
+    areaKm2: 400905
+    labelLonLat: {x: -60.146393, y: -21.67451}
+    mapColor: 6
+    neighbors:
+    - ARG
+    - BOL
+    - BRA
+  - id: PSX
+    iso2: PS
+    iso3: PSE
+    name: Palestine
+    longName: Palestine
+    formalName: West Bank and Gaza
+    sovereign: Israel
+    isDependency: 1
+    type: Indeterminate
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Ramallah
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 35.206207, y: 31.902945}
+    population: 4685306
+    populationYear: 2019
+    gdpMillionsUsd: 16276
+    gdpYear: 2018
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 6333
+    labelLonLat: {x: 35.29134, y: 32.047432}
+    mapColor: 5
+    neighbors:
+    - EGY
+    - ISR
+    - JOR
+  - id: PYF
+    iso2: PF
+    iso3: PYF
+    name: Fr. Polynesia
+    longName: French Polynesia
+    formalName: French Polynesia
+    sovereign: France
+    isDependency: 1
+    type: Dependency
+    continent: Oceania
+    region: Oceania
+    subregion: Polynesia
+    capital: Papeete
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -149.56667, y: -17.533363}
+    population: 279287
+    populationYear: 2019
+    gdpMillionsUsd: 5490
+    gdpYear: 2016
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 2615
+    labelLonLat: {x: -149.46156, y: -17.62808}
+    mapColor: 9
+    neighbors: []
+  - id: QAT
+    iso2: QA
+    iso3: QAT
+    name: Qatar
+    longName: Qatar
+    formalName: State of Qatar
+    sovereign: Qatar
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Doha
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 51.532967, y: 25.286556}
+    population: 2832067
+    populationYear: 2019
+    gdpMillionsUsd: 175837
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 11074
+    labelLonLat: {x: 51.14351, y: 25.237383}
+    mapColor: 2
+    neighbors:
+    - SAU
+  - id: ROU
+    iso2: RO
+    iso3: ROU
+    name: Romania
+    longName: Romania
+    formalName: Romania
+    sovereign: Romania
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Eastern Europe
+    capital: Bucharest
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 26.098001, y: 44.435318}
+    population: 19356544
+    populationYear: 2019
+    gdpMillionsUsd: 250077
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: Upper middle income
+    areaKm2: 235772
+    labelLonLat: {x: 24.972624, y: 45.73324}
+    mapColor: 3
+    neighbors:
+    - BGR
+    - HUN
+    - MDA
+    - SRB
+    - UKR
+  - id: RUS
+    iso2: RU
+    iso3: RUS
+    name: Russia
+    longName: Russian Federation
+    formalName: Russian Federation
+    sovereign: Russia
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Eastern Europe
+    capital: Moscow
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 37.61358, y: 55.75411}
+    population: 144373535
+    populationYear: 2019
+    gdpMillionsUsd: 1699876
+    gdpYear: 2019
+    economy: 'Emerging region: BRIC'
+    incomeGroup: Upper middle income
+    areaKm2: 16879675
+    labelLonLat: {x: 44.68647, y: 58.249355}
+    mapColor: 7
+    neighbors:
+    - AZE
+    - BLR
+    - CHN
+    - EST
+    - FIN
+    - GEO
+    - KAZ
+    - LTU
+    - LVA
+    - MNG
+    - NOR
+    - POL
+    - PRK
+    - UKR
+  - id: RWA
+    iso2: RW
+    iso3: RWA
+    name: Rwanda
+    longName: Rwanda
+    formalName: Republic of Rwanda
+    sovereign: Rwanda
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Kigali
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 30.058586, y: -1.951644}
+    population: 12626950
+    populationYear: 2019
+    gdpMillionsUsd: 10354
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 25386
+    labelLonLat: {x: 30.103893, y: -1.897196}
+    mapColor: 3
+    neighbors:
+    - BDI
+    - COD
+    - TZA
+    - UGA
+  - id: SAH
+    iso2: EH
+    iso3: ESH
+    name: W. Sahara
+    longName: Western Sahara
+    formalName: Sahrawi Arab Democratic Republic
+    sovereign: Western Sahara
+    isDependency: 0
+    type: Indeterminate
+    continent: Africa
+    region: Africa
+    subregion: Northern Africa
+    capital: Bir Lehlou
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -9.652522, y: 26.119167}
+    population: 603253
+    populationYear: 2017
+    gdpMillionsUsd: 907
+    gdpYear: 2007
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 90794
+    labelLonLat: {x: -12.630304, y: 23.967592}
+    mapColor: 4
+    neighbors:
+    - DZA
+    - MAR
+    - MRT
+  - id: SAU
+    iso2: SA
+    iso3: SAU
+    name: Saudi Arabia
+    longName: Saudi Arabia
+    formalName: Kingdom of Saudi Arabia
+    sovereign: Saudi Arabia
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Riyadh
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 46.720486, y: 24.634497}
+    population: 34268528
+    populationYear: 2019
+    gdpMillionsUsd: 792966
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 1925841
+    labelLonLat: {x: 44.6996, y: 23.806908}
+    mapColor: 6
+    neighbors:
+    - ARE
+    - IRQ
+    - JOR
+    - KWT
+    - OMN
+    - QAT
+    - YEM
+  - id: SDN
+    iso2: SD
+    iso3: SDN
+    name: Sudan
+    longName: Sudan
+    formalName: Republic of the Sudan
+    sovereign: Sudan
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Northern Africa
+    capital: Khartoum
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 32.532234, y: 15.590024}
+    population: 42813238
+    populationYear: 2019
+    gdpMillionsUsd: 30513
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 1863052
+    labelLonLat: {x: 29.260656, y: 16.330746}
+    mapColor: 4
+    neighbors:
+    - CAF
+    - EGY
+    - ERI
+    - ETH
+    - LBY
+    - SDS
+    - TCD
+  - id: SDS
+    iso2: SS
+    iso3: SSD
+    name: S. Sudan
+    longName: South Sudan
+    formalName: Republic of South Sudan
+    sovereign: South Sudan
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Juba
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 31.580027, y: 4.829975}
+    population: 11062113
+    populationYear: 2019
+    gdpMillionsUsd: 11998
+    gdpYear: 2015
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 623965
+    labelLonLat: {x: 30.39015, y: 7.230477}
+    mapColor: 3
+    neighbors:
+    - CAF
+    - COD
+    - ETH
+    - KEN
+    - SDN
+    - UGA
+  - id: SEN
+    iso2: SN
+    iso3: SEN
+    name: Senegal
+    longName: Senegal
+    formalName: Republic of Senegal
+    sovereign: Senegal
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Western Africa
+    capital: Dakar
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -17.475077, y: 14.717778}
+    population: 16296364
+    populationYear: 2019
+    gdpMillionsUsd: 23578
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Lower middle income
+    areaKm2: 197327
+    labelLonLat: {x: -14.778586, y: 15.138125}
+    mapColor: 5
+    neighbors:
+    - GIN
+    - GMB
+    - GNB
+    - MLI
+    - MRT
+  - id: SGP
+    iso2: SG
+    iso3: SGP
+    name: Singapore
+    longName: Singapore
+    formalName: Republic of Singapore
+    sovereign: Singapore
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: South-Eastern Asia
+    capital: Singapore
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 103.853874, y: 1.294979}
+    population: 5703569
+    populationYear: 2019
+    gdpMillionsUsd: 372062
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 485
+    labelLonLat: {x: 103.816925, y: 1.366587}
+    mapColor: 7
+    neighbors: []
+  - id: SGS
+    iso2: GS
+    iso3: SGS
+    name: S. Geo. and the Is.
+    longName: South Georgia and the Islands
+    formalName: South Georgia and the Islands
+    sovereign: United Kingdom
+    isDependency: 1
+    type: Dependency
+    continent: Seven seas (open ocean)
+    region: Americas
+    subregion: Seven seas (open ocean)
+    capital: King Edward Point
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -36.49, y: -54.28}
+    population: 30
+    populationYear: 2017
+    gdpMillionsUsd: 0
+    gdpYear: 2016
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 3668
+    labelLonLat: {x: -31.063179, y: -55.683403}
+    mapColor: 6
+    neighbors: []
+  - id: SHN
+    iso2: SH
+    iso3: SHN
+    name: Saint Helena
+    longName: Saint Helena
+    formalName: 
+    sovereign: United Kingdom
+    isDependency: 1
+    type: Dependency
+    continent: Seven seas (open ocean)
+    region: Africa
+    subregion: Western Africa
+    capital: Jamestown
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -5.72, y: -15.92}
+    population: 4534
+    populationYear: 2016
+    gdpMillionsUsd: 31
+    gdpYear: 2010
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 186
+    labelLonLat: {x: -5.71262, y: -15.950487}
+    mapColor: 6
+    neighbors: []
+  - id: SLB
+    iso2: SB
+    iso3: SLB
+    name: Solomon Is.
+    longName: Solomon Islands
+    formalName: 
+    sovereign: Solomon Islands
+    isDependency: 0
+    type: Sovereign country
+    continent: Oceania
+    region: Oceania
+    subregion: Melanesia
+    capital: Honiara
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 159.94977, y: -9.437994}
+    population: 669823
+    populationYear: 2019
+    gdpMillionsUsd: 1589
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Lower middle income
+    areaKm2: 25740
+    labelLonLat: {x: 159.17047, y: -8.029548}
+    mapColor: 1
+    neighbors: []
+  - id: SLE
+    iso2: SL
+    iso3: SLE
+    name: Sierra Leone
+    longName: Sierra Leone
+    formalName: Republic of Sierra Leone
+    sovereign: Sierra Leone
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Western Africa
+    capital: Freetown
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -13.236162, y: 8.471957}
+    population: 7813215
+    populationYear: 2019
+    gdpMillionsUsd: 4121
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 71876
+    labelLonLat: {x: -11.763677, y: 8.617449}
+    mapColor: 1
+    neighbors:
+    - GIN
+    - LBR
+  - id: SLV
+    iso2: SV
+    iso3: SLV
+    name: El Salvador
+    longName: El Salvador
+    formalName: Republic of El Salvador
+    sovereign: El Salvador
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Central America
+    capital: San Salvador
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -89.215576, y: 13.70328}
+    population: 6453553
+    populationYear: 2019
+    gdpMillionsUsd: 27022
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 20392
+    labelLonLat: {x: -88.89012, y: 13.685371}
+    mapColor: 6
+    neighbors:
+    - GTM
+    - HND
+  - id: SMR
+    iso2: SM
+    iso3: SMR
+    name: San Marino
+    longName: San Marino
+    formalName: Republic of San Marino
+    sovereign: San Marino
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Southern Europe
+    capital: San Marino
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 12.44177, y: 43.936096}
+    population: 33860
+    populationYear: 2019
+    gdpMillionsUsd: 1655
+    gdpYear: 2018
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 68
+    labelLonLat: {x: 12.441206, y: 43.933914}
+    mapColor: 1
+    neighbors:
+    - ITA
+  - id: SOL
+    iso2: 
+    iso3: 
+    name: Somaliland
+    longName: Somaliland
+    formalName: Republic of Somaliland
+    sovereign: Somaliland
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Hargeisa
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 44.06531, y: 9.560022}
+    population: 5096159
+    populationYear: 2014
+    gdpMillionsUsd: 17836
+    gdpYear: 2013
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 168492
+    labelLonLat: {x: 46.731594, y: 9.443889}
+    mapColor: 5
+    neighbors:
+    - DJI
+    - ETH
+    - SOM
+  - id: SOM
+    iso2: SO
+    iso3: SOM
+    name: Somalia
+    longName: Somalia
+    formalName: Federal Republic of Somalia
+    sovereign: Somalia
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Mogadishu
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 45.36473, y: 2.068627}
+    population: 10192317
+    populationYear: 2019
+    gdpMillionsUsd: 4719
+    gdpYear: 2016
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 473607
+    labelLonLat: {x: 45.19238, y: 3.568925}
+    mapColor: 6
+    neighbors:
+    - ETH
+    - KEN
+    - SOL
+  - id: SPM
+    iso2: PM
+    iso3: SPM
+    name: St. Pierre and Miquelon
+    longName: Saint Pierre and Miquelon
+    formalName: Saint Pierre and Miquelon
+    sovereign: France
+    isDependency: 1
+    type: Dependency
+    continent: North America
+    region: Americas
+    subregion: Northern America
+    capital: Saint-Pierre
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -56.18, y: 46.78}
+    population: 5997
+    populationYear: 2017
+    gdpMillionsUsd: 215
+    gdpYear: 2016
+    economy: 'Developed region: nonG7'
+    incomeGroup: Upper middle income
+    areaKm2: 205
+    labelLonLat: {x: -56.33235, y: 47.040344}
+    mapColor: 9
+    neighbors: []
+  - id: SRB
+    iso2: RS
+    iso3: SRB
+    name: Serbia
+    longName: Serbia
+    formalName: Republic of Serbia
+    sovereign: Republic of Serbia
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Southern Europe
+    capital: Belgrade
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 20.466045, y: 44.82059}
+    population: 6944975
+    populationYear: 2019
+    gdpMillionsUsd: 51475
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 77490
+    labelLonLat: {x: 20.787989, y: 44.18992}
+    mapColor: 2
+    neighbors:
+    - BGR
+    - BIH
+    - HRV
+    - HUN
+    - KOS
+    - MKD
+    - MNE
+    - ROU
+  - id: STP
+    iso2: ST
+    iso3: STP
+    name: "S\xE3o Tom\xE9 and Principe"
+    longName: "S\xE3o Tom\xE9 and Principe"
+    formalName: "Democratic Republic of S\xE3o Tom\xE9 and Principe"
+    sovereign: "S\xE3o Tom\xE9 and Principe"
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Middle Africa
+    capital: "S\xE3o Tom\xE9"
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 6.72965, y: 0.337466}
+    population: 215056
+    populationYear: 2019
+    gdpMillionsUsd: 418
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Lower middle income
+    areaKm2: 986
+    labelLonLat: {x: 7.021, y: 0.9709}
+    mapColor: 1
+    neighbors: []
+  - id: SUR
+    iso2: SR
+    iso3: SUR
+    name: Suriname
+    longName: Suriname
+    formalName: Republic of Suriname
+    sovereign: Suriname
+    isDependency: 0
+    type: Sovereign country
+    continent: South America
+    region: Americas
+    subregion: South America
+    capital: Paramaribo
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -55.16703, y: 5.83503}
+    population: 581363
+    populationYear: 2019
+    gdpMillionsUsd: 3697
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 145574
+    labelLonLat: {x: -55.91094, y: 4.143987}
+    mapColor: 7
+    neighbors:
+    - BRA
+    - FRA
+    - GUY
+  - id: SVK
+    iso2: SK
+    iso3: SVK
+    name: Slovakia
+    longName: Slovakia
+    formalName: Slovak Republic
+    sovereign: Slovakia
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Eastern Europe
+    capital: Bratislava
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 17.116982, y: 48.150017}
+    population: 5454073
+    populationYear: 2019
+    gdpMillionsUsd: 105079
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 48340
+    labelLonLat: {x: 19.049868, y: 48.734043}
+    mapColor: 4
+    neighbors:
+    - AUT
+    - CZE
+    - HUN
+    - POL
+    - UKR
+  - id: SVN
+    iso2: SI
+    iso3: SVN
+    name: Slovenia
+    longName: Slovenia
+    formalName: Republic of Slovenia
+    sovereign: Slovenia
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Southern Europe
+    capital: Ljubljana
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 14.514969, y: 46.055286}
+    population: 2087946
+    populationYear: 2019
+    gdpMillionsUsd: 54174
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 20194
+    labelLonLat: {x: 14.915312, y: 46.06076}
+    mapColor: 2
+    neighbors:
+    - AUT
+    - HRV
+    - HUN
+    - ITA
+  - id: SWE
+    iso2: SE
+    iso3: SWE
+    name: Sweden
+    longName: Sweden
+    formalName: Kingdom of Sweden
+    sovereign: Sweden
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Northern Europe
+    capital: Stockholm
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 18.0663, y: 59.324127}
+    population: 10285453
+    populationYear: 2019
+    gdpMillionsUsd: 530883
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 442978
+    labelLonLat: {x: 19.01705, y: 65.85918}
+    mapColor: 2
+    neighbors:
+    - FIN
+    - NOR
+  - id: SWZ
+    iso2: SZ
+    iso3: SWZ
+    name: eSwatini
+    longName: Kingdom of eSwatini
+    formalName: Kingdom of eSwatini
+    sovereign: eSwatini
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Southern Africa
+    capital: Mbabane
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 31.133335, y: -26.31665}
+    population: 1148130
+    populationYear: 2019
+    gdpMillionsUsd: 4471
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 16992
+    labelLonLat: {x: 31.467264, y: -26.533676}
+    mapColor: 2
+    neighbors:
+    - MOZ
+    - ZAF
+  - id: SXM
+    iso2: SX
+    iso3: SXM
+    name: Sint Maarten
+    longName: Sint Maarten
+    formalName: Sint Maarten (Dutch part)
+    sovereign: Netherlands
+    isDependency: 1
+    type: Country
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Philipsburg
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -63.05, y: 18.03}
+    population: 40733
+    populationYear: 2019
+    gdpMillionsUsd: 1185
+    gdpYear: 2018
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 42
+    labelLonLat: {x: -63.070133, y: 18.04088}
+    mapColor: 2
+    neighbors:
+    - MAF
+  - id: SYC
+    iso2: SC
+    iso3: SYC
+    name: Seychelles
+    longName: Seychelles
+    formalName: Republic of Seychelles
+    sovereign: Seychelles
+    isDependency: 0
+    type: Sovereign country
+    continent: Seven seas (open ocean)
+    region: Africa
+    subregion: Eastern Africa
+    capital: Victoria
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 55.44999, y: -4.616632}
+    population: 97625
+    populationYear: 2019
+    gdpMillionsUsd: 1703
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 174
+    labelLonLat: {x: 55.480175, y: -4.676659}
+    mapColor: 3
+    neighbors: []
+  - id: SYR
+    iso2: SY
+    iso3: SYR
+    name: Syria
+    longName: Syria
+    formalName: Syrian Arab Republic
+    sovereign: Syria
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Damascus
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 36.29805, y: 33.50198}
+    population: 17070135
+    populationYear: 2019
+    gdpMillionsUsd: 98830
+    gdpYear: 2015
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 185974
+    labelLonLat: {x: 38.277782, y: 35.006638}
+    mapColor: 2
+    neighbors:
+    - IRQ
+    - ISR
+    - JOR
+    - LBN
+    - TUR
+  - id: TCA
+    iso2: TC
+    iso3: TCA
+    name: Turks and Caicos Is.
+    longName: Turks and Caicos Islands
+    formalName: Turks and Caicos Islands
+    sovereign: United Kingdom
+    isDependency: 1
+    type: Dependency
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Grand Turk
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -71.13598, y: 21.466427}
+    population: 38191
+    populationYear: 2019
+    gdpMillionsUsd: 1197
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 330
+    labelLonLat: {x: -71.7527, y: 21.81663}
+    mapColor: 6
+    neighbors: []
+  - id: TCD
+    iso2: TD
+    iso3: TCD
+    name: Chad
+    longName: Chad
+    formalName: Republic of Chad
+    sovereign: Chad
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Middle Africa
+    capital: N'Djamena
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 15.047202, y: 12.115042}
+    population: 15946876
+    populationYear: 2019
+    gdpMillionsUsd: 11314
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 1270988
+    labelLonLat: {x: 18.64504, y: 15.142959}
+    mapColor: 8
+    neighbors:
+    - CAF
+    - CMR
+    - LBY
+    - NER
+    - NGA
+    - SDN
+  - id: TGO
+    iso2: TG
+    iso3: TGO
+    name: Togo
+    longName: Togo
+    formalName: Togolese Republic
+    sovereign: Togo
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Western Africa
+    capital: "Lom\xE9"
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 1.220811, y: 6.133883}
+    population: 8082366
+    populationYear: 2019
+    gdpMillionsUsd: 5490
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 57139
+    labelLonLat: {x: 1.058113, y: 8.80722}
+    mapColor: 3
+    neighbors:
+    - BEN
+    - BFA
+    - GHA
+  - id: THA
+    iso2: TH
+    iso3: THA
+    name: Thailand
+    longName: Thailand
+    formalName: Kingdom of Thailand
+    sovereign: Thailand
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: South-Eastern Asia
+    capital: Bangkok
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 100.5147, y: 13.751945}
+    population: 69625582
+    populationYear: 2019
+    gdpMillionsUsd: 543548
+    gdpYear: 2019
+    economy: 'Emerging region: G20'
+    incomeGroup: Upper middle income
+    areaKm2: 515729
+    labelLonLat: {x: 101.0732, y: 15.45974}
+    mapColor: 8
+    neighbors:
+    - KHM
+    - LAO
+    - MMR
+    - MYS
+  - id: TJK
+    iso2: TJ
+    iso3: TJK
+    name: Tajikistan
+    longName: Tajikistan
+    formalName: Republic of Tajikistan
+    sovereign: Tajikistan
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Central Asia
+    capital: Dushanbe
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 68.77388, y: 38.560036}
+    population: 9321018
+    populationYear: 2019
+    gdpMillionsUsd: 8116
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Low income
+    areaKm2: 142294
+    labelLonLat: {x: 72.58727, y: 38.199837}
+    mapColor: 2
+    neighbors:
+    - AFG
+    - CHN
+    - KGZ
+    - UZB
+  - id: TKM
+    iso2: TM
+    iso3: TKM
+    name: Turkmenistan
+    longName: Turkmenistan
+    formalName: Turkmenistan
+    sovereign: Turkmenistan
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Central Asia
+    capital: Ashgabat
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 58.3833, y: 37.949993}
+    population: 5942089
+    populationYear: 2019
+    gdpMillionsUsd: 40761
+    gdpYear: 2018
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 470628
+    labelLonLat: {x: 58.676647, y: 39.855247}
+    mapColor: 1
+    neighbors:
+    - AFG
+    - IRN
+    - KAZ
+    - UZB
+  - id: TLS
+    iso2: TL
+    iso3: TLS
+    name: Timor-Leste
+    longName: Timor-Leste
+    formalName: Democratic Republic of Timor-Leste
+    sovereign: East Timor
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: South-Eastern Asia
+    capital: Dili
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 125.57945, y: -8.559388}
+    population: 1293119
+    populationYear: 2019
+    gdpMillionsUsd: 2017
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Lower middle income
+    areaKm2: 15021
+    labelLonLat: {x: 125.854675, y: -8.803705}
+    mapColor: 4
+    neighbors:
+    - IDN
+  - id: TON
+    iso2: TO
+    iso3: TON
+    name: Tonga
+    longName: Tonga
+    formalName: Kingdom of Tonga
+    sovereign: Tonga
+    isDependency: 0
+    type: Sovereign country
+    continent: Oceania
+    region: Oceania
+    subregion: Polynesia
+    capital: Nuku'alofa
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -175.22057, y: -21.138512}
+    population: 104494
+    populationYear: 2019
+    gdpMillionsUsd: 512
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 432
+    labelLonLat: {x: -175.16301, y: -21.210026}
+    mapColor: 1
+    neighbors: []
+  - id: TTO
+    iso2: TT
+    iso3: TTO
+    name: Trinidad and Tobago
+    longName: Trinidad and Tobago
+    formalName: Republic of Trinidad and Tobago
+    sovereign: Trinidad and Tobago
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Port-of-Spain
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -61.517033, y: 10.651997}
+    population: 1394973
+    populationYear: 2019
+    gdpMillionsUsd: 24269
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 5102
+    labelLonLat: {x: -60.9184, y: 10.9989}
+    mapColor: 2
+    neighbors: []
+  - id: TUN
+    iso2: TN
+    iso3: TUN
+    name: Tunisia
+    longName: Tunisia
+    formalName: Republic of Tunisia
+    sovereign: Tunisia
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Northern Africa
+    capital: Tunis
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 10.179678, y: 36.802776}
+    population: 11694719
+    populationYear: 2019
+    gdpMillionsUsd: 38796
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 156658
+    labelLonLat: {x: 9.007881, y: 33.687263}
+    mapColor: 3
+    neighbors:
+    - DZA
+    - LBY
+  - id: TUR
+    iso2: TR
+    iso3: TUR
+    name: Turkey
+    longName: Turkey
+    formalName: Republic of Turkey
+    sovereign: Turkey
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Ankara
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 32.862446, y: 39.929184}
+    population: 83429615
+    populationYear: 2019
+    gdpMillionsUsd: 761425
+    gdpYear: 2019
+    economy: 'Emerging region: MIKT'
+    incomeGroup: Upper middle income
+    areaKm2: 779809
+    labelLonLat: {x: 34.508266, y: 39.345387}
+    mapColor: 8
+    neighbors:
+    - ARM
+    - AZE
+    - BGR
+    - GEO
+    - GRC
+    - IRN
+    - IRQ
+    - SYR
+  - id: TUV
+    iso2: TV
+    iso3: TUV
+    name: Tuvalu
+    longName: Tuvalu
+    formalName: Tuvalu
+    sovereign: Tuvalu
+    isDependency: 0
+    type: Sovereign country
+    continent: Oceania
+    region: Oceania
+    subregion: Polynesia
+    capital: Funafuti
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 179.21664, y: -8.516652}
+    population: 11646
+    populationYear: 2019
+    gdpMillionsUsd: 47
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Upper middle income
+    areaKm2: 10
+    labelLonLat: {x: 179.20958, y: -8.513717}
+    mapColor: 8
+    neighbors: []
+  - id: TWN
+    iso2: TW
+    iso3: TWN
+    name: Taiwan
+    longName: Taiwan
+    formalName: 
+    sovereign: Taiwan
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Eastern Asia
+    capital: Taipei
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 121.56834, y: 25.035833}
+    population: 23568378
+    populationYear: 2020
+    gdpMillionsUsd: 1127000
+    gdpYear: 2016
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 35992
+    labelLonLat: {x: 120.8682, y: 23.652409}
+    mapColor: 7
+    neighbors: []
+  - id: TZA
+    iso2: TZ
+    iso3: TZA
+    name: Tanzania
+    longName: Tanzania
+    formalName: United Republic of Tanzania
+    sovereign: United Republic of Tanzania
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Dodoma
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 35.750004, y: -6.183306}
+    population: 58005463
+    populationYear: 2019
+    gdpMillionsUsd: 63177
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 945786
+    labelLonLat: {x: 34.959183, y: -6.051866}
+    mapColor: 2
+    neighbors:
+    - BDI
+    - COD
+    - KEN
+    - MOZ
+    - MWI
+    - RWA
+    - UGA
+    - ZMB
+  - id: UGA
+    iso2: UG
+    iso3: UGA
+    name: Uganda
+    longName: Uganda
+    formalName: Republic of Uganda
+    sovereign: Uganda
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Kampala
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 32.58138, y: 0.318605}
+    population: 44269594
+    populationYear: 2019
+    gdpMillionsUsd: 35165
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Low income
+    areaKm2: 242555
+    labelLonLat: {x: 32.948555, y: 1.972589}
+    mapColor: 6
+    neighbors:
+    - COD
+    - KEN
+    - RWA
+    - SDS
+    - TZA
+  - id: UKR
+    iso2: UA
+    iso3: UKR
+    name: Ukraine
+    longName: Ukraine
+    formalName: Ukraine
+    sovereign: Ukraine
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Eastern Europe
+    capital: Kyiv
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 30.514683, y: 50.435314}
+    population: 44385155
+    populationYear: 2019
+    gdpMillionsUsd: 153781
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 570157
+    labelLonLat: {x: 32.140865, y: 49.72474}
+    mapColor: 6
+    neighbors:
+    - BLR
+    - HUN
+    - MDA
+    - POL
+    - ROU
+    - RUS
+    - SVK
+  - id: URY
+    iso2: UY
+    iso3: URY
+    name: Uruguay
+    longName: Uruguay
+    formalName: Oriental Republic of Uruguay
+    sovereign: Uruguay
+    isDependency: 0
+    type: Sovereign country
+    continent: South America
+    region: Americas
+    subregion: South America
+    capital: Montevideo
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -56.186825, y: -34.905376}
+    population: 3461734
+    populationYear: 2019
+    gdpMillionsUsd: 56045
+    gdpYear: 2019
+    economy: 'Emerging region: G20'
+    incomeGroup: Upper middle income
+    areaKm2: 177561
+    labelLonLat: {x: -55.96694, y: -32.96113}
+    mapColor: 2
+    neighbors:
+    - ARG
+    - BRA
+  - id: USA
+    iso2: US
+    iso3: USA
+    name: United States of America
+    longName: United States
+    formalName: United States of America
+    sovereign: United States of America
+    isDependency: 0
+    type: Country
+    continent: North America
+    region: Americas
+    subregion: Northern America
+    capital: Washington, D.C.
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -77.01137, y: 38.901497}
+    population: 328239523
+    populationYear: 2019
+    gdpMillionsUsd: 21433226
+    gdpYear: 2019
+    economy: 'Developed region: G7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 9439416
+    labelLonLat: {x: -97.482605, y: 39.53848}
+    mapColor: 1
+    neighbors:
+    - CAN
+    - MEX
+  - id: UZB
+    iso2: UZ
+    iso3: UZB
+    name: Uzbekistan
+    longName: Uzbekistan
+    formalName: Republic of Uzbekistan
+    sovereign: Uzbekistan
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Central Asia
+    capital: Tashkent
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 69.26882, y: 41.30383}
+    population: 33580650
+    populationYear: 2019
+    gdpMillionsUsd: 57921
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 447371
+    labelLonLat: {x: 64.00543, y: 41.693604}
+    mapColor: 5
+    neighbors:
+    - AFG
+    - KAZ
+    - KGZ
+    - TJK
+    - TKM
+  - id: VAT
+    iso2: VA
+    iso3: VAT
+    name: Vatican
+    longName: Vatican
+    formalName: State of the Vatican City
+    sovereign: Vatican
+    isDependency: 0
+    type: Sovereign country
+    continent: Europe
+    region: Europe
+    subregion: Southern Europe
+    capital: Vatican City
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 12.453387, y: 41.903282}
+    population: 825
+    populationYear: 2019
+    gdpMillionsUsd: 0
+    gdpYear: 2019
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 1
+    labelLonLat: {x: 12.453418, y: 41.903324}
+    mapColor: 4
+    neighbors:
+    - ITA
+  - id: VCT
+    iso2: VC
+    iso3: VCT
+    name: St. Vin. and Gren.
+    longName: Saint Vincent and the Grenadines
+    formalName: Saint Vincent and the Grenadines
+    sovereign: Saint Vincent and the Grenadines
+    isDependency: 0
+    type: Sovereign country
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Kingstown
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -61.220238, y: 13.155756}
+    population: 110589
+    populationYear: 2019
+    gdpMillionsUsd: 824
+    gdpYear: 2019
+    economy: Developing region
+    incomeGroup: Upper middle income
+    areaKm2: 311
+    labelLonLat: {x: -61.3359, y: 13.0879}
+    mapColor: 5
+    neighbors: []
+  - id: VEN
+    iso2: VE
+    iso3: VEN
+    name: Venezuela
+    longName: Venezuela
+    formalName: Bolivarian Republic of Venezuela
+    sovereign: Venezuela
+    isDependency: 0
+    type: Sovereign country
+    continent: South America
+    region: Americas
+    subregion: South America
+    capital: Caracas
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -66.91898, y: 10.502944}
+    population: 28515829
+    populationYear: 2019
+    gdpMillionsUsd: 482359
+    gdpYear: 2014
+    economy: 'Emerging region: G20'
+    incomeGroup: Upper middle income
+    areaKm2: 914317
+    labelLonLat: {x: -64.59938, y: 7.182476}
+    mapColor: 1
+    neighbors:
+    - BRA
+    - COL
+    - GUY
+  - id: VGB
+    iso2: VG
+    iso3: VGB
+    name: British Virgin Is.
+    longName: British Virgin Islands
+    formalName: British Virgin Islands
+    sovereign: United Kingdom
+    isDependency: 1
+    type: Dependency
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Road Town
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -64.62, y: 18.43}
+    population: 30030
+    populationYear: 2019
+    gdpMillionsUsd: 500
+    gdpYear: 2017
+    economy: 'Developed region: nonG7'
+    incomeGroup: 'High income: OECD'
+    areaKm2: 135
+    labelLonLat: {x: -64.63661, y: 18.426605}
+    mapColor: 6
+    neighbors: []
+  - id: VIR
+    iso2: VI
+    iso3: VIR
+    name: U.S. Virgin Is.
+    longName: United States Virgin Islands
+    formalName: Virgin Islands of the United States
+    sovereign: United States of America
+    isDependency: 1
+    type: Dependency
+    continent: North America
+    region: Americas
+    subregion: Caribbean
+    capital: Charlotte Amalie
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -64.93, y: 18.34}
+    population: 106631
+    populationYear: 2019
+    gdpMillionsUsd: 3855
+    gdpYear: 2017
+    economy: Developing region
+    incomeGroup: 'High income: nonOECD'
+    areaKm2: 316
+    labelLonLat: {x: -64.779175, y: 17.746706}
+    mapColor: 1
+    neighbors: []
+  - id: VNM
+    iso2: VN
+    iso3: VNM
+    name: Vietnam
+    longName: Vietnam
+    formalName: Socialist Republic of Vietnam
+    sovereign: Vietnam
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: South-Eastern Asia
+    capital: Hanoi
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 105.84807, y: 21.035273}
+    population: 96462106
+    populationYear: 2019
+    gdpMillionsUsd: 261921
+    gdpYear: 2019
+    economy: 'Emerging region: G20'
+    incomeGroup: Lower middle income
+    areaKm2: 328941
+    labelLonLat: {x: 105.38729, y: 21.715416}
+    mapColor: 5
+    neighbors:
+    - CHN
+    - KHM
+    - LAO
+  - id: VUT
+    iso2: VU
+    iso3: VUT
+    name: Vanuatu
+    longName: Vanuatu
+    formalName: Republic of Vanuatu
+    sovereign: Vanuatu
+    isDependency: 0
+    type: Sovereign country
+    continent: Oceania
+    region: Oceania
+    subregion: Melanesia
+    capital: Port Vila
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 168.31664, y: -17.73335}
+    population: 299882
+    populationYear: 2019
+    gdpMillionsUsd: 934
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Lower middle income
+    areaKm2: 11292
+    labelLonLat: {x: 166.90877, y: -15.37153}
+    mapColor: 7
+    neighbors: []
+  - id: WLF
+    iso2: WF
+    iso3: WLF
+    name: Wallis and Futuna Is.
+    longName: Wallis and Futuna Islands
+    formalName: Wallis and Futuna Islands
+    sovereign: France
+    isDependency: 1
+    type: Dependency
+    continent: Oceania
+    region: Oceania
+    subregion: Polynesia
+    capital: Mata-Utu
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -176.17, y: -13.28}
+    population: 11558
+    populationYear: 2018
+    gdpMillionsUsd: 60
+    gdpYear: 2016
+    economy: Developing region
+    incomeGroup: Lower middle income
+    areaKm2: 132
+    labelLonLat: {x: -178.13744, y: -14.286415}
+    mapColor: 9
+    neighbors: []
+  - id: WSM
+    iso2: WS
+    iso3: WSM
+    name: Samoa
+    longName: Samoa
+    formalName: Independent State of Samoa
+    sovereign: Samoa
+    isDependency: 0
+    type: Sovereign country
+    continent: Oceania
+    region: Oceania
+    subregion: Polynesia
+    capital: Apia
+    hasCapitalLocation: 1
+    capitalLonLat: {x: -171.7686, y: -13.835715}
+    population: 197097
+    populationYear: 2019
+    gdpMillionsUsd: 852
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Lower middle income
+    areaKm2: 2702
+    labelLonLat: {x: -172.43825, y: -13.639139}
+    mapColor: 4
+    neighbors: []
+  - id: YEM
+    iso2: YE
+    iso3: YEM
+    name: Yemen
+    longName: Yemen
+    formalName: Republic of Yemen
+    sovereign: Yemen
+    isDependency: 0
+    type: Sovereign country
+    continent: Asia
+    region: Asia
+    subregion: Western Asia
+    capital: Sanaa
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 44.204647, y: 15.356679}
+    population: 29161922
+    populationYear: 2019
+    gdpMillionsUsd: 22581
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Lower middle income
+    areaKm2: 454138
+    labelLonLat: {x: 45.874382, y: 15.328226}
+    mapColor: 3
+    neighbors:
+    - OMN
+    - SAU
+  - id: ZAF
+    iso2: ZA
+    iso3: ZAF
+    name: South Africa
+    longName: South Africa
+    formalName: Republic of South Africa
+    sovereign: South Africa
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Southern Africa
+    capital: Pretoria
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 28.227484, y: -25.704975}
+    population: 58558270
+    populationYear: 2019
+    gdpMillionsUsd: 351431
+    gdpYear: 2019
+    economy: 'Emerging region: G20'
+    incomeGroup: Upper middle income
+    areaKm2: 1221652
+    labelLonLat: {x: 23.665733, y: -29.708776}
+    mapColor: 4
+    neighbors:
+    - BWA
+    - LSO
+    - MOZ
+    - NAM
+    - SWZ
+    - ZWE
+  - id: ZMB
+    iso2: ZM
+    iso3: ZMB
+    name: Zambia
+    longName: Zambia
+    formalName: Republic of Zambia
+    sovereign: Zambia
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Lusaka
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 28.281382, y: -15.414698}
+    population: 17861030
+    populationYear: 2019
+    gdpMillionsUsd: 23309
+    gdpYear: 2019
+    economy: Least developed region
+    incomeGroup: Lower middle income
+    areaKm2: 755592
+    labelLonLat: {x: 26.395298, y: -14.660804}
+    mapColor: 5
+    neighbors:
+    - AGO
+    - COD
+    - MOZ
+    - MWI
+    - NAM
+    - TZA
+    - ZWE
+  - id: ZWE
+    iso2: ZW
+    iso3: ZWE
+    name: Zimbabwe
+    longName: Zimbabwe
+    formalName: Republic of Zimbabwe
+    sovereign: Zimbabwe
+    isDependency: 0
+    type: Sovereign country
+    continent: Africa
+    region: Africa
+    subregion: Eastern Africa
+    capital: Harare
+    hasCapitalLocation: 1
+    capitalLonLat: {x: 31.042765, y: -17.815844}
+    population: 14645468
+    populationYear: 2019
+    gdpMillionsUsd: 21440
+    gdpYear: 2019
+    economy: 'Emerging region: G20'
+    incomeGroup: Low income
+    areaKm2: 390184
+    labelLonLat: {x: 29.925444, y: -18.91164}
+    mapColor: 3
+    neighbors:
+    - BWA
+    - MOZ
+    - ZAF
+    - ZMB
