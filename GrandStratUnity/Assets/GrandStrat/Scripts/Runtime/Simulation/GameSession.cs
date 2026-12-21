@@ -8,7 +8,7 @@ namespace GrandStrat.Simulation
     /// <summary>
     /// The game in progress: the calendar, the economy that runs on it, and which country the player
     /// has taken. Until the player takes one they are an observer, and every country simply banks its
-    /// income and saves its research.
+    /// income and saves its research. Only the player builds, researches and raises units.
     /// </summary>
     [DefaultExecutionOrder(-50)] // before the HUD, so it shows this frame's figures
     [DisallowMultipleComponent]
@@ -27,7 +27,7 @@ namespace GrandStrat.Simulation
 
         [Header("Economy")]
         [SerializeField] EconomySettings economy = new EconomySettings();
-        [Tooltip("What can be researched and built. The game's own rules are used when this is empty.")]
+        [Tooltip("What can be researched, built and raised. The game's own rules are used when this is empty.")]
         [SerializeField] GameRules rules;
 
         /// <summary>The calendar. Null until the component is enabled in a running game.</summary>
@@ -49,6 +49,12 @@ namespace GrandStrat.Simulation
 
         /// <summary>Raised with a province and a building when the building is finished.</summary>
         public event Action<int, int> BuildingCompleted;
+
+        /// <summary>Raised with a unit when it finishes training.</summary>
+        public event Action<MilitaryUnit> UnitReady;
+
+        /// <summary>Raised with a country in the month it first can't pay its units in full.</summary>
+        public event Action<int> UpkeepShort;
 
         public void Configure(WorldMapView mapView, GameRules gameRules = null)
         {
@@ -104,6 +110,27 @@ namespace GrandStrat.Simulation
             return Economy != null && Economy.TryResearch(PlayerCountry, technology);
         }
 
+        /// <summary>Has the player's country pay for a unit and start training it in a province it owns.</summary>
+        /// <returns>The new unit, or null if it couldn't be raised.</returns>
+        public MilitaryUnit Raise(int province, int unitType)
+        {
+            return Economy != null && HasPlayer ? Economy.TryRaise(PlayerCountry, province, unitType) : null;
+        }
+
+        /// <summary>Sends one of the player's units on leave, or calls it back.</summary>
+        public bool SetLeave(MilitaryUnit unit, bool onLeave)
+        {
+            return IsPlayers(unit) && Economy.SetLeave(unit, onLeave);
+        }
+
+        /// <summary>Breaks up one of the player's units for good.</summary>
+        public bool Disband(MilitaryUnit unit)
+        {
+            return IsPlayers(unit) && Economy.Disband(unit);
+        }
+
+        bool IsPlayers(MilitaryUnit unit) => Economy != null && HasPlayer && unit != null && unit.Country == PlayerCountry;
+
         void OnEnable()
         {
             Clock = new GameClock(StartDate(), Speeds());
@@ -144,6 +171,8 @@ namespace GrandStrat.Simulation
             Economy.Changed += OnEconomyChanged;
             Economy.Research.Completed += OnResearchCompleted;
             Economy.Infrastructure.Completed += OnBuildingCompleted;
+            Economy.Forces.Ready += OnUnitReady;
+            Economy.UpkeepShort += OnUpkeepShort;
             if (PlayerCountry >= map.Data.Count) PlayerCountry = -1;
             Changed?.Invoke();
         }
@@ -155,6 +184,8 @@ namespace GrandStrat.Simulation
             Economy.Changed -= OnEconomyChanged;
             Economy.Research.Completed -= OnResearchCompleted;
             Economy.Infrastructure.Completed -= OnBuildingCompleted;
+            Economy.Forces.Ready -= OnUnitReady;
+            Economy.UpkeepShort -= OnUpkeepShort;
             Economy.Dispose();
             Economy = null;
         }
@@ -193,6 +224,16 @@ namespace GrandStrat.Simulation
         void OnBuildingCompleted(int province, int building)
         {
             BuildingCompleted?.Invoke(province, building);
+        }
+
+        void OnUnitReady(MilitaryUnit unit)
+        {
+            UnitReady?.Invoke(unit);
+        }
+
+        void OnUpkeepShort(int country)
+        {
+            UpkeepShort?.Invoke(country);
         }
 
         void OnOwnerChanged(int province, int previous, int current)

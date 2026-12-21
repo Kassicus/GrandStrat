@@ -3,13 +3,17 @@ using System;
 namespace GrandStrat.Simulation
 {
     /// <summary>
-    /// The technologies and buildings the game comes with. The rules asset is made from these, and a
-    /// game with no rules asset plays by them.
+    /// The technologies, buildings and units the game comes with. The rules asset is made from these,
+    /// and a game with no rules asset plays by them.
     ///
     /// Civil buildings mostly earn their keep: they raise a province's output or a country's research,
     /// and cost in proportion to the province, so they pay back at the same rate anywhere. Military
     /// buildings cost the same wherever they stand and give a country somewhere to raise, base and
     /// shelter its forces.
+    ///
+    /// A unit's equipment costs the same for everyone, and its men are paid by what their country
+    /// produces per head. So infantry, which is nearly all men, is what a poor country can afford in
+    /// numbers, and armour, ships and aircraft, which are mostly machines, are what a rich one buys.
     /// </summary>
     public static class DefaultRules
     {
@@ -114,7 +118,47 @@ namespace GrandStrat.Simulation
                 cost: 8000, costShare: 0, months: 30, maxLevel: 1,
                 Effect(EffectKind.NavalCapacity, 6), Effect(EffectKind.AirCapacity, 2)).OnTheCoast());
 
+            // Units, a service at a time, the plainest first.
+            Add(rules, Unit("infantry", "Infantry division", Service.Army, null,
+                "Ten thousand riflemen with light guns and trucks. Cheap to equip, and as dear as its men's pay.",
+                men: 10000, cost: 20, upkeep: 0.5, months: 4, power: 10));
+            Add(rules, Unit("mechanised", "Mechanised division", Service.Army, "fieldworks",
+                "Infantry that rides to battle in armoured carriers, with engineers and guns that keep up.",
+                men: 10000, cost: 400, upkeep: 6, months: 6, power: 22));
+            Add(rules, Unit("armoured", "Armoured division", Service.Army, "automation",
+                "Tanks in the hundreds, and the workshops that keep them running.",
+                men: 10000, cost: 1500, upkeep: 20, months: 9, power: 40));
+
+            Add(rules, Unit("squadron", "Naval squadron", Service.Navy, "naval",
+                "Destroyers and frigates that hold a stretch of sea.",
+                men: 3000, cost: 2500, upkeep: 25, months: 12, power: 30).OnTheCoast());
+            Add(rules, Unit("carriergroup", "Carrier group", Service.Navy, "carriers",
+                "A carrier, her aircraft and the ships that guard her.",
+                men: 7000, cost: 12000, upkeep: 110, months: 24, power: 110).OnTheCoast());
+
+            Add(rules, Unit("airwing", "Air wing", Service.AirForce, "aviation",
+                "Some seventy combat aircraft, with their crews and ground staff.",
+                men: 2000, cost: 2000, upkeep: 30, months: 9, power: 35));
+
             return rules;
+        }
+
+        /// <summary>
+        /// Gives rules that have no units at all the game's own, leaving out any that need a technology
+        /// the rules don't have. For rules saved before there were units; rules that already have
+        /// units, however few, are left exactly as they are.
+        /// </summary>
+        /// <returns>How many units were added.</returns>
+        public static int AddMissingUnits(RuleSet rules)
+        {
+            if (rules == null || rules.units == null || rules.units.Count > 0) return 0;
+
+            foreach (UnitType unit in Create().units)
+            {
+                if (string.IsNullOrEmpty(unit.technology) || rules.IndexOfTechnology(unit.technology) >= 0) rules.units.Add(unit);
+            }
+
+            return rules.units.Count;
         }
 
         /// <summary>What a tier of technology costs to research.</summary>
@@ -139,6 +183,11 @@ namespace GrandStrat.Simulation
             rules.buildings.Add(building);
         }
 
+        static void Add(RuleSet rules, UnitType unit)
+        {
+            rules.units.Add(unit);
+        }
+
         static Technology Technology(string id, string name, Branch branch, int tier, string description, params string[] requires)
         {
             return new Technology
@@ -158,6 +207,16 @@ namespace GrandStrat.Simulation
             };
         }
 
+        static UnitType Unit(string id, string name, Service service, string technology, string description,
+            int men, double cost, double upkeep, int months, double power)
+        {
+            return new UnitType
+            {
+                id = id, name = name, service = service, technology = technology ?? string.Empty, description = description,
+                men = men, cost = cost, upkeep = upkeep, months = months, power = power,
+            };
+        }
+
         static BuildingEffect Effect(EffectKind kind, double amount)
         {
             return new BuildingEffect(kind, amount);
@@ -167,6 +226,12 @@ namespace GrandStrat.Simulation
         {
             building.coastal = true;
             return building;
+        }
+
+        static UnitType OnTheCoast(this UnitType unit)
+        {
+            unit.coastal = true;
+            return unit;
         }
 
         static BuildingType LimitedTo(this BuildingType building, int count)

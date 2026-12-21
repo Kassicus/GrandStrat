@@ -21,6 +21,11 @@ namespace GrandStrat.Tests
             };
         }
 
+        static UnitType Unit(string id, string technology = "")
+        {
+            return new UnitType { id = id, name = id, technology = technology, men = 1000, cost = 50, upkeep = 2, months = 3, power = 10 };
+        }
+
         static RuleSet Rules()
         {
             var rules = new RuleSet();
@@ -28,6 +33,8 @@ namespace GrandStrat.Tests
             rules.technologies.Add(Tech("rails", 2, "steam"));
             rules.buildings.Add(Building("road"));
             rules.buildings.Add(Building("railway", "rails"));
+            rules.units.Add(Unit("militia"));
+            rules.units.Add(Unit("guards", "rails"));
             return rules;
         }
 
@@ -45,6 +52,9 @@ namespace GrandStrat.Tests
 
             Assert.AreEqual(1, rules.IndexOfTechnology("rails"));
             Assert.AreEqual(1, rules.IndexOfBuilding("railway"));
+            Assert.AreEqual(1, rules.IndexOfUnit("guards"));
+            Assert.AreEqual(-1, rules.IndexOfUnit("knights"));
+            Assert.AreEqual(-1, rules.IndexOfUnit(null));
             Assert.AreEqual(-1, rules.IndexOfTechnology("magic"));
             Assert.AreEqual(-1, rules.IndexOfBuilding(""));
             Assert.AreEqual(-1, rules.IndexOfBuilding(null));
@@ -66,6 +76,10 @@ namespace GrandStrat.Tests
             rules = Rules();
             rules.buildings.Add(Building("road"));
             AssertProblem(rules, "road");
+
+            rules = Rules();
+            rules.units.Add(Unit("militia"));
+            AssertProblem(rules, "militia");
         }
 
         [Test]
@@ -77,6 +91,10 @@ namespace GrandStrat.Tests
 
             rules = Rules();
             rules.buildings.Add(Building(null));
+            Assert.AreEqual(1, rules.Validate().Count);
+
+            rules = Rules();
+            rules.units.Add(Unit(""));
             Assert.AreEqual(1, rules.Validate().Count);
         }
 
@@ -144,6 +162,40 @@ namespace GrandStrat.Tests
             rules.buildings[0].effects = new BuildingEffect[0];
             AssertProblem(rules, "road");
         }
+
+        [Test]
+        public void AUnit_CanOnlyNeedATechnologyThatExists()
+        {
+            RuleSet rules = Rules();
+            rules.units.Add(Unit("airmen", "flight"));
+
+            AssertProblem(rules, "flight");
+        }
+
+        [Test]
+        public void AUnit_MustCostSomethingTakeTimeAndBeAbleToFight()
+        {
+            RuleSet rules = Rules();
+            rules.units[0].cost = rules.units[0].upkeep = 0;
+            rules.units[0].men = 0;
+            AssertProblem(rules, "militia");
+
+            rules = Rules();
+            rules.units[0].cost = rules.units[0].upkeep = 0;
+            CollectionAssert.IsEmpty(rules.Validate(), "Its men have to be paid, and that is a cost too.");
+
+            rules = Rules();
+            rules.units[0].months = 0;
+            AssertProblem(rules, "militia");
+
+            rules = Rules();
+            rules.units[0].power = 0;
+            AssertProblem(rules, "militia");
+
+            rules = Rules();
+            rules.units[0].men = -1;
+            AssertProblem(rules, "militia");
+        }
     }
 
     public class DefaultRulesTests
@@ -162,6 +214,45 @@ namespace GrandStrat.Tests
             CollectionAssert.IsEmpty(rules.Validate());
             Assert.Greater(rules.technologies.Count, 8);
             Assert.Greater(rules.buildings.Count, 10);
+            Assert.Greater(rules.units.Count, 3);
+        }
+
+        [Test]
+        public void RulesWithNoUnits_AreGivenTheGamesOwn()
+        {
+            // As rules saved before there were units would be.
+            RuleSet old = DefaultRules.Create();
+            old.units.Clear();
+
+            Assert.AreEqual(rules.units.Count, DefaultRules.AddMissingUnits(old));
+
+            CollectionAssert.AreEqual(rules.units.Select(u => u.id), old.units.Select(u => u.id));
+            CollectionAssert.IsEmpty(old.Validate());
+        }
+
+        [Test]
+        public void RulesThatHaveUnits_KeepThem()
+        {
+            rules.units.RemoveRange(1, rules.units.Count - 1);
+            rules.units[0].cost = 12345;
+
+            Assert.AreEqual(0, DefaultRules.AddMissingUnits(rules));
+
+            Assert.AreEqual(1, rules.units.Count);
+            Assert.AreEqual(12345, rules.units[0].cost);
+            Assert.AreEqual(0, DefaultRules.AddMissingUnits(null));
+        }
+
+        [Test]
+        public void UnitsWhoseTechnologyIsGone_AreLeftOut()
+        {
+            var bare = new RuleSet();
+
+            int added = DefaultRules.AddMissingUnits(bare);
+
+            Assert.Greater(added, 0, "Infantry need no research.");
+            Assert.IsTrue(bare.units.All(u => string.IsNullOrEmpty(u.technology)));
+            CollectionAssert.IsEmpty(bare.Validate());
         }
 
         [Test]
@@ -235,6 +326,59 @@ namespace GrandStrat.Tests
         }
 
         [Test]
+        public void AnyoneCanRaiseADivision()
+        {
+            Assert.IsTrue(rules.units.Any(u => u.service == Service.Army && string.IsNullOrEmpty(u.technology)),
+                "No land unit can be raised without research.");
+        }
+
+        [Test]
+        public void EveryService_HasAUnit_AndSomewhereToBaseIt()
+        {
+            var bases = new Dictionary<Service, EffectKind>
+            {
+                { Service.Army, EffectKind.ArmyCapacity },
+                { Service.Navy, EffectKind.NavalCapacity },
+                { Service.AirForce, EffectKind.AirCapacity },
+            };
+
+            foreach (KeyValuePair<Service, EffectKind> pair in bases)
+            {
+                Assert.IsTrue(rules.units.Any(u => u.service == pair.Key), $"The {pair.Key} has no units.");
+                Assert.IsTrue(rules.buildings.Any(b => b.effects.Any(e => e.kind == pair.Value)), $"Nothing gives the {pair.Key} capacity.");
+            }
+        }
+
+        [Test]
+        public void ShipsAreRaisedOnTheCoast()
+        {
+            foreach (UnitType unit in rules.units.Where(u => u.service == Service.Navy))
+            {
+                Assert.IsTrue(unit.coastal, unit.name);
+            }
+        }
+
+        [Test]
+        public void WithinAService_LaterUnitsCostMoreAndFightHarder()
+        {
+            foreach (Service service in new[] { Service.Army, Service.Navy, Service.AirForce })
+            {
+                UnitType last = null;
+                foreach (UnitType unit in rules.units.Where(u => u.service == service))
+                {
+                    if (last != null)
+                    {
+                        Assert.Greater(unit.cost, last.cost, unit.name);
+                        Assert.Greater(unit.upkeep, last.upkeep, unit.name);
+                        Assert.Greater(unit.power, last.power, unit.name);
+                    }
+
+                    last = unit;
+                }
+            }
+        }
+
+        [Test]
         public void EverythingHasANameAndADescription()
         {
             foreach (Technology technology in rules.technologies)
@@ -247,6 +391,12 @@ namespace GrandStrat.Tests
             {
                 Assert.IsFalse(string.IsNullOrWhiteSpace(building.name), building.id);
                 Assert.IsFalse(string.IsNullOrWhiteSpace(building.description), building.id);
+            }
+
+            foreach (UnitType unit in rules.units)
+            {
+                Assert.IsFalse(string.IsNullOrWhiteSpace(unit.name), unit.id);
+                Assert.IsFalse(string.IsNullOrWhiteSpace(unit.description), unit.id);
             }
         }
     }

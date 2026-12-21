@@ -18,6 +18,12 @@ namespace GrandStrat.Simulation
     /// give its holder somewhere to base its forces. Most need a technology first, and a country's
     /// research (see <see cref="Research"/>) moves at a pace set by its output and by what it has built.
     ///
+    /// Money and men also raise military units (see <see cref="Forces"/>), and money keeps them: every
+    /// unit that has finished training is paid for each month, out of the treasury, before anything
+    /// else can be bought with it. A soldier's pay follows what his country produces per head, so the
+    /// same division costs a rich country far more than a poor one. A country that can't pay in full
+    /// pays what it has, and its units lose readiness.
+    ///
     /// Money is in millions of US dollars throughout.
     /// </summary>
     public sealed class WorldEconomy : IDisposable
@@ -28,10 +34,14 @@ namespace GrandStrat.Simulation
         readonly RuleSet rules;
         readonly Research research;
         readonly Infrastructure infrastructure;
+        readonly Forces forces;
 
         // Per country: what it has...
         readonly double[] treasury;
         readonly double[] manpower;
+        readonly double[] paidShare;    // how much of last month's upkeep it paid, from 0 to 1
+        readonly double[] owed;         // this month's upkeep, while the month is being worked out
+        readonly List<int> newlyShort = new List<int>();
 
         // ...and what its provinces add up to, worked out again whenever land changes hands or something is built.
         readonly long[] population;
@@ -60,6 +70,8 @@ namespace GrandStrat.Simulation
             int countries = territory.CountryCount;
             treasury = new double[countries];
             manpower = new double[countries];
+            paidShare = new double[countries];
+            owed = new double[countries];
             population = new long[countries];
             output = new double[countries];
             income = new double[countries];
@@ -68,10 +80,12 @@ namespace GrandStrat.Simulation
 
             research = new Research(this.rules, countries);
             infrastructure = new Infrastructure(this.rules, provinces, territory);
+            forces = new Forces(this.rules, provinces, territory, infrastructure, this.settings);
 
             UpdateTotals();
             for (int c = 0; c < countries; c++)
             {
+                paidShare[c] = 1;
                 treasury[c] = income[c] / 12 * this.settings.startingTreasuryMonths;
                 manpower[c] = manpowerCap[c];
                 research.GiveHeadStart(c, researchRate[c] * this.settings.headStartMonths);
@@ -88,8 +102,17 @@ namespace GrandStrat.Simulation
         /// <summary>What stands in each province. Build with <see cref="TryBuild"/>, which also takes the money.</summary>
         public Infrastructure Infrastructure => infrastructure;
 
-        /// <summary>Raised when anything here changes: a month's income arrives, or something is bought, built or researched.</summary>
+        /// <summary>Every country's military units. Raise one with <see cref="TryRaise"/>, which also takes the money and the men.</summary>
+        public Forces Forces => forces;
+
+        /// <summary>Raised when anything here changes: a month's income arrives, or something is bought, built, researched or raised.</summary>
         public event Action Changed;
+
+        /// <summary>
+        /// Raised with a country in the month it first fails to pay its units in full. It isn't raised
+        /// again until the country has paid in full and then fallen short once more.
+        /// </summary>
+        public event Action<int> UpkeepShort;
 
         public int MonthsPassed { get; private set; }
 
@@ -119,8 +142,11 @@ namespace GrandStrat.Simulation
         /// <summary>The men a country can call on right now.</summary>
         public long ManpowerOf(int country) => IsCountry(country) ? (long)Math.Floor(manpower[country] + 1e-6) : 0;
 
-        /// <summary>The number its manpower recovers to.</summary>
-        public long ManpowerCapOf(int country) => IsCountry(country) ? Totals(manpowerCap)[country] : 0;
+        /// <summary>The number its manpower recovers to: those of its people who can serve, less those already serving.</summary>
+        public long ManpowerCapOf(int country)
+        {
+            return IsCountry(country) ? Math.Max(0, Totals(manpowerCap)[country] - forces.MenOf(country)) : 0;
+        }
 
         /// <summary>The research points a country makes each month.</summary>
         public double ResearchRateOf(int country) => IsCountry(country) ? Totals(researchRate)[country] : 0;
@@ -229,32 +255,183 @@ namespace GrandStrat.Simulation
             return true;
         }
 
+        // ---- Forces ----
+
+        /// <summary>
+        /// What one soldier costs a country each month, pay and keep together. It follows what the
+        /// country produces per head, so it rises as the country grows richer.
+        /// </summary>
+        public double SoldierPayOf(int country)
+        {
+            if (!IsCountry(country)) return 0;
+
+            UpdateTotals();
+            if (population[country] <= 0) return 0;
+            return Math.Max(0, settings.soldierPay) * output[country] / population[country] / 12;
+        }
+
+        /// <summary>What a kind of unit costs a country each month once it is ready: its equipment's running costs and its men's pay.</summary>
+        public double UpkeepOfType(int country, int type)
+        {
+            if (!IsCountry(country) || !IsUnitType(type)) return 0;
+
+            UnitType unit = rules.units[type];
+            return unit.upkeep + unit.men * SoldierPayOf(country);
+        }
+
+        /// <summary>What a unit costs this month: nothing while it trains, a fraction while it is on leave.</summary>
+        public double UpkeepOf(MilitaryUnit unit)
+        {
+            if (unit == null) return 0;
+
+            switch (unit.Status)
+            {
+                case UnitStatus.Active: return UpkeepOfType(unit.Country, unit.Type);
+                case UnitStatus.OnLeave: return UpkeepOfType(unit.Country, unit.Type) * Math.Min(1, Math.Max(0, settings.leaveUpkeep));
+                default: return 0;
+            }
+        }
+
+        /// <summary>What all a country's units cost it this month.</summary>
+        public double UpkeepOf(int country)
+        {
+            if (!IsCountry(country)) return 0;
+
+            double total = 0;
+            foreach (MilitaryUnit unit in forces.Units)
+            {
+                if (unit.Country == country) total += UpkeepOf(unit);
+            }
+
+            return total;
+        }
+
+        /// <summary>What a country has left of a month's income once its units are paid. Below nothing, it is living off its treasury.</summary>
+        public double MonthlyBalanceOf(int country) => IsCountry(country) ? MonthlyIncomeOf(country) - UpkeepOf(country) : 0;
+
+        /// <summary>The share of its upkeep a country paid last month, from 0 to 1.</summary>
+        public double PaidShareOf(int country) => IsCountry(country) ? paidShare[country] : 1;
+
+        /// <summary>What it costs a country to raise a kind of unit: its equipment, and its men's pay for as long as they train.</summary>
+        public double RaiseCostOf(int country, int type)
+        {
+            if (!IsCountry(country) || !IsUnitType(type)) return 0;
+
+            UnitType unit = rules.units[type];
+            return unit.cost + Math.Max(1, unit.months) * unit.men * SoldierPayOf(country);
+        }
+
+        /// <summary>
+        /// What, if anything, stops a country raising a kind of unit in a province. Of several reasons
+        /// it gives the one that will last longest: no research before no room at its bases, no room
+        /// before no men, no men before no money.
+        /// </summary>
+        public RaiseBlock CheckRaise(int country, int province, int type)
+        {
+            RaiseBlock block = forces.Check(country, province, type);
+            if (block == RaiseBlock.NotHeld || block == RaiseBlock.Occupied || block == RaiseBlock.NeedsCoast) return block;
+            if (!research.HasUnlockedUnit(country, type)) return RaiseBlock.NotResearched;
+            if (block != RaiseBlock.None) return block;
+
+            if (ManpowerOf(country) < rules.units[type].men) return RaiseBlock.NoManpower;
+            return CanAfford(country, RaiseCostOf(country, type)) ? RaiseBlock.None : RaiseBlock.CannotAfford;
+        }
+
+        /// <summary>
+        /// Pays for a unit, takes its men from the country's manpower and starts its training in a
+        /// province the country owns. The price covers the training, so the unit costs nothing more
+        /// until it is ready.
+        /// </summary>
+        /// <returns>The new unit, or null if it couldn't be raised.</returns>
+        public MilitaryUnit TryRaise(int country, int province, int type)
+        {
+            if (CheckRaise(country, province, type) != RaiseBlock.None) return null;
+
+            double cost = RaiseCostOf(country, type);
+            MilitaryUnit unit = forces.Begin(country, province, type);
+            if (unit == null) return null;
+
+            Take(country, cost, rules.units[type].men);
+            Changed?.Invoke();
+            return unit;
+        }
+
+        /// <summary>Sends a unit on leave, which cuts its upkeep and runs its readiness down, or calls it back.</summary>
+        public bool SetLeave(MilitaryUnit unit, bool onLeave)
+        {
+            if (!forces.SetLeave(unit, onLeave)) return false;
+
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Breaks a unit up for good. Its men go back to the country's manpower; the money spent on it is gone.</summary>
+        public bool Disband(MilitaryUnit unit)
+        {
+            if (unit == null) return false;
+
+            int country = unit.Country, type = unit.Type;
+            if (!forces.Disband(unit)) return false;
+
+            if (IsCountry(country) && IsUnitType(type)) manpower[country] += Math.Max(0, rules.units[type].men);
+            Changed?.Invoke();
+            return true;
+        }
+
         // ---- Time ----
 
         /// <summary>
-        /// A month goes by: every country banks its income, its manpower recovers a little, its
-        /// research moves on, and a month's work is done on everything being built.
+        /// A month goes by: every country banks its income and pays its units, its manpower recovers
+        /// a little, its research moves on, a month's work is done on everything being built, and
+        /// units train or gain and lose readiness.
         /// </summary>
         public void AdvanceMonth()
         {
             UpdateTotals();
+
+            Array.Clear(owed, 0, owed.Length);
+            foreach (MilitaryUnit unit in forces.Units)
+            {
+                if (IsCountry(unit.Country)) owed[unit.Country] += UpkeepOf(unit);
+            }
+
             int recovery = Math.Max(1, settings.manpowerRecoveryMonths);
             int bankMonths = Math.Max(0, settings.researchBankMonths);
+            newlyShort.Clear();
             for (int c = 0; c < treasury.Length; c++)
             {
                 treasury[c] += income[c] / 12;
-                if (manpower[c] < manpowerCap[c])
+
+                // Units are paid first, with whatever there is.
+                bool wasShort = paidShare[c] < 1;
+                if (treasury[c] + 1e-9 * Math.Max(1, owed[c]) >= owed[c])
                 {
-                    manpower[c] = Math.Min(manpowerCap[c], manpower[c] + (double)manpowerCap[c] / recovery);
+                    treasury[c] = Math.Max(0, treasury[c] - owed[c]);
+                    paidShare[c] = 1;
+                }
+                else
+                {
+                    paidShare[c] = Math.Max(0, treasury[c] / owed[c]);
+                    treasury[c] = 0;
+                    if (!wasShort) newlyShort.Add(c);
+                }
+
+                // Men who are serving aren't waiting to be called up.
+                double most = Math.Max(0, manpowerCap[c] - forces.MenOf(c));
+                if (manpower[c] < most)
+                {
+                    manpower[c] = Math.Min(most, manpower[c] + (double)manpowerCap[c] / recovery);
                 }
 
                 research.Add(c, researchRate[c], researchRate[c] * bankMonths);
             }
 
-            // Last, so that what is finished this month starts paying next month.
+            // Last, so that what is finished this month starts paying, and costing, next month.
             infrastructure.AdvanceMonth();
+            forces.AdvanceMonth(paidShare);
 
             MonthsPassed++;
+            for (int i = 0; i < newlyShort.Count; i++) UpkeepShort?.Invoke(newlyShort[i]);
             Changed?.Invoke();
         }
 
@@ -271,6 +448,8 @@ namespace GrandStrat.Simulation
         bool IsCountry(int country) => country >= 0 && country < treasury.Length;
 
         bool IsProvince(int province) => province >= 0 && province < provinces.Count;
+
+        bool IsUnitType(int type) => type >= 0 && type < rules.units.Count;
 
         double YieldOf(int province) => territory.IsOccupied(province) ? settings.occupiedYield : 1;
 

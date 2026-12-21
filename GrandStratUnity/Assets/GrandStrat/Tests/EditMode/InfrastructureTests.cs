@@ -9,8 +9,9 @@ namespace GrandStrat.Tests
     /// <summary>A small set of rules, and the four test provinces with coasts on three of them.</summary>
     static class TestRules
     {
-        public const int Road = 0, Mill = 1, Port = 2, Lab = 3, Barracks = 4, Pad = 5, Fort = 6;
+        public const int Road = 0, Mill = 1, Port = 2, Lab = 3, Barracks = 4, Pad = 5, Fort = 6, Dock = 7, Strip = 8;
         public const int Walls = 0, Towers = 1;
+        public const int Militia = 0, Guards = 1, Frigates = 2, Flyers = 3;
 
         public static RuleSet Create()
         {
@@ -53,6 +54,34 @@ namespace GrandStrat.Tests
             {
                 id = "fort", name = "Fort", branch = Branch.Military, technology = "walls", cost = 30, months = 1, maxLevel = 3,
                 effects = new[] { new BuildingEffect(EffectKind.Defence, 1) },
+            });
+            rules.buildings.Add(new BuildingType
+            {
+                id = "dock", name = "Dock", branch = Branch.Military, cost = 60, months = 1, maxLevel = 1, coastal = true,
+                effects = new[] { new BuildingEffect(EffectKind.NavalCapacity, 1) },
+            });
+            rules.buildings.Add(new BuildingType
+            {
+                id = "strip", name = "Strip", branch = Branch.Military, cost = 60, months = 1, maxLevel = 1,
+                effects = new[] { new BuildingEffect(EffectKind.AirCapacity, 1) },
+            });
+
+            // A thousand militia cost little to equip; the guards need research; ships need a coast and a dock.
+            rules.units.Add(new UnitType
+            {
+                id = "militia", name = "Militia brigade", service = Service.Army, men = 1000, cost = 30, upkeep = 2, months = 2, power = 10,
+            });
+            rules.units.Add(new UnitType
+            {
+                id = "guards", name = "Guards division", service = Service.Army, technology = "walls", men = 2000, cost = 100, upkeep = 5, months = 3, power = 25,
+            });
+            rules.units.Add(new UnitType
+            {
+                id = "frigates", name = "Frigate squadron", service = Service.Navy, men = 500, cost = 200, upkeep = 10, months = 1, power = 30, coastal = true,
+            });
+            rules.units.Add(new UnitType
+            {
+                id = "flyers", name = "Air wing", service = Service.AirForce, men = 200, cost = 150, upkeep = 8, months = 1, power = 20,
             });
             return rules;
         }
@@ -330,7 +359,7 @@ namespace GrandStrat.Tests
             Assert.AreEqual(0, infrastructure.MonthsLeftIn(-2));
             Assert.AreEqual(0, infrastructure.CostOf(-1, Road));
             Assert.AreEqual(0, infrastructure.CostOf(A, -1));
-            Assert.AreEqual(0, infrastructure.MonthsOf(A, 7));
+            Assert.AreEqual(0, infrastructure.MonthsOf(A, 99));
             Assert.AreEqual(0, infrastructure.EffectOfProvince(EffectKind.Output, 12));
             Assert.AreEqual(0, infrastructure.ResearchOfProvince(-1));
             Assert.AreEqual(0, infrastructure.EffectOf(EffectKind.Output, -1));
@@ -338,7 +367,7 @@ namespace GrandStrat.Tests
             Assert.AreEqual(0, infrastructure.CountOf(West, -1));
             Assert.AreEqual(BuildBlock.NotHeld, infrastructure.Check(-1, A, Road));
             Assert.AreEqual(BuildBlock.NotHeld, infrastructure.Check(West, -1, Road));
-            Assert.AreEqual(BuildBlock.NotHeld, infrastructure.Check(West, A, 7));
+            Assert.AreEqual(BuildBlock.NotHeld, infrastructure.Check(West, A, 99));
             Assert.IsFalse(infrastructure.Begin(West, A, -1));
         }
 

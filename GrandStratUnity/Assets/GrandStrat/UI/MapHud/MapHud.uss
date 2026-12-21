@@ -1018,3 +1018,236 @@
 .notice:hover {
     border-color: var(--gs-accent);
 }
+
+.notice--warn {
+    border-left-color: var(--gs-warn);
+}
+
+/* ---- Military units ---- */
+
+.top-bar__note--warn {
+    color: var(--gs-warn);
+}
+
+/* How many there are, on the province or the country they are in. */
+.unit-badge {
+    position: absolute;
+    translate: -50% -50%;
+    margin: 0;
+    padding: 1px 7px 2px 7px;
+    border-radius: 9px;
+    border-width: 1px;
+    border-color: rgba(12, 16, 22, 0.7);
+    background-color: var(--gs-military);
+    color: rgb(12, 16, 22);
+    font-size: 11px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+.unit-badge--mine {
+    background-color: rgb(255, 244, 194);
+}
+
+/* Nothing there is ready to fight: all of it is training or on leave. */
+.unit-badge--idle {
+    border-color: rgba(255, 244, 194, 0.55);
+    background-color: rgba(12, 16, 22, 0.78);
+    color: rgb(255, 244, 194);
+}
+
+.window__status-text--warn {
+    margin-top: 4px;
+    color: var(--gs-warn);
+}
+
+.window__hint {
+    margin: 0 0 10px 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 13px;
+    white-space: normal;
+}
+
+.window__column-heading {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.window__column-heading .section__title {
+    flex-grow: 1;
+}
+
+/* A small button beside a heading. */
+.text-button {
+    height: 20px;
+    margin: -5px 0 0 6px;
+    padding: 0 9px;
+    border-width: 1px;
+    border-radius: 10px;
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--gs-ink-muted);
+    font-size: 11px;
+    transition-duration: 0.12s;
+}
+
+.text-button:hover {
+    border-color: var(--gs-accent);
+    color: var(--gs-ink);
+}
+
+.text-button:active {
+    background-color: rgba(214, 190, 138, 0.25);
+}
+
+/* One unit in the list of the player's own. */
+.unit-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 6px;
+    padding: 7px 10px 9px 12px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgba(255, 255, 255, 0.1);
+    background-color: var(--gs-surface-raised);
+}
+
+.unit-row__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+/* The unit's name: pressing it goes to where the unit is. */
+.unit-row__name {
+    align-self: flex-start;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--gs-ink);
+    font-size: 14px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    transition-duration: 0.12s;
+}
+
+.unit-row__name:hover {
+    color: var(--gs-accent);
+}
+
+.unit-row__meta {
+    margin: 2px 0 0 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 12px;
+    white-space: normal;
+}
+
+.unit-row .gauge {
+    margin-top: 6px;
+}
+
+.unit-row__side {
+    flex-shrink: 0;
+    width: 150px;
+    margin-left: 10px;
+    align-items: flex-end;
+}
+
+.unit-row__state {
+    margin: 0;
+    padding: 0;
+    color: var(--gs-ink);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    -unity-text-align: middle-right;
+}
+
+.unit-row__buttons {
+    flex-direction: row;
+    margin-top: 6px;
+}
+
+.unit-row__button {
+    height: 22px;
+    min-width: 64px;
+    margin: 0 0 0 5px;
+    padding: 0 8px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: var(--gs-surface-raised);
+    color: var(--gs-ink-muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+    transition-duration: 0.12s;
+}
+
+.unit-row__button:hover {
+    border-color: var(--gs-accent);
+    background-color: var(--gs-surface-hover);
+    color: var(--gs-ink);
+}
+
+.unit-row__button:active {
+    background-color: rgba(214, 190, 138, 0.25);
+}
+
+/* Pressed once: pressing it again does the thing that can't be undone. */
+.unit-row__button--armed {
+    border-color: var(--gs-warn);
+    color: var(--gs-warn);
+}
+
+.unit-row--training {
+    border-color: rgba(214, 190, 138, 0.35);
+}
+
+.unit-row--training .unit-row__state {
+    color: var(--gs-accent);
+}
+
+.unit-row--leave .unit-row__state,
+.unit-row--leave .unit-row__name {
+    color: var(--gs-ink-muted);
+}
+
+.unit-row--leave .gauge {
+    color: var(--gs-ink-muted);
+}
+
+.unit-row--short .unit-row__state {
+    color: var(--gs-warn);
+}
+
+.unit-row--short .gauge {
+    color: var(--gs-warn);
+}
+
+/* One unit in the list of those stationed in a province. */
+.unit-line {
+    flex-direction: row;
+    align-items: center;
+    height: 24px;
+}
+
+.unit-line__name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.unit-line__state {
+    flex-shrink: 0;
+    margin: 0 0 0 9px;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 12px;
+}

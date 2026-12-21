@@ -8,8 +8,8 @@ namespace GrandStrat.UI
 {
     /// <summary>
     /// The map screen's HUD: the panel describing the selected country or province, the tooltip for
-    /// whatever the pointer is over, the names drawn over the map, and the marker on the selection's
-    /// main city.
+    /// whatever the pointer is over, the names and unit counts drawn over the map, and the marker on
+    /// the selection's main city.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     [DefaultExecutionOrder(100)] // after the camera has moved, so labels don't trail a frame behind it
@@ -130,6 +130,8 @@ namespace GrandStrat.UI
                 session.Changed += OnSessionChanged;
                 session.ResearchCompleted += OnResearchCompleted;
                 session.BuildingCompleted += OnBuildingCompleted;
+                session.UnitReady += OnUnitReady;
+                session.UpkeepShort += OnUpkeepShort;
             }
         }
 
@@ -146,6 +148,8 @@ namespace GrandStrat.UI
                 session.Changed -= OnSessionChanged;
                 session.ResearchCompleted -= OnResearchCompleted;
                 session.BuildingCompleted -= OnBuildingCompleted;
+                session.UnitReady -= OnUnitReady;
+                session.UpkeepShort -= OnUpkeepShort;
             }
 
             if (input != null) input.EscapeTaken = false;
@@ -297,19 +301,20 @@ namespace GrandStrat.UI
 
             BindEconomy();
             BindInfrastructure();
+            BindForces();
 
             cityMarker.usageHints = UsageHints.DynamicTransform;
             tooltip.usageHints = UsageHints.DynamicTransform;
 
             // Names on the map keep clear of these, so they have to be laid out again when one changes size.
-            foreach (VisualElement furniture in new[] { titleBlock, topBar, statusBar, infoPanel, cityMarker, researchWindow, buildWindow })
+            foreach (VisualElement furniture in new[] { titleBlock, topBar, statusBar, infoPanel, cityMarker, researchWindow, buildWindow, militaryWindow })
             {
                 furniture.RegisterCallback<GeometryChangedEvent>(_ => layoutDirty = true);
             }
 
             // The elements are new, so everything shown in them has to be filled in again.
             labelsGeometry = null;
-            cityPool = provincePool = null;
+            cityPool = provincePool = unitPool = null;
             shownCountry = shownProvince = -1;
             labelledSelection = -1;
             hintState = -1;
@@ -616,6 +621,7 @@ namespace GrandStrat.UI
 
             cityPool = new LabelPool(labelLayer, "city-label", "city-label--left", "city-label--major");
             provincePool = new LabelPool(labelLayer, "province-label", "province-label--selected", null);
+            unitPool = new LabelPool(labelLayer, "unit-badge", "unit-badge--mine", "unit-badge--idle");
 
             titleSummary.text =
                 $"World map  ·  {count} countries  ·  {CountryFormat.Number(provinceCount)} provinces  ·  {CountryFormat.Number(data.cities.Count)} cities";
@@ -756,7 +762,7 @@ namespace GrandStrat.UI
             labelOrder = Array.Empty<int>();
             provinceLabels = Array.Empty<ProvinceLabel>();
             provinceOrder = Array.Empty<int>();
-            cityPool = provincePool = null;
+            cityPool = provincePool = unitPool = null;
             labelsGeometry = null;
             labelledSelection = -1;
         }
@@ -780,8 +786,11 @@ namespace GrandStrat.UI
             if (shownCountry >= 0) Reserve(infoPanel.worldBound);
             if (ResearchOpen) Reserve(researchWindow.worldBound);
             if (BuildOpen) Reserve(buildWindow.worldBound);
+            if (MilitaryOpen) Reserve(militaryWindow.worldBound);
             Reserve(cityMarkerRect);
 
+            // Units first: where they are matters more than what the place is called.
+            LayoutUnitBadges(panelRect, pixelsPerUnit);
             LayoutCountryLabels(panelRect, pixelsPerUnit);
             LayoutCityLabels(panelRect, panelScale);
             LayoutProvinceLabels(panelRect, pixelsPerUnit);
@@ -982,6 +991,7 @@ namespace GrandStrat.UI
                 public int pass;     // the last layout pass that used it
                 public float fontSize;
                 public bool first, second;
+                public string text;
             }
 
             readonly VisualElement layer;
@@ -1034,13 +1044,20 @@ namespace GrandStrat.UI
 
                     Slot claimed = slots[index];
                     claimed.key = key;
-                    claimed.label.text = text;
                     slots[index] = claimed;
                     slotOfKey[key] = index;
                 }
 
                 Slot slot = slots[index];
                 slot.pass = pass;
+
+                // A name never changes, but a count does.
+                if (slot.text != text)
+                {
+                    slot.label.text = text;
+                    slot.text = text;
+                }
+
                 slot.anchor.style.translate = new Translate(position.x, position.y);
 
                 if (fontSize > 0f && slot.fontSize != fontSize)
@@ -1216,6 +1233,9 @@ namespace GrandStrat.UI
                 detail = territory.IsOccupied(province)
                     ? $"{CountryFormat.ProvinceType(definition)}  ·  occupied by {data[owner].name}"
                     : $"{CountryFormat.ProvinceType(definition)}  ·  {data[owner].name}";
+
+                int stationed = Economy != null ? Economy.Forces.UnitsIn(province).Count : 0;
+                if (stationed > 0) detail += Separator + CountWords(stationed);
                 return true;
             }
 

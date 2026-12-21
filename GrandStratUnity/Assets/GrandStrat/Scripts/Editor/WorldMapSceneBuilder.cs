@@ -128,14 +128,25 @@ namespace GrandStrat.EditorTools
         }
 
         /// <summary>
-        /// Finds the asset holding what can be researched and built, creating it from the game's own
-        /// rules if need be. An asset that is already there is left as it is: it may have been edited.
+        /// Finds the asset holding what can be researched, built and raised, creating it from the
+        /// game's own rules if need be. An asset that is already there is left as it is, since it may
+        /// have been edited, with one exception: one saved before there were units is given the
+        /// game's own, because a game with none can't be played.
         /// </summary>
         [MenuItem("GrandStrat/Rules/Create Game Rules Asset", priority = 40)]
         public static GameRules EnsureRules()
         {
             var rules = AssetDatabase.LoadAssetAtPath<GameRules>(RulesPath);
-            if (rules != null) return rules;
+            if (rules != null)
+            {
+                if (DefaultRules.AddMissingUnits(rules.Rules) > 0)
+                {
+                    EditorUtility.SetDirty(rules);
+                    AssetDatabase.SaveAssetIfDirty(rules);
+                }
+
+                return rules;
+            }
 
             rules = ScriptableObject.CreateInstance<GameRules>();
             rules.ResetToDefaults();

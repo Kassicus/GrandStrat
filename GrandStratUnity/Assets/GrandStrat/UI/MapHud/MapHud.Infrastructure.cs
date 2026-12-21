@@ -12,6 +12,9 @@ namespace GrandStrat.UI
     // the window that builds in the selected province, what stands there, and news of what was finished.
     public sealed partial class MapHud
     {
+        /// <summary>The windows share a place on the screen, so only one is open at a time.</summary>
+        enum HudWindow { None, Research, Build, Military }
+
         const string DoneClass = "card--done";
         const string ActiveClass = "card--active";
         const string LockedClass = "card--locked";
@@ -48,7 +51,7 @@ namespace GrandStrat.UI
         bool BuildOpen => buildWindow != null && !buildWindow.ClassListContains(HiddenClass);
         bool Playing => Economy != null && session.HasPlayer;
 
-        string PlayHint => Playing ? "  ·  R for research  ·  B to build" : string.Empty;
+        string PlayHint => Playing ? "  ·  R for research  ·  B to build  ·  M for military" : string.Empty;
 
         void BindInfrastructure()
         {
@@ -114,28 +117,30 @@ namespace GrandStrat.UI
 
         void ToggleResearchWindow()
         {
-            SetWindows(!ResearchOpen && Playing, false);
+            SetWindow(!ResearchOpen && Playing ? HudWindow.Research : HudWindow.None);
         }
 
         void ToggleBuildWindow()
         {
-            SetWindows(false, !BuildOpen && CanBuildInSelection());
+            SetWindow(!BuildOpen && CanBuildInSelection() ? HudWindow.Build : HudWindow.None);
         }
 
         void CloseWindows()
         {
-            SetWindows(false, false);
+            SetWindow(HudWindow.None);
         }
 
-        /// <summary>Opens and closes the two windows. They share a place on the screen, so only one is open at a time.</summary>
-        void SetWindows(bool research, bool build)
+        /// <summary>Opens one of the windows in place of whichever is open, or closes them all.</summary>
+        void SetWindow(HudWindow window)
         {
-            researchWindow.EnableInClassList(HiddenClass, !research);
-            buildWindow.EnableInClassList(HiddenClass, !build);
-            buildButton.text = build ? "Close" : "Build…";
+            researchWindow.EnableInClassList(HiddenClass, window != HudWindow.Research);
+            buildWindow.EnableInClassList(HiddenClass, window != HudWindow.Build);
+            militaryWindow.EnableInClassList(HiddenClass, window != HudWindow.Military);
+            buildButton.text = window == HudWindow.Build ? "Close" : "Build…";
+            if (window != HudWindow.Military) Disarm();
 
             // While a window is open, Escape closes it and leaves the selection alone.
-            if (input != null) input.EscapeTaken = research || build;
+            if (input != null) input.EscapeTaken = window != HudWindow.None;
             layoutDirty = true;
             ShowWindows();
         }
@@ -152,7 +157,7 @@ namespace GrandStrat.UI
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null || session == null || researchWindow == null) return;
 
-            if (keyboard.escapeKey.wasPressedThisFrame && (ResearchOpen || BuildOpen))
+            if (keyboard.escapeKey.wasPressedThisFrame && (ResearchOpen || BuildOpen || MilitaryOpen))
             {
                 CloseWindows();
                 return;
@@ -160,20 +165,16 @@ namespace GrandStrat.UI
 
             if (keyboard.rKey.wasPressedThisFrame) ToggleResearchWindow();
             if (keyboard.bKey.wasPressedThisFrame) ToggleBuildWindow();
+            if (keyboard.mKey.wasPressedThisFrame) ToggleMilitaryWindow();
         }
 
         /// <summary>Fills in whichever window is open, and closes one that no longer has anything to show.</summary>
         void ShowWindows()
         {
-            if (ResearchOpen && !Playing)
+            // A window with nothing left to show closes: the player stopped playing, or looked elsewhere.
+            if (((ResearchOpen || MilitaryOpen) && !Playing) || (BuildOpen && !CanBuildInSelection()))
             {
-                SetWindows(false, BuildOpen);
-                return;
-            }
-
-            if (BuildOpen && !CanBuildInSelection())
-            {
-                SetWindows(ResearchOpen, false);
+                SetWindow(HudWindow.None);
                 return;
             }
 
@@ -183,6 +184,7 @@ namespace GrandStrat.UI
             EnsureCards(economy);
             if (ResearchOpen) ShowResearchWindow(economy, session.PlayerCountry);
             if (BuildOpen) ShowBuildWindow(economy, session.PlayerCountry, map.SelectedProvince);
+            if (MilitaryOpen) ShowMilitaryWindow(economy, session.PlayerCountry);
         }
 
         /// <summary>Makes a card for every technology and every building. They are made once and then only filled in.</summary>
@@ -337,6 +339,12 @@ namespace GrandStrat.UI
         {
             var names = new StringBuilder();
             foreach (BuildingType type in rules.buildings)
+            {
+                if (type.technology != technology.id) continue;
+                names.Append(names.Length == 0 ? "Unlocks " : ", ").Append(type.name);
+            }
+
+            foreach (UnitType type in rules.units)
             {
                 if (type.technology != technology.id) continue;
                 names.Append(names.Length == 0 ? "Unlocks " : ", ").Append(type.name);
@@ -543,24 +551,18 @@ namespace GrandStrat.UI
             return line.ToString();
         }
 
-        /// <summary>How fast the selected country researches, and the forces its bases can support.</summary>
+        /// <summary>How fast the selected country researches, the forces it keeps, and how many its bases have room for.</summary>
         void ShowCountryInfrastructure(int country)
         {
             WorldEconomy economy = Economy;
             researchRow.EnableInClassList(HiddenClass, economy == null);
+            militaryRow.EnableInClassList(HiddenClass, economy == null);
             basesRow.EnableInClassList(HiddenClass, economy == null);
             if (economy == null) return;
 
             Research research = economy.Research;
             researchValue.text = $"{Points(economy.ResearchRateOf(country))} a month{Separator}{research.ResearchedCount(country)} of {research.TechnologyCount} known";
-
-            Infrastructure infrastructure = economy.Infrastructure;
-            double army = infrastructure.EffectOf(EffectKind.ArmyCapacity, country);
-            double navy = infrastructure.EffectOf(EffectKind.NavalCapacity, country);
-            double air = infrastructure.EffectOf(EffectKind.AirCapacity, country);
-            basesValue.text = army + navy + air > 0
-                ? $"Army {Amount(army)}{Separator}Navy {Amount(navy)}{Separator}Air {Amount(air)}"
-                : "None";
+            ShowCountryForces(economy, country);
         }
 
         // ---- News ----
@@ -574,7 +576,7 @@ namespace GrandStrat.UI
             bool everything = research.ResearchedCount(country) >= research.TechnologyCount;
             string name = economy.Rules.technologies[technology].name;
             AddNotice(everything ? $"{name} researched: that is everything" : $"{name} researched: choose the next project",
-                () => SetWindows(Playing, false));
+                () => SetWindow(Playing ? HudWindow.Research : HudWindow.None));
         }
 
         void OnBuildingCompleted(int province, int building)
@@ -588,12 +590,14 @@ namespace GrandStrat.UI
         }
 
         /// <summary>Shows a line of news for a few seconds. Clicking it goes to whatever it is about.</summary>
-        void AddNotice(string message, Action onClick)
+        /// <param name="warning">Whether the news is bad.</param>
+        void AddNotice(string message, Action onClick, bool warning = false)
         {
             if (noticeList == null || noticeList.panel == null) return;
 
             var notice = new Button { text = message, focusable = false };
             notice.AddToClassList("notice");
+            if (warning) notice.AddToClassList("notice--warn");
             notice.clicked += () =>
             {
                 notice.RemoveFromHierarchy();

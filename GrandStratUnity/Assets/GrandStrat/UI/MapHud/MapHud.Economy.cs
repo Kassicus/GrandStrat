@@ -107,6 +107,7 @@ namespace GrandStrat.UI
             ShowClock();
             ShowPlayer();
             ShowWindows();
+            CheckUnitBadges();
 
             WorldMapData data = map.Data;
             if (data == null || shownCountry < 0 || shownCountry >= data.Count) return;
@@ -148,10 +149,15 @@ namespace GrandStrat.UI
             playerName.text = country.name;
 
             playerTreasury.text = CountryFormat.Money(economy.TreasuryOf(player));
-            playerIncome.text = $"+{CountryFormat.Money(economy.MonthlyIncomeOf(player))} a month";
+
+            // What is left of a month's income once the units are paid.
+            double balance = economy.MonthlyBalanceOf(player);
+            playerIncome.text = Balance(balance);
+            playerIncome.EnableInClassList(WarnNoteClass, balance < 0);
             playerManpower.text = CountryFormat.Short(economy.ManpowerOf(player));
             playerManpowerNote.text = $"of {CountryFormat.Short(economy.ManpowerCapOf(player))}";
             ShowPlayerResearch(economy, player);
+            ShowPlayerForces(economy, player);
         }
 
         void ShowCountryEconomy(int index)
@@ -188,13 +194,17 @@ namespace GrandStrat.UI
             if (economy == null) return;
 
             treasuryValue.text = CountryFormat.Money(economy.TreasuryOf(index));
-            treasuryNote.text = $"+{CountryFormat.Money(economy.MonthlyIncomeOf(index))} a month";
+            treasuryNote.text = economy.UpkeepOf(index) > 0
+                ? $"{Balance(economy.MonthlyBalanceOf(index))} after upkeep"
+                : Balance(economy.MonthlyIncomeOf(index));
 
             long men = economy.ManpowerOf(index), most = economy.ManpowerCapOf(index);
             manpowerValue.text = CountryFormat.Short(men);
-            manpowerNote.text = most == 0 ? "No people of its own"
+            long serving = economy.Forces.MenOf(index);
+            manpowerNote.text = most == 0 ? (serving > 0 ? "Every man is serving" : "No people of its own")
                 : men < most ? $"Recovering to {CountryFormat.Short(most)}"
                 : men > most ? $"Over its limit of {CountryFormat.Short(most)}"
+                : serving > 0 ? $"{CountryFormat.Short(serving)} under arms"
                 : "At full strength";
         }
 
@@ -222,6 +232,7 @@ namespace GrandStrat.UI
                 : string.Empty;
 
             ShowProvinceInfrastructure(index, owner);
+            ShowProvinceForces(index, owner);
             if (economy == null)
             {
                 provinceIncomeValue.text = provinceManpowerValue.text = CountryFormat.Missing;

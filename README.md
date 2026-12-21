@@ -6,7 +6,8 @@ What is in place so far:
 
 - **The map** the game will be played on: 242 countries and territories, divided into 3,472 provinces, with 4,471 cities. Click a country, a province or a city to see basic facts about it. Provinces can change hands, and the countries on the map redraw themselves when they do.
 - **A simple economy** on top of it. Every province has people and an output. A calendar runs, each country banks income from the provinces it holds and keeps a pool of manpower, and you can take charge of a country.
-- **Research and infrastructure.** A country researches technologies, and each one unlocks things to build in its provinces: civil ones such as rail networks, data centers and a space center, and military ones such as army bases, naval bases and air bases. This is the groundwork for raising military units, which will cost money and men and need somewhere to be based.
+- **Research and infrastructure.** A country researches technologies, and each one unlocks things to build in its provinces: civil ones such as rail networks, data centers and a space center, and military ones such as army bases, naval bases and air bases.
+- **Military units.** A country raises divisions, squadrons and air wings in its provinces. A unit is paid for at the start, takes men from the manpower pool, trains for some months, and then costs upkeep every month. It can be sent on leave, which cuts the upkeep and lets its readiness run down. Units do not move or fight yet.
 
 ## Running it
 
@@ -32,7 +33,9 @@ What is in place so far:
 | The Play button on a country's panel | Take charge of that country. Release hands it back |
 | `R`, or the Research block in the top bar | Open and close the Research window, to choose what your country researches |
 | `B`, or the Build… button on a province's panel | Open and close the Build window for the selected province. Only on land you hold |
-| Click a notice under the top bar | Go to what it is about: the Research window, or the province where something was finished |
+| `M`, the Military block in the top bar, or the Raise… button on a province's panel | Open and close the Military window: raise units in the selected province, and send the ones you have on leave, recall them or disband them |
+| Click a unit's name in the Military window | Go to the province it is in |
+| Click a notice under the top bar | Go to what it is about: the Research or Military window, or the province where something was finished |
 
 Provinces appear, and take over from countries as what a click selects, once you zoom in to about the size of a continent. Cities appear in four steps as you zoom: world cities first, then capitals and cities of a million or more, then large cities, then the rest. Capitals have a gold dot.
 
@@ -50,7 +53,7 @@ The game starts on 1 January 2026, paused, with you watching. Until you take a c
 | Recovery | Manpower that has been spent comes back over 24 months. A pool that is over its limit, after losing land, is kept but does not grow. | `manpowerRecoveryMonths` |
 | Starting money | A country begins with a year of income in its treasury. | `startingTreasuryMonths` |
 
-The settings are on the `Game` object in the scene, under **Economy**. There is no upkeep yet. That will come with military units.
+The settings are on the `Game` object in the scene, under **Economy**. The only thing a country pays every month is the upkeep of its units, described under Military units below. The figure beside the treasury in the top bar is the month's income less that upkeep.
 
 A country's population and GDP on its panel are those of the provinces it holds, so they move with its borders. When they differ from where the country started, the panel shows the starting figure beside them.
 
@@ -115,13 +118,44 @@ Buildings are how a province is developed. They are bought from the treasury on 
 | Missile battery | Rocketry | +2 defence | 1 | $2.5B | 12 |
 | Carrier dock | Carrier Aviation, a coast | +6 naval capacity, +2 air capacity | 1 | $8B | 30 |
 
-Output, manpower, research and build speed take effect today. **Capacity and defence are recorded but do nothing yet**: they are what military units will be raised against and fought over, and a country's panel already totals them under Bases.
+Output, manpower, research and build speed take effect today, and capacity is the room a country has for units. **Defence is recorded but does nothing yet**: it is what a province will be fought over with.
 
-The technologies and buildings are data, in `Settings/GameRules.asset`. Select it to change a cost, add a building or add a technology. The asset checks itself and warns in the Console about anything that does not add up, such as a building that needs a technology that is not there. **Reset to the game's own rules** in its context menu puts back the lists above.
+The technologies, buildings and units are data, in `Settings/GameRules.asset`. Select it to change a cost, add a building, a technology or a kind of unit. The asset checks itself and warns in the Console about anything that does not add up, such as a building that needs a technology that is not there. **Reset to the game's own rules** in its context menu puts back the lists in this file.
+
+## Military units
+
+A unit is raised in a province, from the Military window (`M`). The province has to be one the country started with and still holds: units are raised at home, not on occupied land. A naval unit needs a province with a coast.
+
+| Unit | Needs | Men | Equipment to raise | Equipment a month | Months to train | Power |
+| --- | --- | --- | --- | --- | --- | --- |
+| Infantry division | | 10,000 | $20M | $0.5M | 4 | 10 |
+| Mechanised division | Field Engineering | 10,000 | $400M | $6M | 6 | 22 |
+| Armoured division | Industrial Automation | 10,000 | $1.5B | $20M | 9 | 40 |
+| Naval squadron | Naval Engineering, a coast | 3,000 | $2.5B | $25M | 12 | 30 |
+| Carrier group | Carrier Aviation, a coast | 7,000 | $12B | $110M | 24 | 110 |
+| Air wing | Military Aviation | 2,000 | $2B | $30M | 9 | 35 |
+
+Equipment costs the same everywhere. Men do not: a soldier is paid three times the output per head of his country. That is about $10,100 a month in France, $16,300 in the United States and $65 in Burundi.
+
+| Rule | How it works | Setting |
+| --- | --- | --- |
+| Cost to raise | The equipment, plus the men's pay for the months they train. It is paid at the start, and the men leave the manpower pool. An infantry division costs France $425M and Burundi $22.6M. | `soldierPay` |
+| Training | A unit in training has no power and costs no upkeep: its training is already paid for. When it is done the unit is ready, at full readiness. | |
+| Upkeep | Each month, after income, a country pays for every trained unit: its equipment, plus its men's pay. An infantry division costs France $102M a month. | `soldierPay` |
+| Room | Every country can keep 4 army units. Army bases add room for more. Naval and air units need naval bases, air bases or a carrier dock: without one a country can keep none. A unit in training takes its place from the day it is raised. | `armyCapacity` |
+| Readiness | A unit's power is its type's power times its readiness. Readiness moves towards where it should be once a month: up by 10 points, down by 15. It never falls below 10%. | `readinessGain`, `readinessLoss`, `lowestReadiness` |
+| Leave | A unit on leave costs 30% of its upkeep, and its readiness runs down to 25%. Recalling it puts the upkeep back at once. The readiness takes months to return. | `leaveUpkeep`, `leaveReadiness` |
+| Short of money | A country that cannot cover its upkeep pays what it has, and the units get that share: with 60% paid, readiness falls towards 60%. A notice says so in the month it starts. | |
+| Disbanding | The men go back to the manpower pool. The money does not come back. | |
+| Manpower | Men under arms count against the pool's limit, so they are not replaced while they serve. | |
+
+Units stay where they were raised. They do not move, fight or change hands with the land yet. Only the country you play raises them, so the others have none.
+
+On the map, a small count ("3 units") by a province's name shows where units are, or by a country's name when you are zoomed out. A dark one means nothing there is ready to fight: everything is in training or on leave.
 
 ### In code
 
-`GameSession` (on the `Game` object) owns the calendar and the economy, and knows which country the player has taken. `WorldEconomy`, `Research` and `Infrastructure` are plain C# with no Unity dependencies beyond the map data, so the rules are covered by unit tests.
+`GameSession` (on the `Game` object) owns the calendar and the economy, and knows which country the player has taken. `WorldEconomy`, `Research`, `Infrastructure` and `Forces` are plain C# with no Unity dependencies beyond the map data, so the rules are covered by unit tests.
 
 ```csharp
 GameSession session = ...;
@@ -132,9 +166,6 @@ int france = session.PlayerCountry;
 double money = economy.TreasuryOf(france);        // in millions of US dollars
 long men = economy.ManpowerOf(france);
 
-// What raising a unit will look like: take the money and the men together, or neither.
-if (economy.TrySpend(france, 250, 10000)) { /* raise it */ }
-
 // Research and building, for the country the player has taken.
 RuleSet rules = economy.Rules;
 session.StartResearch(rules.IndexOfTechnology("rocketry"));
@@ -144,12 +175,31 @@ int navalBase = rules.IndexOfBuilding("navalbase");
 BuildBlock inTheWay = economy.CheckBuild(france, province, navalBase);   // None, NeedsCoast, NotResearched, CannotAfford...
 if (inTheWay == BuildBlock.None) session.Build(province, navalBase);
 
-// What units will ask of a country's bases, and of the province they fight over.
-double fleets = economy.Infrastructure.EffectOf(EffectKind.NavalCapacity, france);
+// Units, for the country the player has taken.
+int infantry = rules.IndexOfUnit("infantry");
+double toRaise = economy.RaiseCostOf(france, infantry);       // equipment and the pay of the men in training
+double aMonth = economy.UpkeepOfType(france, infantry);
+RaiseBlock stopped = economy.CheckRaise(france, province, infantry);   // None, Occupied, NeedsCoast, NoCapacity, NoManpower...
+MilitaryUnit division = session.Raise(province, infantry);    // null if it could not be raised
+
+if (division != null)
+{
+    session.SetLeave(division, true);     // cheaper, and weaker month by month
+    session.SetLeave(division, false);
+    session.Disband(division);            // the men go home
+}
+
+Forces forces = economy.Forces;
+double power = forces.PowerOf(france);                         // every unit's power times its readiness
+double room = forces.CapacityOf(france, Service.Navy);        // from naval bases and carrier docks
+double left = economy.MonthlyBalanceOf(france);               // income less upkeep
+double paid = economy.PaidShareOf(france);                    // 1 unless last month's upkeep was more than the treasury held
+
+// What a province will be fought over with.
 double defence = economy.Infrastructure.EffectOfProvince(EffectKind.Defence, province);
 ```
 
-`GameClock.DayPassed` and `MonthPassed` are the hooks for anything else that should happen on the calendar. `GameSession.Changed` is raised whenever a figure a display might show has changed, and `ResearchCompleted` and `BuildingCompleted` when something is finished.
+`GameClock.DayPassed` and `MonthPassed` are the hooks for anything else that should happen on the calendar. `GameSession.Changed` is raised whenever a figure a display might show has changed, `ResearchCompleted`, `BuildingCompleted` and `UnitReady` when something is finished, and `UpkeepShort` in the month a country first fails to pay its units in full.
 
 ## How it is put together
 
@@ -158,14 +208,14 @@ Everything for the game lives in `GrandStratUnity/Assets/GrandStrat/`.
 | Folder | Contents |
 | --- | --- |
 | `Scripts/Runtime/Map/` | Map data, who holds which province, drawing, picking, the camera and input |
-| `Scripts/Runtime/Simulation/` | The calendar, the economy, research, infrastructure and the game in progress |
-| `Scripts/Runtime/Simulation/Rules/` | What a technology and a building are, and the ones the game comes with |
+| `Scripts/Runtime/Simulation/` | The calendar, the economy, research, infrastructure, military units and the game in progress |
+| `Scripts/Runtime/Simulation/Rules/` | What a technology, a building and a kind of unit are, and the ones the game comes with |
 | `Scripts/Runtime/Geometry/` | Polygon triangulation |
 | `Scripts/Editor/` | The importer that bakes the map, and the scene builder |
 | `UI/MapHud/` | The on-screen display, built with UI Toolkit |
 | `Shaders/` | The three shaders the map is drawn with: fills, lines and city dots |
 | `Data/` | The baked map: `WorldMap.asset` and `WorldMapGeometry.bytes` |
-| `Settings/` | `MapStyle.asset`: the map's colours, line widths and the zoom levels at which things appear. `GameRules.asset`: the technologies and buildings |
+| `Settings/` | `MapStyle.asset`: the map's colours, line widths and the zoom levels at which things appear. `GameRules.asset`: the technologies, buildings and units |
 | `Tests/EditMode/` | Unit tests, including checks on the baked map |
 
 The map is vector data, not a picture. Shapes are baked in the editor into triangles and boundary lines, and drawn as meshes at run time, so borders stay sharp at any zoom. A click is resolved by testing the point against the province shapes.
@@ -197,7 +247,7 @@ The map recolours the province and moves the border, and the province's panel sh
 
 - **GrandStrat > World Map > Rebuild Map Data** bakes the map again from the files in `GrandStratUnity/SourceData/`.
 - **GrandStrat > World Map > Create Map Scene** builds `WorldMap.unity` again from scratch.
-- **GrandStrat > Rules > Create Game Rules Asset** makes `GameRules.asset` if it is missing. An asset that is already there is left alone.
+- **GrandStrat > Rules > Create Game Rules Asset** makes `GameRules.asset` if it is missing. An asset that is already there is left alone, except that one made before there were units is given the game's own.
 
 ### Tests
 

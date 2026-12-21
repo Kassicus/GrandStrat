@@ -4,7 +4,7 @@ using UnityEngine;
 namespace GrandStrat.Simulation
 {
     /// <summary>
-    /// The technologies and buildings of a game, as an asset that can be edited in the Inspector.
+    /// The technologies, buildings and units of a game, as an asset that can be edited in the Inspector.
     /// A new one starts out as a copy of <see cref="DefaultRules"/>.
     /// </summary>
     [CreateAssetMenu(menuName = "GrandStrat/Game Rules", fileName = "GameRules")]

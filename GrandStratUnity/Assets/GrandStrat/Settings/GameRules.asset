@@ -346,3 +346,70 @@ MonoBehaviour:
         amount: 6
       - kind: 8
         amount: 2
+    units:
+    - id: infantry
+      name: Infantry division
+      service: 0
+      description: Ten thousand riflemen with light guns and trucks. Cheap to equip, and as dear as its men's pay.
+      technology: 
+      men: 10000
+      cost: 20
+      upkeep: 0.5
+      months: 4
+      power: 10
+      coastal: 0
+    - id: mechanised
+      name: Mechanised division
+      service: 0
+      description: Infantry that rides to battle in armoured carriers, with engineers and guns that keep up.
+      technology: fieldworks
+      men: 10000
+      cost: 400
+      upkeep: 6
+      months: 6
+      power: 22
+      coastal: 0
+    - id: armoured
+      name: Armoured division
+      service: 0
+      description: Tanks in the hundreds, and the workshops that keep them running.
+      technology: automation
+      men: 10000
+      cost: 1500
+      upkeep: 20
+      months: 9
+      power: 40
+      coastal: 0
+    - id: squadron
+      name: Naval squadron
+      service: 1
+      description: Destroyers and frigates that hold a stretch of sea.
+      technology: naval
+      men: 3000
+      cost: 2500
+      upkeep: 25
+      months: 12
+      power: 30
+      coastal: 1
+    - id: carriergroup
+      name: Carrier group
+      service: 1
+      description: A carrier, her aircraft and the ships that guard her.
+      technology: carriers
+      men: 7000
+      cost: 12000
+      upkeep: 110
+      months: 24
+      power: 110
+      coastal: 1
+    - id: airwing
+      name: Air wing
+      service: 2
+      description: Some seventy combat aircraft, with their crews and ground staff.
+      technology: aviation
+      men: 2000
+      cost: 2000
+      upkeep: 30
+      months: 9
+      power: 35
+      coastal: 0

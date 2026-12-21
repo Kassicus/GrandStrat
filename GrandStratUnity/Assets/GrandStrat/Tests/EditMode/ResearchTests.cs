@@ -26,6 +26,9 @@ namespace GrandStrat.Tests
             var output = new[] { new BuildingEffect(EffectKind.Output, 5) };
             rules.buildings.Add(new BuildingType { id = "road", name = "Road", cost = 100, months = 6, effects = output });
             rules.buildings.Add(new BuildingType { id = "railway", name = "Railway", technology = "rails", cost = 100, months = 6, effects = output });
+
+            rules.units.Add(new UnitType { id = "militia", name = "Militia", cost = 10, months = 1, power = 1 });
+            rules.units.Add(new UnitType { id = "airmen", name = "Airmen", technology = "flight", cost = 10, months = 1, power = 1 });
             return rules;
         }
 
@@ -174,6 +177,23 @@ namespace GrandStrat.Tests
 
             Assert.IsTrue(research.HasUnlocked(Home, Railway));
             Assert.IsFalse(research.HasUnlocked(Abroad, Railway));
+        }
+
+        [Test]
+        public void AUnit_IsUnlockedByItsTechnology()
+        {
+            const int Militia = 0, Airmen = 1;
+
+            Assert.IsTrue(research.HasUnlockedUnit(Home, Militia), "Militia need no research.");
+            Assert.IsFalse(research.HasUnlockedUnit(Home, Airmen));
+
+            research.GiveHeadStart(Home, 500);
+
+            Assert.IsTrue(research.IsResearched(Home, Flight));
+            Assert.IsTrue(research.HasUnlockedUnit(Home, Airmen));
+            Assert.IsFalse(research.HasUnlockedUnit(Abroad, Airmen));
+            Assert.IsFalse(research.HasUnlockedUnit(Home, 2));
+            Assert.IsFalse(research.HasUnlockedUnit(-1, Militia));
         }
 
         [Test]

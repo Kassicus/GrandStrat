@@ -20,6 +20,7 @@ namespace GrandStrat.Tests
             CollectionAssert.IsEmpty(asset.Rules.Validate());
             Assert.Greater(asset.Rules.technologies.Count, 0);
             Assert.Greater(asset.Rules.buildings.Count, 0);
+            Assert.Greater(asset.Rules.units.Count, 0, "The asset has no units. Run GrandStrat > Rules > Create Game Rules Asset.");
         }
 
         [Test]
@@ -36,6 +37,22 @@ namespace GrandStrat.Tests
                 CollectionAssert.IsEmpty(saved.Validate());
                 Assert.AreEqual(original.technologies.Count, saved.technologies.Count);
                 Assert.AreEqual(original.buildings.Count, saved.buildings.Count);
+                Assert.AreEqual(original.units.Count, saved.units.Count);
+
+                for (int u = 0; u < original.units.Count; u++)
+                {
+                    UnitType was = original.units[u], now = saved.units[u];
+                    Assert.AreEqual(was.id, now.id);
+                    Assert.AreEqual(was.name, now.name);
+                    Assert.AreEqual(was.service, now.service);
+                    Assert.AreEqual(was.technology, now.technology);
+                    Assert.AreEqual(was.men, now.men);
+                    Assert.AreEqual(was.cost, now.cost);
+                    Assert.AreEqual(was.upkeep, now.upkeep);
+                    Assert.AreEqual(was.months, now.months);
+                    Assert.AreEqual(was.power, now.power);
+                    Assert.AreEqual(was.coastal, now.coastal);
+                }
 
                 for (int t = 0; t < original.technologies.Count; t++)
                 {
@@ -168,6 +185,114 @@ namespace GrandStrat.Tests
             int province = RichestProvinceOf(country);
 
             Assert.AreEqual(BuildBlock.CannotAfford, economy.CheckBuild(country, province, rules.IndexOfBuilding("armybase")));
+        }
+
+        // ---- Forces ----
+
+        int Unit(string id)
+        {
+            int index = rules.IndexOfUnit(id);
+            Assert.GreaterOrEqual(index, 0, $"The rules have no unit '{id}'.");
+            return index;
+        }
+
+        [TestCase("USA")]
+        [TestCase("CHN")]
+        [TestCase("FRA")]
+        [TestCase("IND")]
+        [TestCase("NGA")]
+        [TestCase("BDI")]
+        public void AnyCountryOfSomeSize_CanRaiseAndKeepADivision(string id)
+        {
+            int country = Country(id), infantry = Unit("infantry");
+            int province = RichestProvinceOf(country);
+
+            Assert.AreEqual(RaiseBlock.None, economy.CheckRaise(country, province, infantry), data.provinces[province].name);
+            Assert.Less(economy.UpkeepOfType(country, infantry), economy.MonthlyIncomeOf(country) / 4,
+                "One division should take well under a quarter of a month's income.");
+        }
+
+        [Test]
+        public void ASoldier_CostsFarMoreInARichCountry()
+        {
+            int infantry = Unit("infantry");
+
+            double rich = economy.UpkeepOfType(Country("USA"), infantry);
+            double poor = economy.UpkeepOfType(Country("BDI"), infantry);
+
+            Assert.That(rich, Is.InRange(100.0, 250.0), "A US infantry division, $M a month.");
+            Assert.That(poor, Is.InRange(0.5, 5.0), "A Burundian one.");
+        }
+
+        [TestCase("USA")]
+        [TestCase("FRA")]
+        [TestCase("IND")]
+        [TestCase("BDI")]
+        public void ACountrysWholeIncome_KeepsAnArmyInKeepingWithItsPeople(string id)
+        {
+            int country = Country(id);
+
+            double divisions = economy.MonthlyIncomeOf(country) / economy.UpkeepOfType(country, Unit("infantry"));
+            double millions = economy.PopulationOf(country) / 1e6;
+
+            // Pay follows output per head, so the number comes out near one division for each million people.
+            Assert.That(divisions / millions, Is.InRange(0.3, 3.0), $"{divisions:0} divisions for {millions:0} million people.");
+        }
+
+        [Test]
+        public void TheSmallestCountries_HaveNotTheMenForADivision()
+        {
+            int country = Country("LUX");
+
+            Assert.AreEqual(RaiseBlock.NoManpower,
+                economy.CheckRaise(country, RichestProvinceOf(country), Unit("infantry")));
+        }
+
+        [Test]
+        public void HeavierUnits_CostMoreToKeep_AndTheNavyAndAirForceNeedBases()
+        {
+            int usa = Country("USA");
+            int province = territory.ProvincesOf(usa).Where(p => data.provinces[p].coastal)
+                .OrderByDescending(p => data.provinces[p].gdpMillionsUsd).First();
+
+            Assert.Less(economy.UpkeepOfType(usa, Unit("infantry")), economy.UpkeepOfType(usa, Unit("mechanised")));
+            Assert.Less(economy.UpkeepOfType(usa, Unit("mechanised")), economy.UpkeepOfType(usa, Unit("armoured")));
+            Assert.Less(economy.UpkeepOfType(usa, Unit("squadron")), economy.UpkeepOfType(usa, Unit("carriergroup")));
+
+            foreach (string unit in new[] { "squadron", "airwing" })
+            {
+                RaiseBlock block = economy.CheckRaise(usa, province, Unit(unit));
+                Assert.That(block, Is.EqualTo(RaiseBlock.NoCapacity).Or.EqualTo(RaiseBlock.NotResearched), unit);
+            }
+        }
+
+        [Test]
+        public void ADivisionOnLeave_SavesMoneyAndIsWeakerForIt()
+        {
+            var fresh = new WorldEconomy(data.provinces, data.CreateTerritory(data.LoadGeometry()), new EconomySettings(), rules);
+            try
+            {
+                int country = Country("FRA"), infantry = Unit("infantry");
+                MilitaryUnit unit = fresh.TryRaise(country, RichestProvinceOf(country), infantry);
+                Assert.IsNotNull(unit);
+                for (int month = 0; month < rules.units[infantry].months; month++) fresh.AdvanceMonth();
+                Assert.AreEqual(UnitStatus.Active, unit.Status);
+
+                double full = fresh.UpkeepOf(unit), power = fresh.Forces.PowerOf(unit);
+                Assert.IsTrue(fresh.SetLeave(unit, true));
+                for (int month = 0; month < 12; month++) fresh.AdvanceMonth();
+
+                Assert.Less(fresh.UpkeepOf(unit), full * 0.5);
+                Assert.Less(fresh.Forces.PowerOf(unit), power * 0.5);
+                Assert.Greater(fresh.Forces.PowerOf(unit), 0);
+
+                // Leave is a saving, never a bargain: it gives up more strength than money.
+                Assert.Less(fresh.Forces.PowerOf(unit) / power, fresh.UpkeepOf(unit) / full);
+            }
+            finally
+            {
+                fresh.Dispose();
+            }
         }
 
         [Test]

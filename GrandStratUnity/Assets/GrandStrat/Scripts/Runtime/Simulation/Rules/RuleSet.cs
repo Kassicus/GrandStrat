@@ -3,12 +3,13 @@ using System.Collections.Generic;
 
 namespace GrandStrat.Simulation
 {
-    /// <summary>Everything that can be researched and built.</summary>
+    /// <summary>Everything that can be researched, built and raised.</summary>
     [Serializable]
     public sealed class RuleSet
     {
         public List<Technology> technologies = new List<Technology>();
         public List<BuildingType> buildings = new List<BuildingType>();
+        public List<UnitType> units = new List<UnitType>();
 
         /// <summary>The place in the list of the technology with this id, or -1.</summary>
         public int IndexOfTechnology(string id)
@@ -31,6 +32,19 @@ namespace GrandStrat.Simulation
             for (int i = 0; i < buildings.Count; i++)
             {
                 if (buildings[i] != null && buildings[i].id == id) return i;
+            }
+
+            return -1;
+        }
+
+        /// <summary>The place in the list of the unit with this id, or -1.</summary>
+        public int IndexOfUnit(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return -1;
+
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (units[i] != null && units[i].id == id) return i;
             }
 
             return -1;
@@ -96,6 +110,31 @@ namespace GrandStrat.Simulation
                 if (building.months < 1) problems.Add($"The building '{id}' takes no time to build.");
                 if (building.maxLevel < 1) problems.Add($"The building '{id}' can't be built even once.");
                 if (building.effects == null || building.effects.Length == 0) problems.Add($"The building '{id}' does nothing.");
+            }
+
+            seen.Clear();
+            for (int i = 0; i < units.Count; i++)
+            {
+                UnitType unit = units[i];
+                if (unit == null || string.IsNullOrEmpty(unit.id))
+                {
+                    problems.Add($"Unit {i + 1} in the list has no id.");
+                    continue;
+                }
+
+                string id = unit.id;
+                if (!seen.Add(id)) problems.Add($"More than one unit has the id '{id}'.");
+
+                if (!string.IsNullOrEmpty(unit.technology) && IndexOfTechnology(unit.technology) < 0)
+                {
+                    problems.Add($"The unit '{id}' needs the technology '{unit.technology}', which doesn't exist.");
+                }
+
+                if (unit.men < 0 || !(unit.cost >= 0) || !(unit.upkeep >= 0)) problems.Add($"The unit '{id}' has a cost below nothing.");
+                else if (unit.men == 0 && !(unit.cost + unit.upkeep > 0)) problems.Add($"The unit '{id}' costs nothing.");
+
+                if (unit.months < 1) problems.Add($"The unit '{id}' takes no time to train.");
+                if (!(unit.power > 0)) problems.Add($"The unit '{id}' can't fight.");
             }
 
             return problems;

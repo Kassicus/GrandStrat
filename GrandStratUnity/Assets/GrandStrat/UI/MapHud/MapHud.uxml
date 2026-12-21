@@ -60,6 +60,15 @@
                             <ui:Label name="playerResearch" class="top-bar__value top-bar__value--project" picking-mode="Ignore" />
                         </ui:VisualElement>
                     </ui:Button>
+                    <ui:Button name="militaryButton" class="top-bar__country top-bar__military">
+                        <ui:VisualElement picking-mode="Ignore">
+                            <ui:Label text="MILITARY" class="top-bar__label" picking-mode="Ignore" />
+                            <ui:VisualElement class="top-bar__figure" picking-mode="Ignore">
+                                <ui:Label name="playerUnits" class="top-bar__value" picking-mode="Ignore" />
+                                <ui:Label name="playerUpkeep" class="top-bar__note top-bar__note--inline" picking-mode="Ignore" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:Button>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
@@ -109,6 +118,38 @@
                     <ui:VisualElement class="window__column window__column--second">
                         <ui:Label text="MILITARY" class="section__title" />
                         <ui:VisualElement name="buildMilitaryList" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:ScrollView>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="militaryWindow" class="window hidden">
+            <ui:VisualElement class="window__header">
+                <ui:VisualElement class="window__heading">
+                    <ui:Label text="MILITARY" class="window__title" />
+                    <ui:Label name="militarySummary" class="window__subtitle" />
+                </ui:VisualElement>
+                <ui:Button name="militaryCloseButton" text="×" class="icon-button icon-button--close" />
+            </ui:VisualElement>
+            <ui:VisualElement name="militaryStatusBlock" class="window__status">
+                <ui:Label name="militaryStatus" class="window__status-text" />
+                <ui:Label name="militaryWarning" class="window__status-text window__status-text--warn hidden" />
+            </ui:VisualElement>
+            <ui:ScrollView class="window__scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden">
+                <ui:VisualElement class="window__columns">
+                    <ui:VisualElement class="window__column">
+                        <ui:Label name="raiseTitle" text="RAISE" class="section__title" />
+                        <ui:Label name="raiseHint" class="window__hint hidden" />
+                        <ui:VisualElement name="raiseList" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="window__column window__column--second">
+                        <ui:VisualElement class="window__column-heading">
+                            <ui:Label name="rosterTitle" text="YOUR UNITS" class="section__title" />
+                            <ui:Button name="leaveAllButton" text="All on leave" class="text-button hidden" />
+                            <ui:Button name="recallAllButton" text="Recall all" class="text-button hidden" />
+                        </ui:VisualElement>
+                        <ui:Label name="rosterNone" class="window__hint hidden" />
+                        <ui:VisualElement name="rosterList" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:ScrollView>
@@ -185,6 +226,10 @@
                     <ui:VisualElement name="researchRow" class="detail hidden">
                         <ui:Label text="RESEARCH" class="detail__label" />
                         <ui:Label name="researchValue" class="detail__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="militaryRow" class="detail hidden">
+                        <ui:Label text="MILITARY" class="detail__label" />
+                        <ui:Label name="militaryValue" class="detail__value" />
                     </ui:VisualElement>
                     <ui:VisualElement name="basesRow" class="detail hidden">
                         <ui:Label text="BASES" class="detail__label" />
@@ -267,6 +312,13 @@
                     <ui:Label name="infrastructureEffects" class="section__note hidden" />
                     <ui:Label name="infrastructureWork" class="section__note section__note--active hidden" />
                     <ui:Button name="buildButton" text="Build…" class="chip chip--action section__action hidden" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="forcesSection" class="section hidden">
+                    <ui:Label name="forcesTitle" text="FORCES" class="section__title" />
+                    <ui:VisualElement name="forcesList" />
+                    <ui:Label name="forcesNone" text="No units stationed here" class="section__none hidden" />
+                    <ui:Button name="raiseButton" text="Raise…" class="chip chip--action section__action hidden" />
                 </ui:VisualElement>
 
                 <ui:VisualElement class="section">

@@ -34,5 +34,27 @@ namespace GrandStrat.Simulation
 
         [Tooltip("How many months of research every country has behind it on the first day. It is spent on technologies in the order they are listed, so the richest countries start well into the tree.")]
         public int headStartMonths = 36;
+
+        [Header("Forces")]
+        [Tooltip("What a soldier costs a year, pay and keep together, as a multiple of what the country produces per head. Tying pay to output is what lets a poor country with many people keep a large army, and makes a rich country's soldiers dear.")]
+        public double soldierPay = 3;
+
+        [Tooltip("How many army units every country can keep without a single army base.")]
+        public double armyCapacity = 4;
+
+        [Tooltip("The share of its upkeep a unit costs while it is on leave.")]
+        public double leaveUpkeep = 0.3;
+
+        [Tooltip("The readiness a unit on leave runs down to. Lower than the share of upkeep it still costs, so leave saves money but never buys cheap strength.")]
+        public double leaveReadiness = 0.25;
+
+        [Tooltip("How much readiness a unit wins back in a month once it is paid in full again.")]
+        public double readinessGain = 0.1;
+
+        [Tooltip("How much readiness a unit loses in a month on leave or unpaid. More than it wins back, so a month's saving costs more than a month to undo.")]
+        public double readinessLoss = 0.15;
+
+        [Tooltip("However long a unit goes unpaid, its readiness never falls below this.")]
+        public double lowestReadiness = 0.1;
     }
 }

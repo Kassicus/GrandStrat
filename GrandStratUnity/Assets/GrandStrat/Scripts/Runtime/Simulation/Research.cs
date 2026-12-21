@@ -5,6 +5,9 @@ namespace GrandStrat.Simulation
     /// <summary>
     /// What every country has researched, and what it is working on.
     ///
+    /// A technology does nothing by itself: it is what lets a country put up the buildings and raise
+    /// the units that name it.
+    ///
     /// A country works on one technology at a time. The points it earns each month go to that project;
     /// when there are enough, the technology is researched and whatever was left over is kept for the
     /// next one. Points aren't tied to a project, so changing course costs nothing. A country with no
@@ -16,10 +19,11 @@ namespace GrandStrat.Simulation
         readonly int countryCount;
         readonly int technologyCount;
 
-        // Per technology, and per building.
+        // Per technology, per building and per kind of unit.
         readonly double[] cost;
         readonly int[][] requires;
         readonly int[] buildingTechnology;
+        readonly int[] unitTechnology;
 
         // Per country.
         readonly bool[] researched;     // country * technologyCount + technology
@@ -49,6 +53,12 @@ namespace GrandStrat.Simulation
             for (int b = 0; b < buildingTechnology.Length; b++)
             {
                 buildingTechnology[b] = rules.IndexOfTechnology(rules.buildings[b].technology);
+            }
+
+            unitTechnology = new int[rules.units.Count];
+            for (int u = 0; u < unitTechnology.Length; u++)
+            {
+                unitTechnology[u] = rules.IndexOfTechnology(rules.units[u].technology);
             }
 
             researched = new bool[this.countryCount * technologyCount];
@@ -106,6 +116,15 @@ namespace GrandStrat.Simulation
             if (!IsCountry(country) || building < 0 || building >= buildingTechnology.Length) return false;
 
             int technology = buildingTechnology[building];
+            return technology < 0 || researched[country * technologyCount + technology];
+        }
+
+        /// <summary>Whether a country knows how to raise a kind of unit. Some need no research at all.</summary>
+        public bool HasUnlockedUnit(int country, int unit)
+        {
+            if (!IsCountry(country) || unit < 0 || unit >= unitTechnology.Length) return false;
+
+            int technology = unitTechnology[unit];
             return technology < 0 || researched[country * technologyCount + technology];
         }
 
