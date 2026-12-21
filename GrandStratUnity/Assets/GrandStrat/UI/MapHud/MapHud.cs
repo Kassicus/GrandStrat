@@ -14,7 +14,7 @@ namespace GrandStrat.UI
     [RequireComponent(typeof(UIDocument))]
     [DefaultExecutionOrder(100)] // after the camera has moved, so labels don't trail a frame behind it
     [DisallowMultipleComponent]
-    public sealed class MapHud : MonoBehaviour
+    public sealed partial class MapHud : MonoBehaviour
     {
         const string HiddenClass = "hidden";
         const string SelectedLabelClass = "country-label--selected";
@@ -54,12 +54,12 @@ namespace GrandStrat.UI
         Label panelName, panelSubtitle, panelStatus;
 
         Label populationValue, populationNote, gdpValue, gdpNote, gdpPerPersonValue, areaValue, areaNote;
-        Label capitalValue, regionValue, densityValue, incomeValue, economyValue, codeValue;
+        Label capitalValue, regionValue, densityValue, codeValue;
         Label countryCitiesNone, neighborsTitle, neighborsNone;
         VisualElement countryCityList, neighborList;
 
-        Label provinceAreaValue, provinceAreaNote, provinceCityValue, provinceCityNote, provinceCoastValue;
-        Label provinceBordersValue, provinceBordersNote, provinceTypeValue, provinceCodeValue;
+        Label provinceAreaValue, provinceAreaNote, provinceCityValue, provinceCityNote;
+        Label provinceBordersValue, provinceCodeValue;
         Label provinceCitiesTitle, provinceCitiesNone, provinceNeighborsTitle, provinceNeighborsNone;
         VisualElement provinceOriginRow, provinceCityList, provinceNeighborList;
         Button provinceOwnerButton, provinceOriginButton;
@@ -124,6 +124,13 @@ namespace GrandStrat.UI
                 map.SelectionChanged += OnSelectionChanged;
                 map.OwnerChanged += OnOwnerChanged;
             }
+
+            if (session != null)
+            {
+                session.Changed += OnSessionChanged;
+                session.ResearchCompleted += OnResearchCompleted;
+                session.BuildingCompleted += OnBuildingCompleted;
+            }
         }
 
         void OnDisable()
@@ -134,6 +141,14 @@ namespace GrandStrat.UI
                 map.OwnerChanged -= OnOwnerChanged;
             }
 
+            if (session != null)
+            {
+                session.Changed -= OnSessionChanged;
+                session.ResearchCompleted -= OnResearchCompleted;
+                session.BuildingCompleted -= OnBuildingCompleted;
+            }
+
+            if (input != null) input.EscapeTaken = false;
             root = null;
         }
 
@@ -162,15 +177,18 @@ namespace GrandStrat.UI
 
             if (labelsGeometry != map.Geometry) BuildLabels();
             if (countriesToRefit.Count > 0) RefitCountryLabels();
+            HandleWindowKeys();
             if (panelDirty || shownCountry != map.SelectedCountry || shownProvince != map.SelectedProvince) ShowSelection();
+            if (economyDirty) ShowEconomy();
 
             bool provinces = map.Style.ShowsProvinces(cameraController.ViewHeight);
-            if (hintState != (provinces ? 1 : 0))
+            int hints = (provinces ? 1 : 0) | (Playing ? 2 : 0);
+            if (hintState != hints)
             {
-                hintState = provinces ? 1 : 0;
-                hint.text = provinces
+                hintState = hints;
+                hint.text = (provinces
                     ? "Drag to pan  ·  Scroll to zoom  ·  Click a province"
-                    : "Drag to pan  ·  Scroll to zoom  ·  Click a country";
+                    : "Drag to pan  ·  Scroll to zoom  ·  Click a country") + ClockHint + PlayHint;
             }
 
             Vector2 cameraPosition = cameraController.transform.position;
@@ -234,8 +252,6 @@ namespace GrandStrat.UI
             capitalValue = root.Q<Label>("capitalValue");
             regionValue = root.Q<Label>("regionValue");
             densityValue = root.Q<Label>("densityValue");
-            incomeValue = root.Q<Label>("incomeValue");
-            economyValue = root.Q<Label>("economyValue");
             codeValue = root.Q<Label>("codeValue");
             countryCityList = root.Q("countryCityList");
             countryCitiesNone = root.Q<Label>("countryCitiesNone");
@@ -247,13 +263,10 @@ namespace GrandStrat.UI
             provinceAreaNote = root.Q<Label>("provinceAreaNote");
             provinceCityValue = root.Q<Label>("provinceCityValue");
             provinceCityNote = root.Q<Label>("provinceCityNote");
-            provinceCoastValue = root.Q<Label>("provinceCoastValue");
             provinceBordersValue = root.Q<Label>("provinceBordersValue");
-            provinceBordersNote = root.Q<Label>("provinceBordersNote");
             provinceOwnerButton = root.Q<Button>("provinceOwnerButton");
             provinceOriginRow = root.Q("provinceOriginRow");
             provinceOriginButton = root.Q<Button>("provinceOriginButton");
-            provinceTypeValue = root.Q<Label>("provinceTypeValue");
             provinceCodeValue = root.Q<Label>("provinceCodeValue");
             provinceCitiesTitle = root.Q<Label>("provinceCitiesTitle");
             provinceCityList = root.Q("provinceCityList");
@@ -282,11 +295,14 @@ namespace GrandStrat.UI
                 if (map.IsBuilt && map.SelectedProvince >= 0) SelectAndShowCountry(map.Territory.StartOwnerOf(map.SelectedProvince));
             };
 
+            BindEconomy();
+            BindInfrastructure();
+
             cityMarker.usageHints = UsageHints.DynamicTransform;
             tooltip.usageHints = UsageHints.DynamicTransform;
 
             // Names on the map keep clear of these, so they have to be laid out again when one changes size.
-            foreach (VisualElement furniture in new[] { titleBlock, statusBar, infoPanel, cityMarker })
+            foreach (VisualElement furniture in new[] { titleBlock, topBar, statusBar, infoPanel, cityMarker, researchWindow, buildWindow })
             {
                 furniture.RegisterCallback<GeometryChangedEvent>(_ => layoutDirty = true);
             }
@@ -297,7 +313,7 @@ namespace GrandStrat.UI
             shownCountry = shownProvince = -1;
             labelledSelection = -1;
             hintState = -1;
-            layoutDirty = panelDirty = true;
+            layoutDirty = panelDirty = economyDirty = true;
             return true;
         }
 
@@ -309,6 +325,7 @@ namespace GrandStrat.UI
             shownProvince = map.SelectedProvince;
             panelDirty = false;
             layoutDirty = true;
+            economyDirty = true;    // the figures that change as the game runs are filled in by ShowEconomy
 
             // A country's name is picked out on the map while the whole country is selected.
             if (labelledSelection >= 0 && labelledSelection < labels.Length)
@@ -343,17 +360,6 @@ namespace GrandStrat.UI
             panelSubtitle.text = hasFormalName ? country.formalName : string.Empty;
             panelSubtitle.EnableInClassList(HiddenClass, !hasFormalName);
 
-            panelStatus.text = CountryFormat.Status(country).ToUpperInvariant();
-
-            populationValue.text = CountryFormat.Population(country.population);
-            populationNote.text = country.population > 0
-                ? $"{CountryFormat.Number(country.population)} in {country.populationYear}"
-                : string.Empty;
-
-            gdpValue.text = CountryFormat.Dollars(country.gdpMillionsUsd * 1e6);
-            gdpNote.text = country.gdpMillionsUsd > 0 ? $"{country.gdpYear} estimate" : string.Empty;
-            gdpPerPersonValue.text = CountryFormat.Dollars(Math.Round(country.GdpPerCapitaUsd));
-
             // Land is what changes hands, so the area and what follows are for the provinces held right now.
             int held = territory.ProvincesOf(index).Count;
             areaValue.text = CountryFormat.Area(territory.AreaOf(index));
@@ -361,9 +367,6 @@ namespace GrandStrat.UI
 
             capitalValue.text = OrMissing(country.capital);
             regionValue.text = Region(country);
-            densityValue.text = CountryFormat.Density(country.PopulationDensity);
-            incomeValue.text = OrMissing(country.incomeGroup);
-            economyValue.text = OrMissing(country.economy);
             codeValue.text = Codes(country);
 
             // Cities are listed most prominent first, so the first few a country holds are its biggest.
@@ -421,8 +424,6 @@ namespace GrandStrat.UI
                 ? CountryFormat.CityPopulation(data.cities[mainCity].population) + " people"
                 : string.Empty;
 
-            provinceCoastValue.text = province.coastal ? "Coastal" : "Landlocked";
-
             int foreign = 0;
             foreach (int neighbor in province.neighbors)
             {
@@ -430,13 +431,14 @@ namespace GrandStrat.UI
             }
 
             int borders = province.neighbors.Length;
-            provinceBordersValue.text = borders == 0 ? "None" : borders == 1 ? "1 province" : $"{borders} provinces";
-            provinceBordersNote.text = borders == 0 ? string.Empty : foreign == 0 ? "None foreign" : $"{foreign} foreign";
+            string coast = province.coastal ? "coastal" : "landlocked";
+            provinceBordersValue.text = borders == 0
+                ? (province.coastal ? "An island" : "None")
+                : (borders == 1 ? "1 province" : $"{borders} provinces") + (foreign > 0 ? $"  ·  {foreign} foreign" : string.Empty) + "  ·  " + coast;
 
             provinceOwnerButton.text = data[owner].name;
             provinceOriginRow.EnableInClassList(HiddenClass, !occupied);
             provinceOriginButton.text = data[origin].name;
-            provinceTypeValue.text = CountryFormat.ProvinceType(province);
             provinceCodeValue.text = province.id;
 
             provinceCityList.Clear();
@@ -773,8 +775,11 @@ namespace GrandStrat.UI
             // The HUD's own furniture goes in first, so no name is drawn under it.
             placedLabels.Clear();
             Reserve(titleBlock.worldBound);
+            if (!topBar.ClassListContains(HiddenClass)) Reserve(topBar.worldBound);
             Reserve(statusBar.worldBound);
             if (shownCountry >= 0) Reserve(infoPanel.worldBound);
+            if (ResearchOpen) Reserve(researchWindow.worldBound);
+            if (BuildOpen) Reserve(buildWindow.worldBound);
             Reserve(cityMarkerRect);
 
             LayoutCountryLabels(panelRect, pixelsPerUnit);

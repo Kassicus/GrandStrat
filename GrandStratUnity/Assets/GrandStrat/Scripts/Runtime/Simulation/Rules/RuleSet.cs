@@ -1,0 +1,104 @@
+using System;
+using System.Collections.Generic;
+
+namespace GrandStrat.Simulation
+{
+    /// <summary>Everything that can be researched and built.</summary>
+    [Serializable]
+    public sealed class RuleSet
+    {
+        public List<Technology> technologies = new List<Technology>();
+        public List<BuildingType> buildings = new List<BuildingType>();
+
+        /// <summary>The place in the list of the technology with this id, or -1.</summary>
+        public int IndexOfTechnology(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return -1;
+
+            for (int i = 0; i < technologies.Count; i++)
+            {
+                if (technologies[i] != null && technologies[i].id == id) return i;
+            }
+
+            return -1;
+        }
+
+        /// <summary>The place in the list of the building with this id, or -1.</summary>
+        public int IndexOfBuilding(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return -1;
+
+            for (int i = 0; i < buildings.Count; i++)
+            {
+                if (buildings[i] != null && buildings[i].id == id) return i;
+            }
+
+            return -1;
+        }
+
+        /// <summary>Everything wrong with the rules, in plain words. Empty when they can be played.</summary>
+        public List<string> Validate()
+        {
+            var problems = new List<string>();
+            var seen = new HashSet<string>();
+
+            for (int i = 0; i < technologies.Count; i++)
+            {
+                Technology technology = technologies[i];
+                if (technology == null || string.IsNullOrEmpty(technology.id))
+                {
+                    problems.Add($"Technology {i + 1} in the list has no id.");
+                    continue;
+                }
+
+                string id = technology.id;
+                if (!seen.Add(id)) problems.Add($"More than one technology has the id '{id}'.");
+                if (!(technology.cost > 0)) problems.Add($"The technology '{id}' costs nothing to research.");
+                if (technology.tier < 1) problems.Add($"The technology '{id}' has no tier.");
+
+                foreach (string required in technology.requires ?? Array.Empty<string>())
+                {
+                    int index = IndexOfTechnology(required);
+                    if (index < 0)
+                    {
+                        problems.Add($"The technology '{id}' builds on '{required}', which doesn't exist.");
+                    }
+                    else if (technologies[index].tier >= technology.tier)
+                    {
+                        problems.Add($"The technology '{id}' builds on '{required}', which is not of a lower tier.");
+                    }
+                }
+            }
+
+            seen.Clear();
+            for (int i = 0; i < buildings.Count; i++)
+            {
+                BuildingType building = buildings[i];
+                if (building == null || string.IsNullOrEmpty(building.id))
+                {
+                    problems.Add($"Building {i + 1} in the list has no id.");
+                    continue;
+                }
+
+                string id = building.id;
+                if (!seen.Add(id)) problems.Add($"More than one building has the id '{id}'.");
+
+                if (!string.IsNullOrEmpty(building.technology) && IndexOfTechnology(building.technology) < 0)
+                {
+                    problems.Add($"The building '{id}' needs the technology '{building.technology}', which doesn't exist.");
+                }
+
+                if (!(building.cost >= 0) || !(building.costShare >= 0) || !(building.cost + building.costShare > 0))
+                {
+                    problems.Add($"The building '{id}' costs nothing.");
+                }
+
+                if (building.months < 1) problems.Add($"The building '{id}' takes no time to build.");
+                if (building.maxLevel < 1) problems.Add($"The building '{id}' can't be built even once.");
+                if (building.effects == null || building.effects.Length == 0) problems.Add($"The building '{id}' does nothing.");
+            }
+
+            return problems;
+        }
+    }
+}

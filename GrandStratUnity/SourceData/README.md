@@ -58,9 +58,23 @@ Natural Earth's own ranking of how prominent a place is can also lift a city int
 
 A city belongs to the province its position falls in. A city just off a simplified coast goes to the nearest province.
 
+## How a province's population and output are estimated
+
+Natural Earth has population and GDP for countries, but not for their provinces. The importer shares each country's figures out among its provinces, using the places file as a guide to where people live. A country's provinces always add up exactly to the country.
+
+1. **Townspeople.** Every place in the file, including the small ones the map does not show, counts toward the province it stands in. A city of 250,000 or more (`metroMinPopulation`) is spread over a circle sized for 3,000 people per km² (`metroDensity`), denser toward the middle, so that a metropolis reaches into the provinces around it. The part of the circle that falls in the sea or in another country is ignored. If the places listed add up to more than 85% of the country (`maxUrbanShare`), they are scaled down to that.
+2. **The countryside.** The rest of the country's people are shared out by a weight for each province: its habitable land to the power 0.25, times its townspeople (plus a little for empty land) to the power 0.65. Towns draw the countryside around them, and size counts for much less than towns do. Land counts in full up to 50° of latitude and falls to 2% of its area at 62° and beyond.
+3. **A limit on crowding.** No province's countryside holds more than 1,500 people per km² (`ruralDensityCap`). What will not fit goes to the country's other provinces.
+4. **Output.** A country's GDP is shared out with a townsman counting for twice what a countryman does (`ruralProductivity`).
+
+The settings are fields of `BakeOptions` and `ProvinceEconomyOptions` in `Assets/GrandStrat/Scripts/Editor/`, and the model is `ProvinceEconomyModel`.
+
+Against real figures for about 60 well-known provinces, the estimate is typically within a factor of about 1.5 of the truth. California comes out at 47.9 million (really 39.5), Texas at 27.6 (29.1), Ontario at 14.2 (14.6), Bavaria at 10.5 (13.1), Greater London at 8.8 (8.9) and São Paulo at 45.0 (46.0). The tests hold a sample of provinces to within a factor of 1.7.
+
 ## What to know about the data
 
 - **Figures are estimates.** Population and GDP are Natural Earth's own estimates, mostly for 2019. Each country records the year of its figures. City populations are for the wider urban area.
+- **Province figures are modelled, not measured.** They are good enough to make a rich, crowded province worth more than an empty one, and no better. The weakest spots are deserts and high plateaus, which get too many people (Tibet about five times too many, Xinjiang nearly three), densely farmed land with few listed cities, which gets too few (Bihar about a quarter of its real population), and city-provinces whose metropolis spills into the neighbours (Delhi, Seoul and Moscow come out at half to two thirds). Every province in a country has much the same output per person, apart from the gap between town and country. Real figures for provinces would need another data source.
 - **Area is computed, not looked up.** The importer measures each province from its shape before simplifying it, and a country's area is the sum of its provinces. The tests hold a sample of countries and provinces to within 4% of official figures.
 - **Borders are as administered.** Natural Earth draws de facto boundaries. Somaliland and Northern Cyprus are their own entries, and Crimea is a province of Russia. If the game should start from different borders, the place to change them is the starting holder of the provinces concerned.
 - **Lakes are land.** The province shapes do not have lakes cut out of them, so the Great Lakes are part of the states and provinces around them. Drawing lakes needs another Natural Earth file.

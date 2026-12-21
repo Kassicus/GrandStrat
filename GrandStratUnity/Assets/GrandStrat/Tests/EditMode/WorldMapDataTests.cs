@@ -275,6 +275,81 @@ namespace GrandStrat.Tests
         }
 
         [Test]
+        public void ACountrysPeopleAndOutput_AreThoseOfItsProvinces()
+        {
+            var people = new long[data.Count];
+            var output = new double[data.Count];
+            foreach (ProvinceDefinition province in data.provinces)
+            {
+                Assert.GreaterOrEqual(province.population, 0, province.id);
+                Assert.GreaterOrEqual(province.gdpMillionsUsd, 0, province.id);
+                people[province.country] += province.population;
+                output[province.country] += province.gdpMillionsUsd;
+            }
+
+            for (int c = 0; c < data.Count; c++)
+            {
+                Assert.AreEqual(data[c].population, people[c], data[c].id);
+                Assert.AreEqual(data[c].gdpMillionsUsd, output[c], 1e-6 * System.Math.Max(1, data[c].gdpMillionsUsd), data[c].id);
+            }
+        }
+
+        // The source has no figures for provinces, so these are estimates from where the towns are.
+        // They should land in the right region of the real figure, not on it.
+        [TestCase("USA-3521", "California", 39.5e6)]
+        [TestCase("USA-3536", "Texas", 29.1e6)]
+        [TestCase("USA-3558", "New Jersey", 9.3e6)]       // most of its people are in the suburbs of cities across the state line
+        [TestCase("CAN-682", "Ontario", 14.6e6)]
+        [TestCase("DEU-1591", "Bavaria", 13.1e6)]
+        [TestCase("AUS-2654", "New South Wales", 8.1e6)]
+        [TestCase(null, "Greater London", 8.9e6)]
+        [TestCase(null, "Tokyo", 14e6)]                   // the city's 36 million spread over four prefectures
+        [TestCase(null, "São Paulo", 46e6)]
+        [TestCase(null, "Lagos", 13e6)]
+        public void ProvincePopulation_IsInTheRegionOfTheRealFigure(string id, string name, double real)
+        {
+            ProvinceDefinition province = id != null
+                ? data.FindProvince(id)
+                : data.provinces.Where(p => p.name == name).OrderByDescending(p => p.population).First();
+            Assert.AreEqual(name, province.name);
+            Assert.That((double)province.population, Is.InRange(real / 1.7, real * 1.7));
+        }
+
+        [TestCase("Nunavut", 500e3)]
+        [TestCase("Wyoming", 1.5e6)]
+        [TestCase("Northern Territory", 1e6)]
+        [TestCase("Gibraltar", 400e3)]
+        public void AnEmptyProvince_HoldsFewPeople(string name, double atMost)
+        {
+            ProvinceDefinition province = data.provinces.First(p => p.name == name);
+            Assert.That((double)province.population, Is.InRange(1.0, atMost));
+        }
+
+        [Test]
+        public void NoProvince_IsImpossiblyCrowded()
+        {
+            foreach (ProvinceDefinition province in data.provinces)
+            {
+                if (province.areaKm2 < 1) continue;
+                Assert.Less(province.population / province.areaKm2, 60000, $"{province.name} ({province.id})");
+            }
+        }
+
+        [Test]
+        public void RicherCountries_HaveRicherProvinces()
+        {
+            // A province's output per person stays within its country's range: between a countryman's and a townsman's.
+            foreach (ProvinceDefinition province in data.provinces)
+            {
+                CountryDefinition country = data[province.country];
+                if (province.population < 1000 || country.population <= 0 || country.gdpMillionsUsd <= 0) continue;
+
+                double perPerson = province.gdpMillionsUsd * 1e6 / province.population;
+                Assert.That(perPerson, Is.InRange(country.GdpPerCapitaUsd * 0.45, country.GdpPerCapitaUsd * 2.2), $"{province.name} ({province.id})");
+            }
+        }
+
+        [Test]
         public void ACountrysArea_IsThatOfItsProvinces()
         {
             for (int c = 0; c < data.Count; c++)

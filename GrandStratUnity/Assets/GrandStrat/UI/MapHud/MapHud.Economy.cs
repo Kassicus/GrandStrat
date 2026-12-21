@@ -1,0 +1,239 @@
+using System;
+using System.Globalization;
+using GrandStrat.Map;
+using GrandStrat.Simulation;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace GrandStrat.UI
+{
+    // The parts of the HUD that show the game in progress: the clock, the player's country, and what
+    // countries and provinces are worth. These change as time passes, so they are filled in on their
+    // own, without rebuilding the rest of the panel.
+    public sealed partial class MapHud
+    {
+        const string ActiveSpeedClass = "speed-button--active";
+
+        [Header("Game")]
+        [Tooltip("The game whose clock and economy are shown. Without one the HUD shows the map's own figures.")]
+        [SerializeField] GameSession session;
+
+        VisualElement topBar, observerBlock, playerBlock, playerSwatch, treasuryStat, manpowerStat;
+        Label dateLabel, clockNote, playerName, playerTreasury, playerIncome, playerManpower, playerManpowerNote;
+        Label treasuryValue, treasuryNote, manpowerValue, manpowerNote;
+        Label provincePopulationValue, provincePopulationNote, provinceOutputValue, provinceOutputNote;
+        Label provinceIncomeValue, provinceManpowerValue;
+        Button pauseButton, playButton;
+        readonly Button[] speedButtons = new Button[3];
+        bool economyDirty = true;
+
+        WorldEconomy Economy => session != null ? session.Economy : null;
+
+        string ClockHint => session != null ? "  ·  Space to pause" : string.Empty;
+
+        public void Configure(WorldMapView mapView, MapCameraController controller, MapInputController inputController, GameSession gameSession)
+        {
+            Configure(mapView, controller, inputController);
+            session = gameSession;
+        }
+
+        void OnSessionChanged()
+        {
+            economyDirty = true;
+        }
+
+        void BindEconomy()
+        {
+            topBar = root.Q("topBar");
+            dateLabel = root.Q<Label>("dateLabel");
+            clockNote = root.Q<Label>("clockNote");
+            observerBlock = root.Q("observerBlock");
+            playerBlock = root.Q("playerBlock");
+            playerSwatch = root.Q("playerSwatch");
+            playerName = root.Q<Label>("playerName");
+            playerTreasury = root.Q<Label>("playerTreasury");
+            playerIncome = root.Q<Label>("playerIncome");
+            playerManpower = root.Q<Label>("playerManpower");
+            playerManpowerNote = root.Q<Label>("playerManpowerNote");
+
+            treasuryStat = root.Q("treasuryStat");
+            treasuryValue = root.Q<Label>("treasuryValue");
+            treasuryNote = root.Q<Label>("treasuryNote");
+            manpowerStat = root.Q("manpowerStat");
+            manpowerValue = root.Q<Label>("manpowerValue");
+            manpowerNote = root.Q<Label>("manpowerNote");
+
+            provincePopulationValue = root.Q<Label>("provincePopulationValue");
+            provincePopulationNote = root.Q<Label>("provincePopulationNote");
+            provinceOutputValue = root.Q<Label>("provinceOutputValue");
+            provinceOutputNote = root.Q<Label>("provinceOutputNote");
+            provinceIncomeValue = root.Q<Label>("provinceIncomeValue");
+            provinceManpowerValue = root.Q<Label>("provinceManpowerValue");
+
+            // None of these may take the keyboard: Space would then press the button as well as pause the game.
+            pauseButton = root.Q<Button>("pauseButton");
+            pauseButton.focusable = false;
+            pauseButton.clicked += () => session?.TogglePause();
+
+            for (int i = 0; i < speedButtons.Length; i++)
+            {
+                int speed = i + 1;
+                speedButtons[i] = root.Q<Button>($"speed{speed}Button");
+                speedButtons[i].focusable = false;
+                speedButtons[i].clicked += () => session?.SetSpeed(speed);
+            }
+
+            Button player = root.Q<Button>("playerButton");
+            player.focusable = false;
+            player.clicked += () =>
+            {
+                if (session != null && session.HasPlayer) SelectAndShowCountry(session.PlayerCountry);
+            };
+
+            playButton = root.Q<Button>("playButton");
+            playButton.focusable = false;
+            playButton.clicked += () =>
+            {
+                if (session == null || map.SelectedCountry < 0) return;
+                if (session.PlayerCountry == map.SelectedCountry) session.StopPlaying();
+                else session.PlayAs(map.SelectedCountry);
+            };
+        }
+
+        /// <summary>Fills in everything that changes as the game runs.</summary>
+        void ShowEconomy()
+        {
+            economyDirty = false;
+            ShowClock();
+            ShowPlayer();
+            ShowWindows();
+
+            WorldMapData data = map.Data;
+            if (data == null || shownCountry < 0 || shownCountry >= data.Count) return;
+
+            if (shownProvince >= 0 && shownProvince < data.provinces.Count) ShowProvinceEconomy(shownProvince);
+            else ShowCountryEconomy(shownCountry);
+        }
+
+        void ShowClock()
+        {
+            GameClock clock = session != null ? session.Clock : null;
+            bool running = clock != null && Economy != null;
+            topBar.EnableInClassList(HiddenClass, !running);
+            if (!running) return;
+
+            dateLabel.text = clock.Date.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
+            clockNote.text = clock.Paused ? "Paused" : $"{clock.DaysPerSecond.ToString("0.#", CultureInfo.InvariantCulture)} days a second";
+
+            pauseButton.text = clock.Paused ? "RESUME" : "PAUSE";
+            pauseButton.EnableInClassList(ActiveSpeedClass, clock.Paused);
+            for (int i = 0; i < speedButtons.Length; i++)
+            {
+                speedButtons[i].EnableInClassList(HiddenClass, i >= clock.SpeedCount);
+                speedButtons[i].EnableInClassList(ActiveSpeedClass, clock.Speed == i + 1);
+            }
+        }
+
+        void ShowPlayer()
+        {
+            WorldEconomy economy = Economy;
+            bool playing = economy != null && session.HasPlayer && map.Data != null && session.PlayerCountry < map.Data.Count;
+            observerBlock.EnableInClassList(HiddenClass, playing);
+            playerBlock.EnableInClassList(HiddenClass, !playing);
+            if (!playing) return;
+
+            int player = session.PlayerCountry;
+            CountryDefinition country = map.Data[player];
+            playerSwatch.style.backgroundColor = map.Style.CountryColor(country);
+            playerName.text = country.name;
+
+            playerTreasury.text = CountryFormat.Money(economy.TreasuryOf(player));
+            playerIncome.text = $"+{CountryFormat.Money(economy.MonthlyIncomeOf(player))} a month";
+            playerManpower.text = CountryFormat.Short(economy.ManpowerOf(player));
+            playerManpowerNote.text = $"of {CountryFormat.Short(economy.ManpowerCapOf(player))}";
+            ShowPlayerResearch(economy, player);
+        }
+
+        void ShowCountryEconomy(int index)
+        {
+            CountryDefinition country = map.Data[index];
+            WorldEconomy economy = Economy;
+            bool isPlayer = session != null && session.PlayerCountry == index;
+
+            panelStatus.text = isPlayer ? "YOUR COUNTRY" : CountryFormat.Status(country).ToUpperInvariant();
+            playButton.EnableInClassList(HiddenClass, economy == null);
+            playButton.text = isPlayer ? "RELEASE" : "PLAY";
+
+            // A country is the provinces it holds, so its people and output move with its borders.
+            long people = economy != null ? economy.PopulationOf(index) : country.population;
+            double output = economy != null ? economy.OutputOf(index) : country.gdpMillionsUsd;
+
+            populationValue.text = CountryFormat.Population(people);
+            populationNote.text = people != country.population
+                ? $"Was {CountryFormat.Population(country.population)}"
+                : people > 0 ? $"{CountryFormat.Number(people)} in {country.populationYear}" : string.Empty;
+
+            gdpValue.text = CountryFormat.Dollars(output * 1e6);
+            gdpNote.text = Math.Abs(output - country.gdpMillionsUsd) > 0.5
+                ? $"Was {CountryFormat.Dollars(country.gdpMillionsUsd * 1e6)}"
+                : output > 0 ? $"{country.gdpYear} estimate" : string.Empty;
+            gdpPerPersonValue.text = people > 0 ? CountryFormat.Dollars(Math.Round(output * 1e6 / people)) : CountryFormat.Missing;
+
+            double area = map.Territory.AreaOf(index);
+            densityValue.text = area > 0 ? CountryFormat.Density(people / area) : CountryFormat.Missing;
+
+            treasuryStat.EnableInClassList(HiddenClass, economy == null);
+            manpowerStat.EnableInClassList(HiddenClass, economy == null);
+            ShowCountryInfrastructure(index);
+            if (economy == null) return;
+
+            treasuryValue.text = CountryFormat.Money(economy.TreasuryOf(index));
+            treasuryNote.text = $"+{CountryFormat.Money(economy.MonthlyIncomeOf(index))} a month";
+
+            long men = economy.ManpowerOf(index), most = economy.ManpowerCapOf(index);
+            manpowerValue.text = CountryFormat.Short(men);
+            manpowerNote.text = most == 0 ? "No people of its own"
+                : men < most ? $"Recovering to {CountryFormat.Short(most)}"
+                : men > most ? $"Over its limit of {CountryFormat.Short(most)}"
+                : "At full strength";
+        }
+
+        void ShowProvinceEconomy(int index)
+        {
+            WorldMapData data = map.Data;
+            ProvinceDefinition province = data.provinces[index];
+            Territory territory = map.Territory;
+            WorldEconomy economy = Economy;
+            int owner = territory.OwnerOf(index);
+            bool occupied = territory.IsOccupied(index);
+
+            playButton.AddToClassList(HiddenClass);
+
+            long ownerPeople = economy != null ? economy.PopulationOf(owner) : data[owner].population;
+            provincePopulationValue.text = CountryFormat.Population(province.population);
+            provincePopulationNote.text = province.population > 0 && ownerPeople > 0
+                ? $"{Share((double)province.population / ownerPeople)} of {data[owner].name}"
+                : string.Empty;
+
+            double output = economy != null ? economy.OutputOfProvince(index) : province.gdpMillionsUsd;
+            provinceOutputValue.text = CountryFormat.Dollars(output * 1e6);
+            provinceOutputNote.text = output > 0 && province.population > 0
+                ? $"{CountryFormat.Dollars(Math.Round(output * 1e6 / province.population))} per person"
+                : string.Empty;
+
+            ShowProvinceInfrastructure(index, owner);
+            if (economy == null)
+            {
+                provinceIncomeValue.text = provinceManpowerValue.text = CountryFormat.Missing;
+                return;
+            }
+
+            EconomySettings settings = economy.Settings;
+            string income = $"{CountryFormat.Money(economy.IncomeOfProvince(index) / 12)} a month";
+            provinceIncomeValue.text = occupied ? $"{income}  ·  occupied, {Share(settings.occupiedYield)}" : income;
+            provinceManpowerValue.text = occupied
+                ? "None while occupied"
+                : $"{CountryFormat.Number(economy.ManpowerOfProvince(index))} men";
+        }
+    }
+}

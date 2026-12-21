@@ -1,0 +1,348 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d3797d4d0723434b9eb41be9c4154da, type: 3}
+  m_Name: GameRules
+  m_EditorClassIdentifier: GrandStrat.Runtime::GrandStrat.Simulation.GameRules
+  rules:
+    technologies:
+    - id: logistics
+      name: Modern Logistics
+      branch: 0
+      tier: 1
+      cost: 100
+      requires: []
+      description: Freight and passengers planned as one system, from the quay to the railhead.
+    - id: grid
+      name: Grid Modernisation
+      branch: 0
+      tier: 1
+      cost: 100
+      requires: []
+      description: Power that reaches every workshop and stays on.
+    - id: fieldworks
+      name: Field Engineering
+      branch: 1
+      tier: 1
+      cost: 100
+      requires: []
+      description: Digging in, and building where there are no builders.
+    - id: naval
+      name: Naval Engineering
+      branch: 1
+      tier: 1
+      cost: 100
+      requires: []
+      description: Dry docks, deep berths and the yards to keep warships at sea.
+    - id: aviation
+      name: Military Aviation
+      branch: 1
+      tier: 2
+      cost: 250
+      requires:
+      - fieldworks
+      description: Hardened runways, and the crews to keep aircraft flying.
+    - id: automation
+      name: Industrial Automation
+      branch: 0
+      tier: 2
+      cost: 250
+      requires:
+      - grid
+      description: Factories that run themselves through the night.
+    - id: networks
+      name: Digital Networks
+      branch: 0
+      tier: 2
+      cost: 250
+      requires:
+      - grid
+      description: Fibre, exchanges and the halls of machines at the end of them.
+    - id: rocketry
+      name: Rocketry
+      branch: 1
+      tier: 3
+      cost: 600
+      requires:
+      - aviation
+      description: Guided missiles, and the engines that lift them.
+    - id: carriers
+      name: Carrier Aviation
+      branch: 1
+      tier: 3
+      cost: 600
+      requires:
+      - naval
+      - aviation
+      description: Airfields that go to sea.
+    - id: reactors
+      name: Advanced Reactors
+      branch: 0
+      tier: 3
+      cost: 600
+      requires:
+      - automation
+      description: Nuclear plants a country can build to a schedule.
+    - id: highspeed
+      name: High-Speed Rail
+      branch: 0
+      tier: 3
+      cost: 600
+      requires:
+      - logistics
+      - automation
+      description: Dedicated lines that bring cities within an hour of each other.
+    - id: orbital
+      name: Orbital Launch
+      branch: 0
+      tier: 4
+      cost: 1200
+      requires:
+      - rocketry
+      - networks
+      description: Putting a payload into orbit, and doing it again next month.
+    buildings:
+    - id: roads
+      name: Road network
+      branch: 0
+      description: Paved roads to every town. Everything else is built faster for them.
+      technology: 
+      cost: 20
+      costShare: 0.005
+      months: 6
+      maxLevel: 2
+      countryLimit: 0
+      coastal: 0
+      effects:
+      - kind: 0
+        amount: 3
+      - kind: 2
+        amount: 10
+    - id: university
+      name: University
+      branch: 0
+      description: Trains the people who do a country's research. The richer the province, the more it adds.
+      technology: 
+      cost: 100
+      costShare: 0.008
+      months: 12
+      maxLevel: 2
+      countryLimit: 0
+      coastal: 0
+      effects:
+      - kind: 5
+        amount: 0.5
+    - id: rail
+      name: Rail network
+      branch: 0
+      description: Lines linking the province's towns to each other and to its neighbours.
+      technology: logistics
+      cost: 300
+      costShare: 0.012
+      months: 18
+      maxLevel: 2
+      countryLimit: 0
+      coastal: 0
+      effects:
+      - kind: 0
+        amount: 5
+      - kind: 2
+        amount: 20
+    - id: port
+      name: Commercial port
+      branch: 0
+      description: Container berths and the cranes to work them.
+      technology: logistics
+      cost: 200
+      costShare: 0.01
+      months: 12
+      maxLevel: 2
+      countryLimit: 0
+      coastal: 1
+      effects:
+      - kind: 0
+        amount: 6
+    - id: powergrid
+      name: Power grid
+      branch: 0
+      description: New lines and substations, so that industry never waits for power.
+      technology: grid
+      cost: 0
+      costShare: 0.012
+      months: 9
+      maxLevel: 2
+      countryLimit: 0
+      coastal: 0
+      effects:
+      - kind: 0
+        amount: 6
+    - id: industry
+      name: Industrial zone
+      branch: 0
+      description: Serviced land for modern factories, and the factories to go with it.
+      technology: automation
+      cost: 0
+      costShare: 0.02
+      months: 12
+      maxLevel: 3
+      countryLimit: 0
+      coastal: 0
+      effects:
+      - kind: 0
+        amount: 10
+    - id: datacenter
+      name: Data center
+      branch: 0
+      description: Halls of computers for the province's laboratories and firms.
+      technology: networks
+      cost: 1000
+      costShare: 0.01
+      months: 12
+      maxLevel: 3
+      countryLimit: 0
+      coastal: 0
+      effects:
+      - kind: 5
+        amount: 1
+      - kind: 0
+        amount: 2
+    - id: reactor
+      name: Nuclear plant
+      branch: 0
+      description: Cheap, steady power for decades, once it is finally built.
+      technology: reactors
+      cost: 6000
+      costShare: 0.015
+      months: 30
+      maxLevel: 1
+      countryLimit: 0
+      coastal: 0
+      effects:
+      - kind: 0
+        amount: 12
+    - id: highspeedrail
+      name: High-speed line
+      branch: 0
+      description: A dedicated passenger line through the province.
+      technology: highspeed
+      cost: 2000
+      costShare: 0.02
+      months: 24
+      maxLevel: 1
+      countryLimit: 0
+      coastal: 0
+      effects:
+      - kind: 0
+        amount: 8
+      - kind: 2
+        amount: 30
+    - id: spacecenter
+      name: Space center
+      branch: 0
+      description: A launch site and the institutes around it. A country has only one.
+      technology: orbital
+      cost: 15000
+      costShare: 0
+      months: 36
+      maxLevel: 1
+      countryLimit: 1
+      coastal: 0
+      effects:
+      - kind: 4
+        amount: 25
+    - id: armybase
+      name: Army base
+      branch: 1
+      description: Barracks, ranges and depots. Somewhere to raise and keep land forces.
+      technology: 
+      cost: 400
+      costShare: 0
+      months: 9
+      maxLevel: 2
+      countryLimit: 0
+      coastal: 0
+      effects:
+      - kind: 6
+        amount: 2
+      - kind: 1
+        amount: 10
+    - id: fort
+      name: Fortifications
+      branch: 1
+      description: Prepared positions that make the province costly to take.
+      technology: fieldworks
+      cost: 300
+      costShare: 0.002
+      months: 9
+      maxLevel: 3
+      countryLimit: 0
+      coastal: 0
+      effects:
+      - kind: 3
+        amount: 1
+    - id: navalbase
+      name: Naval base
+      branch: 1
+      description: A home port for warships, with the docks to repair them.
+      technology: naval
+      cost: 3000
+      costShare: 0
+      months: 18
+      maxLevel: 2
+      countryLimit: 0
+      coastal: 1
+      effects:
+      - kind: 7
+        amount: 4
+    - id: airbase
+      name: Air base
+      branch: 1
+      description: Runways, shelters and fuel for combat aircraft.
+      technology: aviation
+      cost: 2000
+      costShare: 0
+      months: 12
+      maxLevel: 2
+      countryLimit: 0
+      coastal: 0
+      effects:
+      - kind: 8
+        amount: 3
+    - id: missiles
+      name: Missile battery
+      branch: 1
+      description: Launchers and radar that keep ships and aircraft at a distance.
+      technology: rocketry
+      cost: 2500
+      costShare: 0
+      months: 12
+      maxLevel: 1
+      countryLimit: 0
+      coastal: 0
+      effects:
+      - kind: 3
+        amount: 2
+    - id: carrierdock
+      name: Carrier dock
+      branch: 1
+      description: A deep-water berth for a carrier and the air group she brings.
+      technology: carriers
+      cost: 8000
+      costShare: 0
+      months: 30
+      maxLevel: 1
+      countryLimit: 0
+      coastal: 1
+      effects:
+      - kind: 7
+        amount: 6
+      - kind: 8
+        amount: 2

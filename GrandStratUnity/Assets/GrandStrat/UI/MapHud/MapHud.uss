@@ -8,6 +8,8 @@
     --gs-rule: rgba(214, 190, 138, 0.22);
     --gs-accent: rgb(214, 190, 138);
     --gs-map-ink: rgba(22, 28, 36, 0.82);
+    --gs-military: rgb(204, 132, 118);
+    --gs-warn: rgb(226, 142, 120);
 }
 
 .hud {
@@ -132,10 +134,18 @@
 
 /* ---- Fixed furniture ---- */
 
-.title-block {
+/* ---- Top row: the title, then the clock and the player's country ---- */
+
+.top-row {
     position: absolute;
     left: 22px;
     top: 22px;
+    flex-direction: row;
+    align-items: stretch;
+}
+
+.title-block {
+    margin-right: 10px;
     padding: 9px 16px 10px 16px;
     border-radius: 4px;
     border-width: 1px;
@@ -158,6 +168,148 @@
     color: var(--gs-ink-muted);
     font-size: 13px;
     letter-spacing: 1px;
+}
+
+.top-bar {
+    flex-direction: row;
+    align-items: stretch;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: var(--gs-rule);
+    background-color: var(--gs-surface);
+}
+
+.top-bar__group {
+    justify-content: center;
+    padding: 0 16px;
+    border-left-width: 1px;
+    border-left-color: var(--gs-rule);
+}
+
+/* Wide enough for the longest date, so the buttons beside it stay put as the months go by. */
+.top-bar__group--clock {
+    width: 216px;
+    border-left-width: 0;
+}
+
+/* Room for a figure to grow a digit without the bar changing size. */
+.top-bar__group--figure {
+    min-width: 196px;
+}
+
+.top-bar__group--controls {
+    flex-direction: row;
+    align-items: center;
+    padding: 0 10px 0 4px;
+    border-left-width: 0;
+}
+
+.top-bar__player {
+    flex-direction: row;
+    align-items: stretch;
+}
+
+.top-bar__date {
+    margin: 0;
+    padding: 0;
+    font-size: 17px;
+    -unity-font-style: bold;
+}
+
+.top-bar__label {
+    margin: 0;
+    padding: 0;
+    color: var(--gs-ink-faint);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+}
+
+.top-bar__value {
+    margin: 2px 0 0 0;
+    padding: 0;
+    font-size: 17px;
+    -unity-font-style: bold;
+}
+
+.top-bar__note {
+    margin: 2px 0 0 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 13px;
+}
+
+.top-bar__note--inline {
+    margin: 0 0 1px 8px;
+}
+
+.top-bar__figure {
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+/* The player's country: a button that selects it. */
+.top-bar__country {
+    flex-direction: row;
+    align-items: center;
+    margin: 0;
+    padding: 0 16px;
+    border-width: 0;
+    border-left-width: 1px;
+    border-radius: 0;
+    border-color: var(--gs-rule);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--gs-ink);
+    -unity-text-align: middle-left;
+    transition-duration: 0.12s;
+}
+
+.top-bar__country:hover {
+    background-color: var(--gs-surface-hover);
+}
+
+.top-bar__swatch {
+    width: 12px;
+    height: 34px;
+    margin-right: 11px;
+    border-radius: 2px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.speed-button {
+    height: 30px;
+    min-width: 38px;
+    margin: 0 0 0 6px;
+    padding: 0 9px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: var(--gs-surface-raised);
+    color: var(--gs-ink-muted);
+    font-size: 13px;
+    letter-spacing: 1px;
+    transition-duration: 0.12s;
+}
+
+.speed-button:hover {
+    border-color: var(--gs-accent);
+    background-color: var(--gs-surface-hover);
+    color: var(--gs-ink);
+}
+
+.speed-button:active {
+    background-color: rgba(214, 190, 138, 0.25);
+}
+
+.speed-button--pause {
+    min-width: 82px;
+}
+
+/* The speed the clock is running at, and the pause button while the clock is stopped. */
+.speed-button--active {
+    border-color: var(--gs-accent);
+    background-color: rgba(214, 190, 138, 0.2);
+    color: var(--gs-ink);
 }
 
 .status-bar {
@@ -219,12 +371,13 @@
 
 /* ---- Country panel ---- */
 
+/* Below the top row, which may reach right across the screen once a country is being played. */
 .info-panel {
     position: absolute;
-    top: 22px;
+    top: 96px;
     right: 22px;
     width: 404px;
-    max-height: 96%;
+    max-height: 89%;
     border-radius: 6px;
     border-width: 1px;
     border-color: var(--gs-rule);
@@ -307,6 +460,12 @@
 
 .icon-button:active {
     background-color: rgba(214, 190, 138, 0.25);
+}
+
+/* The one button in the header that changes the game rather than the view. */
+.icon-button--primary {
+    border-color: var(--gs-accent);
+    color: var(--gs-accent);
 }
 
 .icon-button--close {
@@ -518,4 +677,344 @@
 .chip--foreign {
     border-color: rgba(214, 190, 138, 0.55);
     color: var(--gs-accent);
+}
+
+/* A chip that does something rather than going somewhere. */
+.chip--action {
+    border-color: var(--gs-accent);
+    color: var(--gs-accent);
+}
+
+.chip--action:hover {
+    color: var(--gs-ink);
+}
+
+.chip--action:disabled {
+    border-color: rgba(255, 255, 255, 0.14);
+    color: var(--gs-ink-faint);
+    opacity: 1;
+}
+
+/* ---- Research in the top bar ---- */
+
+/* A long name is cut short rather than pushing the bar off the screen. */
+.top-bar__value--name {
+    max-width: 210px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.top-bar__research {
+    align-items: stretch;
+}
+
+/* A fixed width, so the bar doesn't change size from one project to the next. */
+.top-bar__research-text {
+    width: 236px;
+    justify-content: center;
+}
+
+.top-bar__research-heading {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.top-bar__research-note {
+    margin: 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 12px;
+}
+
+.top-bar__value--project {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Nothing is being researched: the points are going to waste, so the note stands out. */
+.top-bar__research--idle .top-bar__research-note {
+    color: var(--gs-accent);
+}
+
+.top-bar__research--idle .top-bar__value--project {
+    color: var(--gs-ink-muted);
+}
+
+/* The track is the background and the fill is the text colour: see Gauge.cs. */
+.gauge {
+    height: 3px;
+    margin-top: 4px;
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--gs-accent);
+}
+
+/* ---- Windows: research, and what to build ---- */
+
+.window {
+    position: absolute;
+    left: 22px;
+    top: 96px;
+    width: 920px;
+    max-height: 85%;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: var(--gs-rule);
+    background-color: var(--gs-surface);
+    overflow: hidden;
+}
+
+.window__header {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: flex-start;
+    padding: 16px 14px 13px 22px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--gs-rule);
+}
+
+.window__heading {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.window__title {
+    margin: 0;
+    padding: 0;
+    font-size: 20px;
+    -unity-font-style: bold;
+    letter-spacing: 3px;
+    white-space: normal;
+}
+
+.window__subtitle {
+    margin: 4px 0 0 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 13px;
+    white-space: normal;
+}
+
+.window__status {
+    flex-shrink: 0;
+    padding: 11px 22px 13px 22px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--gs-rule);
+}
+
+.window__status-text {
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    white-space: normal;
+}
+
+.window__status .gauge {
+    height: 5px;
+    margin-top: 8px;
+}
+
+.window__scroll {
+    flex-shrink: 1;
+}
+
+.window__columns {
+    flex-direction: row;
+    padding: 14px 22px 10px 22px;
+}
+
+.window__column {
+    width: 50%;
+    padding-right: 9px;
+}
+
+.window__column--second {
+    padding-right: 0;
+    padding-left: 9px;
+}
+
+/* One technology, or one kind of building. */
+.card {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 6px;
+    padding: 8px 10px 9px 12px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgba(255, 255, 255, 0.1);
+    background-color: var(--gs-surface-raised);
+}
+
+.card__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.card__name {
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.card__meta {
+    margin: 2px 0 0 0;
+    padding: 0;
+    color: var(--gs-ink);
+    font-size: 12px;
+    white-space: normal;
+}
+
+/* The price, when the treasury doesn't cover it. */
+.card__meta--short {
+    color: var(--gs-warn);
+}
+
+.card__detail {
+    margin: 2px 0 0 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 12px;
+    white-space: normal;
+}
+
+.card__side {
+    flex-shrink: 0;
+    width: 108px;
+    margin-left: 10px;
+    align-items: flex-end;
+}
+
+.card__state {
+    margin: 0;
+    padding: 0;
+    color: var(--gs-ink-faint);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    -unity-text-align: middle-right;
+    white-space: normal;
+}
+
+.card__button {
+    height: 28px;
+    min-width: 96px;
+    margin: 0;
+    padding: 0 10px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: var(--gs-accent);
+    background-color: var(--gs-surface-raised);
+    color: var(--gs-accent);
+    font-size: 12px;
+    letter-spacing: 1px;
+    transition-duration: 0.12s;
+}
+
+.card__button:hover {
+    background-color: var(--gs-surface-hover);
+    color: var(--gs-ink);
+}
+
+.card__button:active {
+    background-color: rgba(214, 190, 138, 0.25);
+}
+
+.card__button:disabled {
+    border-color: rgba(255, 255, 255, 0.14);
+    color: var(--gs-ink-faint);
+    opacity: 1;
+}
+
+/* Researched, or built as far as it goes. */
+.card--done {
+    border-color: rgba(214, 190, 138, 0.35);
+}
+
+.card--done .card__state {
+    color: var(--gs-accent);
+}
+
+/* Being researched or built right now. */
+.card--active {
+    border-color: var(--gs-accent);
+    background-color: rgba(214, 190, 138, 0.1);
+}
+
+.card--active .card__state {
+    color: var(--gs-ink);
+}
+
+/* Out of reach until something else is researched. */
+.card--locked .card__name,
+.card--locked .card__meta,
+.card--done .card__meta {
+    color: var(--gs-ink-muted);
+}
+
+/* ---- What stands in a province ---- */
+
+.section__note {
+    margin: 0 0 4px 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 13px;
+    white-space: normal;
+}
+
+.section__note--active {
+    color: var(--gs-accent);
+}
+
+.section__action {
+    align-self: flex-start;
+    margin: 4px 0 0 0;
+}
+
+.tag {
+    height: 24px;
+    margin: 0 6px 6px 0;
+    padding: 0 9px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgba(214, 190, 138, 0.4);
+    font-size: 13px;
+    -unity-text-align: middle-center;
+}
+
+.tag--military {
+    border-color: var(--gs-military);
+}
+
+/* ---- News: something was finished ---- */
+
+.notice-list {
+    position: absolute;
+    left: 964px;
+    top: 90px;
+    align-items: flex-start;
+}
+
+.notice {
+    margin: 6px 0 0 0;
+    padding: 7px 14px;
+    border-width: 1px;
+    border-left-width: 3px;
+    border-radius: 4px;
+    border-color: var(--gs-rule);
+    border-left-color: var(--gs-accent);
+    background-color: var(--gs-surface);
+    max-width: 500px;
+    color: var(--gs-ink);
+    font-size: 13px;
+    white-space: normal;
+    -unity-text-align: middle-left;
+    transition-duration: 0.12s;
+}
+
+.notice:hover {
+    border-color: var(--gs-accent);
 }

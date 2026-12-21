@@ -37,6 +37,12 @@ namespace GrandStrat.Map
         /// <summary>True while the pointer is over a HUD panel rather than the map.</summary>
         public bool PointerOverHud { get; private set; }
 
+        /// <summary>
+        /// Set by the HUD while it has a window open: Escape then closes the window, and the map
+        /// leaves the selection alone.
+        /// </summary>
+        public bool EscapeTaken { get; set; }
+
         /// <summary>Pointer position in screen pixels, origin bottom-left.</summary>
         public Vector2 PointerPosition { get; private set; }
 
@@ -165,7 +171,7 @@ namespace GrandStrat.Map
             }
 
             if (keyboard.fKey.wasPressedThisFrame) cameraController.FocusSelection();
-            if (keyboard.escapeKey.wasPressedThisFrame) map.ClearSelection();
+            if (keyboard.escapeKey.wasPressedThisFrame && !EscapeTaken) map.ClearSelection();
         }
 
         bool IsOverHud(Vector2 screenPosition)

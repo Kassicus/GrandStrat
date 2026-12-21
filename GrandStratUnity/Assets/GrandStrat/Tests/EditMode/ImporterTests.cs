@@ -262,6 +262,30 @@ namespace GrandStrat.Tests
             result = NaturalEarthImporter.Bake(Countries, Provinces(), Places(), Overrides);
         }
 
+        [Test]
+        public void Provinces_ShareOutTheirCountrysPeopleAndOutput()
+        {
+            // West has a million people and an economy of 5,000 million dollars.
+            ProvinceDefinition northwest = result.Provinces[Northwest];
+            ProvinceDefinition southwest = result.Provinces[Southwest];
+            ProvinceDefinition outpost = result.Provinces[Outpost];
+
+            Assert.AreEqual(1000000, northwest.population + southwest.population + outpost.population);
+            Assert.AreEqual(5000, northwest.gdpMillionsUsd + southwest.gdpMillionsUsd + outpost.gdpMillionsUsd, 1e-6);
+
+            Assert.Greater(northwest.population, southwest.population, "Westhaven, by far the biggest city, is in Northwest.");
+            Assert.Greater(southwest.population, outpost.population, "Outpost has no town at all.");
+            Assert.Greater(outpost.population, 0);
+            Assert.Greater(northwest.gdpMillionsUsd, southwest.gdpMillionsUsd);
+
+            // A research station is not a town, however many people the source says it has.
+            Assert.Less(northwest.population, 900000);
+
+            // East has no figures on record.
+            Assert.AreEqual(0, result.Provinces[Eastland].population);
+            Assert.AreEqual(0, result.Provinces[Eastland].gdpMillionsUsd);
+        }
+
         int Pick(float longitude, float latitude)
         {
             return MapPicker.PickProvince(result.Geometry, MapProjection.Project(longitude, latitude));
@@ -593,6 +617,103 @@ namespace GrandStrat.Tests
             CollectionAssert.IsEmpty(result.Provinces[South].cities);
             Assert.AreEqual(-1, result.Provinces[South].MainCity);
             Assert.AreEqual(3, result.Report.provincesWithoutCity, "Dot, South and Outpost.");
+        }
+    }
+
+    /// <summary>How the people of the listed towns and cities are counted towards provinces.</summary>
+    public class ProvincePeopleTests
+    {
+        static string Country(string code, string name, long population)
+        {
+            return TestGeoJson.Feature(
+                $"\"ADM0_A3\": \"{code}\", \"NAME\": \"{name}\", \"ADMIN\": \"{name}\", \"SOVEREIGNT\": \"{name}\", \"SOV_A3\": \"{code}\", " +
+                $"\"POP_EST\": {population}, \"GDP_MD\": 1000", "null");
+        }
+
+        static string Unit(string code, string name, string countryCode, string geometry)
+        {
+            return TestGeoJson.Feature(
+                $"\"adm1_code\": \"{code}\", \"name\": \"{name}\", \"type_en\": \"State\", \"adm0_a3\": \"{countryCode}\", \"admin\": \"{countryCode}\"",
+                geometry);
+        }
+
+        static string Town(string name, string country, double population, double longitude, double latitude)
+        {
+            return TestGeoJson.Feature(
+                $"\"name\": \"{name}\", \"adm0_a3\": \"{country}\", \"featurecla\": \"Populated place\", " +
+                $"\"adm0cap\": 0, \"pop_max\": {TestGeoJson.Number(population)}, \"scalerank\": 3",
+                TestGeoJson.Point(longitude, latitude));
+        }
+
+        // Two countries side by side, each a northern and a southern half of the same size.
+        //   Home    x 0..10:  North (y 5..10) and South (y 0..5)
+        //   Abroad  x 10..20: Upper (y 5..10) and Lower (y 0..5)
+        const int Lower = 0, Upper = 1, North = 2, South = 3;
+
+        static NaturalEarthImporter.BakeResult Bake(params string[] towns)
+        {
+            string countries = TestGeoJson.Collection(new[] { Country("HOM", "Home", 10000000), Country("ABR", "Abroad", 1000000) });
+            string provinces = TestGeoJson.Collection(new[]
+            {
+                Unit("HOM-1", "North", "HOM", TestGeoJson.Polygon(TestGeoJson.Box(0, 5, 10, 10))),
+                Unit("HOM-2", "South", "HOM", TestGeoJson.Polygon(TestGeoJson.Box(0, 0, 10, 5))),
+                Unit("ABR-1", "Lower", "ABR", TestGeoJson.Polygon(TestGeoJson.Box(10, 0, 20, 5))),
+                Unit("ABR-2", "Upper", "ABR", TestGeoJson.Polygon(TestGeoJson.Box(10, 5, 20, 10))),
+            });
+
+            NaturalEarthImporter.BakeResult result = NaturalEarthImporter.Bake(countries, provinces, TestGeoJson.Collection(towns), null);
+            Assert.AreEqual("South", result.Provinces[South].name);
+            Assert.AreEqual("Lower", result.Provinces[Lower].name);
+            return result;
+        }
+
+        [Test]
+        public void ABigCity_ReachesIntoTheProvinceNextDoor()
+        {
+            // Four million people don't fit on the two kilometres between the city's centre and the
+            // provincial border: its suburbs are on the other side.
+            NaturalEarthImporter.BakeResult atTheBorder = Bake(Town("Metropolis", "HOM", 4000000, 5, 5.02));
+            NaturalEarthImporter.BakeResult inland = Bake(Town("Metropolis", "HOM", 4000000, 5, 7.5));
+
+            long north = atTheBorder.Provinces[North].population, south = atTheBorder.Provinces[South].population;
+            Assert.AreEqual(10000000, north + south);
+            Assert.Greater(north, south, "The centre, where a city is densest, is in North.");
+            Assert.Greater(south, 3000000);
+
+            Assert.Less(inland.Provinces[South].population, 2500000, "Far from the border, the city is North's alone.");
+        }
+
+        [Test]
+        public void ATown_StaysInItsProvince()
+        {
+            NaturalEarthImporter.BakeResult atTheBorder = Bake(Town("Smallville", "HOM", 200000, 5, 5.02));
+            NaturalEarthImporter.BakeResult inland = Bake(Town("Smallville", "HOM", 200000, 5, 7.5));
+
+            Assert.AreEqual(inland.Provinces[South].population, atTheBorder.Provinces[South].population);
+        }
+
+        [Test]
+        public void ACity_DoesNotReachAbroad()
+        {
+            // Metropolis is on Home's eastern border, next to Abroad's Upper. Abroad has no towns of its
+            // own, so its people are spread evenly over its two halves, and must stay so.
+            NaturalEarthImporter.BakeResult result = Bake(Town("Metropolis", "HOM", 4000000, 9.98, 7.5));
+            NaturalEarthImporter.BakeResult without = Bake();
+
+            Assert.AreEqual(without.Provinces[Upper].population, result.Provinces[Upper].population);
+            Assert.AreEqual(1000000, result.Provinces[Upper].population + result.Provinces[Lower].population);
+            Assert.AreEqual(10000000, result.Provinces[North].population + result.Provinces[South].population);
+        }
+
+        [Test]
+        public void ACityOnTheCoast_KeepsAllItsPeople()
+        {
+            // Half the circle around a coastal city is water. Nobody lives there: the city's people are
+            // all on land, so a coastal city counts for as much as the same city inland.
+            NaturalEarthImporter.BakeResult coastal = Bake(Town("Seaside", "HOM", 4000000, 0.02, 7.5));
+            NaturalEarthImporter.BakeResult inland = Bake(Town("Seaside", "HOM", 4000000, 5, 7.5));
+
+            Assert.AreEqual(inland.Provinces[North].population, coastal.Provinces[North].population);
         }
     }
 

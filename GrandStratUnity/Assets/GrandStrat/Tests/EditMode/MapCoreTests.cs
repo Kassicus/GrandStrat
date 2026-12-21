@@ -745,6 +745,37 @@ namespace GrandStrat.Tests
         }
 
         [Test]
+        public void ShortMoney_IsGivenInMillions_ToThreeFigures()
+        {
+            Assert.AreEqual("$21.4T", CountryFormat.Money(21433226));
+            Assert.AreEqual("$642B", CountryFormat.Money(642000));
+            Assert.AreEqual("$53.5B", CountryFormat.Money(53500));
+            Assert.AreEqual("$1.23B", CountryFormat.Money(1234));
+            Assert.AreEqual("$178M", CountryFormat.Money(178.4));
+            Assert.AreEqual("$12.5M", CountryFormat.Money(12.5));
+            Assert.AreEqual("$950K", CountryFormat.Money(0.95));
+            Assert.AreEqual("$1.5K", CountryFormat.Money(0.0015));
+            Assert.AreEqual("$400", CountryFormat.Money(0.0004));
+            Assert.AreEqual("$0", CountryFormat.Money(0));
+            Assert.AreEqual("-$5.2M", CountryFormat.Money(-5.2));
+
+            // A figure never rounds up into the next unit's four digits.
+            Assert.AreEqual("$1T", CountryFormat.Money(999999.9));
+            Assert.AreEqual("$1B", CountryFormat.Money(999.96));
+        }
+
+        [Test]
+        public void ShortNumbers()
+        {
+            Assert.AreEqual("1.4B", CountryFormat.Short(1397715000));
+            Assert.AreEqual("4.92M", CountryFormat.Short(4923593));
+            Assert.AreEqual("125K", CountryFormat.Short(125300));
+            Assert.AreEqual("12.3K", CountryFormat.Short(12345));
+            Assert.AreEqual("9,800", CountryFormat.Short(9800));
+            Assert.AreEqual("0", CountryFormat.Short(0));
+        }
+
+        [Test]
         public void Measures()
         {
             Assert.AreEqual("547,557 km²", CountryFormat.Area(547557.2));

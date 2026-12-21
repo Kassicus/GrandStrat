@@ -74,6 +74,12 @@ namespace GrandStrat.Map
         [Tooltip("Land area in square kilometres.")]
         public double areaKm2;
 
+        [Tooltip("People living in the province. An estimate: the country's population shared out by where its towns are.")]
+        public long population;
+
+        [Tooltip("Yearly economic output in millions of US dollars. An estimate, shared out from the country's GDP.")]
+        public double gdpMillionsUsd;
+
         [Tooltip("Where to place the province's name, as (longitude, latitude) in degrees.")]
         public Vector2 labelLonLat;
 

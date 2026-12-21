@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using GrandStrat.Map;
+using GrandStrat.Simulation;
 using GrandStrat.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -20,6 +21,7 @@ namespace GrandStrat.EditorTools
     {
         public const string ScenePath = "Assets/GrandStrat/Scenes/WorldMap.unity";
         public const string StylePath = "Assets/GrandStrat/Settings/MapStyle.asset";
+        public const string RulesPath = "Assets/GrandStrat/Settings/GameRules.asset";
         public const string PanelSettingsPath = "Assets/GrandStrat/UI/MapPanelSettings.asset";
         public const string ThemePath = "Assets/GrandStrat/UI/GrandStratTheme.tss";
         public const string HudPath = "Assets/GrandStrat/UI/MapHud/MapHud.uxml";
@@ -96,9 +98,13 @@ namespace GrandStrat.EditorTools
 
             var input = mapObject.AddComponent<MapInputController>();
             input.Configure(map, cameraController, document);
-            hud.Configure(map, cameraController, input);
 
-            foreach (Object changed in new Object[] { map, camera, cameraController, document, hud, input })
+            var sessionObject = new GameObject("Game");
+            var session = sessionObject.AddComponent<GameSession>();
+            session.Configure(map, EnsureRules());
+            hud.Configure(map, cameraController, input, session);
+
+            foreach (Object changed in new Object[] { map, camera, cameraController, document, hud, input, session })
             {
                 EditorUtility.SetDirty(changed);
             }
@@ -119,6 +125,24 @@ namespace GrandStrat.EditorTools
             AssetDatabase.SaveAssets();
             return $"Created {ScenePath} with {data.Count} countries, {data.provinces.Count} provinces and {data.cities.Count} cities, " +
                    "and made it the first scene in the build.";
+        }
+
+        /// <summary>
+        /// Finds the asset holding what can be researched and built, creating it from the game's own
+        /// rules if need be. An asset that is already there is left as it is: it may have been edited.
+        /// </summary>
+        [MenuItem("GrandStrat/Rules/Create Game Rules Asset", priority = 40)]
+        public static GameRules EnsureRules()
+        {
+            var rules = AssetDatabase.LoadAssetAtPath<GameRules>(RulesPath);
+            if (rules != null) return rules;
+
+            rules = ScriptableObject.CreateInstance<GameRules>();
+            rules.ResetToDefaults();
+            Directory.CreateDirectory(Path.GetDirectoryName(RulesPath));
+            AssetDatabase.CreateAsset(rules, RulesPath);
+            AssetDatabase.SaveAssetIfDirty(rules);
+            return rules;
         }
 
         /// <summary>Finds the map style asset, creating it if need be, and gives it any shader it is missing.</summary>

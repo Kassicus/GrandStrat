@@ -38,6 +38,21 @@ namespace GrandStrat.Map
             return dollars > 0 ? "$" + Compact(dollars) : Missing;
         }
 
+        /// <summary>
+        /// An amount of money given in millions of US dollars, written short for the HUD: $21.4T, $53.5B, $178M, $950K.
+        /// </summary>
+        public static string Money(double millions)
+        {
+            double dollars = Math.Abs(millions) * 1e6;
+            return (millions < 0 ? "-$" : "$") + Abbreviated(dollars, 1e3);
+        }
+
+        /// <summary>A number written short: 1.4B, 4.92M, 125K. Numbers under ten thousand are written in full.</summary>
+        public static string Short(double value)
+        {
+            return (value < 0 ? "-" : string.Empty) + Abbreviated(Math.Abs(value), 1e4);
+        }
+
         public static string Area(double squareKilometres)
         {
             if (squareKilometres <= 0) return Missing;
@@ -98,6 +113,21 @@ namespace GrandStrat.Map
         public static string ProvinceType(ProvinceDefinition province)
         {
             return string.IsNullOrEmpty(province.type) ? "Province" : province.type;
+        }
+
+        /// <summary>A number to three figures with a letter for its size. Numbers below <paramref name="fullBelow"/> are written in full.</summary>
+        static string Abbreviated(double value, double fullBelow)
+        {
+            // Just under a unit, three figures round up into it: 999,960 is 1M, not 1000K.
+            const double roundsUp = 0.9995;
+            if (value < fullBelow * roundsUp) return Number(value);
+
+            double unit = value >= 1e12 * roundsUp ? 1e12 : value >= 1e9 * roundsUp ? 1e9 : value >= 1e6 * roundsUp ? 1e6 : 1e3;
+            string letter = unit == 1e12 ? "T" : unit == 1e9 ? "B" : unit == 1e6 ? "M" : "K";
+
+            double scaled = value / unit;
+            string format = scaled >= 99.95 ? "0" : scaled >= 9.995 ? "0.#" : "0.##";
+            return scaled.ToString(format, Culture) + letter;
         }
 
         static string Scaled(double value, double unit, string unitName)

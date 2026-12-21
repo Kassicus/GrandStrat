@@ -149,6 +149,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 15e01eef260fc4372a4b48a0707c5b94, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GrandStrat.Runtime::GrandStrat.UI.MapHud
+  session: {fileID: 2006838695}
   map: {fileID: 1631064662}
   cameraController: {fileID: 1902642909}
   input: {fileID: 1631064661}
@@ -423,6 +424,70 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2006838694
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2006838696}
+  - component: {fileID: 2006838695}
+  m_Layer: 0
+  m_Name: Game
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2006838695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2006838694}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4470e68aeafa24185802f374d0fcce9a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GrandStrat.Runtime::GrandStrat.Simulation.GameSession
+  map: {fileID: 1631064662}
+  startYear: 2026
+  startMonth: 1
+  startDay: 1
+  daysPerSecond:
+  - 2
+  - 8
+  - 30
+  keyboardShortcuts: 1
+  economy:
+    budgetShare: 0.03
+    occupiedYield: 0.5
+    manpowerShare: 0.015
+    manpowerRecoveryMonths: 24
+    startingTreasuryMonths: 12
+    researchBase: 1
+    researchPerRootBillion: 0.5
+    researchBankMonths: 12
+    headStartMonths: 36
+  rules: {fileID: 11400000, guid: 3e383b37272bd45c29ab905d7cd49145, type: 2}
+--- !u!4 &2006838696
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2006838694}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -430,3 +495,4 @@ SceneRoots:
   - {fileID: 1631064663}
   - {fileID: 1902642913}
   - {fileID: 1317686599}
+  - {fileID: 2006838696}

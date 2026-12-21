@@ -60,6 +60,22 @@ namespace GrandStrat.EditorTools
 
             /// <summary>How far outside any province (map units) a city may sit and still be given to the nearest one.</summary>
             public float cityAssignTolerance = 0.5f;
+
+            /// <summary>
+            /// Cities of at least this many people are counted over the land around them rather than at
+            /// one spot: the source gives the population of a whole urban area, suburbs and all.
+            /// </summary>
+            public double metroMinPopulation = 250000;
+
+            /// <summary>
+            /// How many people a square kilometre of a big city's urban area holds on average. This sets
+            /// how far a city reaches: four million people at 3,000 to the square kilometre fill a
+            /// circle some 20 km in radius.
+            /// </summary>
+            public double metroDensity = 3000;
+
+            /// <summary>How each country's people and output are shared out among its provinces.</summary>
+            public ProvinceEconomyOptions economy = new ProvinceEconomyOptions();
         }
 
         public sealed class BakeResult
@@ -92,6 +108,10 @@ namespace GrandStrat.EditorTools
             public int placesOffTheMap;
             public int provincesWithoutCity;
 
+            public long people;
+            public double gdpMillionsUsd;
+            public int provincesWithoutPeople;
+
             public TopologyReport topology = new TopologyReport();
             public readonly List<string> warnings = new List<string>();
 
@@ -114,6 +134,8 @@ namespace GrandStrat.EditorTools
                               $"{topology.untriangulatedPolygons} polygons without triangles.");
                 sb.AppendLine($"Capitals: {countriesWithCapital} of {countries} countries, {nationalCapitals} on the map ({addedCapitals} added from the overrides).");
                 sb.AppendLine($"Cities: {provincesWithoutCity} provinces have none; {placesOffTheMap} places were too far from land to keep.");
+                sb.AppendLine($"Economy: {people:N0} people and an output of ${gdpMillionsUsd:N0} million shared out among the provinces; " +
+                              $"{provincesWithoutPeople} provinces have nobody.");
                 if (topology.edgesWithExtraOwners + topology.brokenRings + topology.orphanHoles + topology.arcMismatches > 0)
                 {
                     sb.AppendLine($"Source oddities: {topology.edgesWithExtraOwners} edges with more than two owners, {topology.brokenRings} open rings, " +
@@ -172,6 +194,131 @@ namespace GrandStrat.EditorTools
             }
 
             return result.Report;
+        }
+
+        /// <summary>Gives every province its share of its country's population and output.</summary>
+        static void ShareOutEconomy(
+            List<SourceCountry> countries, List<ProvinceDefinition> provinces, List<SourcePlace> places, MapGeometry geometry,
+            BakeOptions options, BakeReport report)
+        {
+            var population = new long[countries.Count];
+            var gdp = new double[countries.Count];
+            for (int c = 0; c < countries.Count; c++)
+            {
+                population[c] = Math.Max(0, (long)Math.Round(countries[c].Number("POP_EST")));
+                gdp[c] = Math.Max(0, countries[c].Number("GDP_MD"));
+            }
+
+            var inputs = new ProvinceEconomyModel.Province[provinces.Count];
+            for (int p = 0; p < inputs.Length; p++)
+            {
+                inputs[p] = new ProvinceEconomyModel.Province
+                {
+                    country = provinces[p].country,
+                    areaKm2 = provinces[p].areaKm2,
+                    latitude = provinces[p].labelLonLat.y,
+                };
+            }
+
+            double[] settlement = CountSettlement(places, provinces, geometry, options);
+            for (int p = 0; p < inputs.Length; p++) inputs[p].settlement = settlement[p];
+
+            ProvinceEconomyModel.Result shares = ProvinceEconomyModel.Estimate(population, gdp, inputs, options.economy);
+            for (int p = 0; p < inputs.Length; p++)
+            {
+                provinces[p].population = shares.population[p];
+                provinces[p].gdpMillionsUsd = shares.gdpMillionsUsd[p];
+                report.people += shares.population[p];
+                report.gdpMillionsUsd += shares.gdpMillionsUsd[p];
+                if (shares.population[p] == 0) report.provincesWithoutPeople++;
+            }
+        }
+
+        // A big city is sampled on this many rings around its centre, with this many points on each.
+        const int MetroRings = 8, MetroSpokes = 16;
+        const double KilometresPerDegree = 111.32;
+
+        /// <summary>
+        /// Adds up, for every province, the people of the listed towns and cities living in it.
+        ///
+        /// Every listed place counts, not just the cities that made it onto the map: a village too small
+        /// to show still says that people live there. A town counts towards the province it stands in.
+        /// A big city is spread over a circle around its centre instead, densest in the middle, and each
+        /// part goes to the province it falls in. Only land in the city's own country counts, so a city
+        /// on the coast or the border keeps all its people.
+        /// </summary>
+        static double[] CountSettlement(List<SourcePlace> places, List<ProvinceDefinition> provinces, MapGeometry geometry, BakeOptions options)
+        {
+            var settlement = new double[provinces.Count];
+
+            var provincesOf = new Dictionary<int, List<int>>();
+            for (int p = 0; p < provinces.Count; p++)
+            {
+                if (!provincesOf.TryGetValue(provinces[p].country, out List<int> list)) provincesOf[provinces[p].country] = list = new List<int>();
+                list.Add(p);
+            }
+
+            var share = new Dictionary<int, int>();
+            foreach (SourcePlace place in places)
+            {
+                if (place.province < 0 || !(place.population > 0)) continue;
+
+                if (place.population < options.metroMinPopulation || options.metroDensity <= 0)
+                {
+                    settlement[place.province] += place.population;
+                    continue;
+                }
+
+                // Equal numbers of people live in each ring, so the inner rings, being smaller, are denser.
+                List<int> candidates = provincesOf[provinces[place.province].country];
+                double radiusKm = Math.Sqrt(place.population / (Math.PI * options.metroDensity));
+                double kmPerDegreeEast = KilometresPerDegree * Math.Max(0.1, Math.Cos(place.lonLat.y * Math.PI / 180));
+
+                share.Clear();
+                int onLand = 0;
+                for (int ring = 0; ring < MetroRings; ring++)
+                {
+                    double distanceKm = radiusKm * (ring + 0.5) / MetroRings;
+                    for (int spoke = 0; spoke < MetroSpokes; spoke++)
+                    {
+                        // Every other ring is turned half a step, so the points don't line up.
+                        double angle = 2 * Math.PI * (spoke + 0.5 * (ring % 2)) / MetroSpokes;
+                        Vector2 point = MapProjection.Project(
+                            (float)(place.lonLat.x + distanceKm * Math.Cos(angle) / kmPerDegreeEast),
+                            (float)(place.lonLat.y + distanceKm * Math.Sin(angle) / KilometresPerDegree));
+
+                        int province = ProvinceAt(geometry, candidates, place.province, point);
+                        if (province < 0) continue;
+
+                        share.TryGetValue(province, out int points);
+                        share[province] = points + 1;
+                        onLand++;
+                    }
+                }
+
+                if (onLand == 0)
+                {
+                    settlement[place.province] += place.population;
+                    continue;
+                }
+
+                foreach (KeyValuePair<int, int> part in share) settlement[part.Key] += place.population * part.Value / onLand;
+            }
+
+            return settlement;
+        }
+
+        /// <summary>The province among <paramref name="candidates"/> that contains a point, trying the likeliest one first.</summary>
+        static int ProvinceAt(MapGeometry geometry, List<int> candidates, int likeliest, Vector2 point)
+        {
+            if (MapPicker.ProvinceContains(geometry, likeliest, point)) return likeliest;
+
+            foreach (int candidate in candidates)
+            {
+                if (candidate != likeliest && MapPicker.ProvinceContains(geometry, candidate, point)) return candidate;
+            }
+
+            return -1;
         }
 
         /// <summary>Reads a text file, unpacking it first when its name ends in .gz.</summary>
@@ -277,7 +424,10 @@ namespace GrandStrat.EditorTools
                 }
             }
 
-            // 3. Country facts.
+            // 3. People and output. The source has these for countries only, so they are shared out.
+            ShareOutEconomy(countries, provinces, places, geometry, options, report);
+
+            // 4. Country facts.
             var areas = new double[countries.Count];
             var provinceCounts = new int[countries.Count];
             foreach (ProvinceDefinition province in provinces)
