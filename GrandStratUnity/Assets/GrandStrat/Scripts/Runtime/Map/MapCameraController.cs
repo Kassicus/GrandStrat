@@ -47,6 +47,12 @@ namespace GrandStrat.Map
             set => map = value;
         }
 
+        /// <summary>
+        /// The part of the view that nothing covers, as fractions of its width and height from the bottom
+        /// left. Flying to something puts it in the middle of this part. The HUD keeps it current.
+        /// </summary>
+        public Rect ClearView { get; set; } = new Rect(0f, 0f, 1f, 1f);
+
         float MaxSize
         {
             get
@@ -162,16 +168,14 @@ namespace GrandStrat.Map
             targetCenter += Vector2.ClampMagnitude(direction, 1f) * (panSpeed * 2f * targetSize * deltaTime);
         }
 
-        /// <summary>Flies to a map-space rectangle, zooming so it fits with some room around it.</summary>
+        /// <summary>Flies to a map-space rectangle, zooming so it fits in the clear part of the view with some room around it.</summary>
         /// <param name="padding">How much bigger than the rectangle the view should be. 1 fits it exactly.</param>
         public void Focus(Rect area, float padding = 1.6f)
         {
-            float sizeForHeight = area.height * 0.5f * padding;
-            float sizeForWidth = area.width * 0.5f * padding / Mathf.Max(0.01f, Camera.aspect);
-            targetSize = Mathf.Clamp(Mathf.Max(sizeForHeight, sizeForWidth), MinSize, MaxSize);
+            targetSize = Mathf.Clamp(MapFraming.SizeToFit(area, padding, Camera.aspect, ClearView), MinSize, MaxSize);
 
             // Head for whichever repeat of the area is closest, so the camera never flies the long way round.
-            Vector2 center = area.center;
+            Vector2 center = MapFraming.CenterFor(area.center, targetSize, Camera.aspect, ClearView);
             center.x = MapProjection.NearestWrappedX(center.x, transform.position.x);
             targetCenter = center;
         }
@@ -207,6 +211,7 @@ namespace GrandStrat.Map
         public void FocusPoint(Vector2 point, float viewHeight)
         {
             targetSize = Mathf.Clamp(Mathf.Min(targetSize, viewHeight * 0.5f), MinSize, MaxSize);
+            point = MapFraming.CenterFor(point, targetSize, Camera.aspect, ClearView);
             point.x = MapProjection.NearestWrappedX(point.x, transform.position.x);
             targetCenter = point;
         }

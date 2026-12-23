@@ -15,29 +15,58 @@ What is in place so far:
 2. Open the scene `Assets/GrandStrat/Scenes/WorldMap.unity`.
 3. Press Play.
 
-## Controls
+## Playing it
+
+Everything you can do has a button on the screen. Nothing needs the keyboard.
+
+| Part of the screen | What is there |
+| --- | --- |
+| Top bar | The date, **Pause** / **Resume**, and the speeds **1×**, **2×** and **3×**. Beside them is **Choose a country** while you are watching, or the country you play with its treasury and manpower once you have one. Click the country to go to it |
+| Menu, on the left | **Countries**, **Research**, **Build**, **Military** and **Help**. Each opens a window beside the menu, and a second click closes it. The line under each name says how things stand: what is being researched, how many sites are building, how many units you have |
+| Countries window | Every country, in order of economy, people or name, for the whole world or one region. Click a country to see it on the map, and **Play** beside it to take charge of it. **Stop playing** hands it back. The window opens by itself when the game starts |
+| Research window | The technologies, with a **Research** button on each one you can start |
+| Build window | Your provinces, richest first. **Build here** chooses one, and then each building has a **Build** or **Upgrade** button. **Change province** goes back to the list |
+| Military window | Your units, each with **Send on leave** or **Recall**, and **Disband**, which asks you to confirm. With two or more there is **Send all on leave** and **Recall all**. To add one, **Choose a province** and press **Raise** beside a kind of unit. Click a unit's name to go to its province |
+| Help window | How to start, and every control |
+| Panel, on the right | What you clicked on the map. **Locate** centres the map on it and × closes it. A country has **Play as**; a province has **Build here** and **Raise a unit here** when you can, which open those windows for that province |
+| Notices, under the menu | What has just finished. Click one to go to it |
+| Bottom right | **−**, **+** and **Whole map** |
+
+Research, Build and Military need a country. Until you have one, each of them says so and offers **Choose a country**.
+
+On the map:
 
 | Input | What it does |
 | --- | --- |
 | Drag with any mouse button | Pan the map |
-| Scroll wheel, or `=` and `-` | Zoom in and out |
-| `W` `A` `S` `D` or the arrow keys | Pan the map |
+| Scroll wheel | Zoom in and out |
 | Click the map from far out | Select a country and open its panel |
 | Click the map from close in | Select a province and open its panel |
 | Click a city's dot | Select the province the city is in |
 | Click a country, province or city named in the panel | Jump to it |
-| `F`, or the Locate button | Centre the view on the selection |
-| `Esc`, the × button, or a click on the sea | Clear the selection. With a window open, `Esc` closes the window instead |
-| `Space`, or the Pause / Resume button | Stop and start the calendar. The game starts paused |
-| `1` `2` `3`, or the speed buttons | Run the calendar at 2, 8 or 30 days a second |
-| The Play button on a country's panel | Take charge of that country. Release hands it back |
-| `R`, or the Research block in the top bar | Open and close the Research window, to choose what your country researches |
-| `B`, or the Build… button on a province's panel | Open and close the Build window for the selected province. Only on land you hold |
-| `M`, the Military block in the top bar, or the Raise… button on a province's panel | Open and close the Military window: raise units in the selected province, and send the ones you have on leave, recall them or disband them |
-| Click a unit's name in the Military window | Go to the province it is in |
-| Click a notice under the top bar | Go to what it is about: the Research or Military window, or the province where something was finished |
+| Click on the sea | Clear the selection |
+
+The keys are shortcuts for the same things:
+
+| Key | Same as |
+| --- | --- |
+| `C` `R` `B` `M` `H` | Countries, Research, Build, Military and Help in the menu. Each menu button shows its key |
+| `Esc` | Close the open window. With none open, clear the selection |
+| `Space` | Pause / Resume. The game starts paused |
+| `1` `2` `3` | The speeds: 2, 8 or 30 days a second |
+| `=` and `-` | Zoom in and out |
+| `W` `A` `S` `D` or the arrow keys | Pan the map |
+| `F` | Locate |
 
 Provinces appear, and take over from countries as what a click selects, once you zoom in to about the size of a continent. Cities appear in four steps as you zoom: world cities first, then capitals and cities of a million or more, then large cities, then the rest. Capitals have a gold dot.
+
+### Size on screen
+
+The display is laid out once and scaled to fit, so its text stays readable on a small window, a laptop and a 4K monitor. It is never given less room than 1120 × 630 of its own units, and never more than 1440 units of height: a smaller window shrinks it, a taller screen enlarges it.
+
+Where there is less room it rearranges itself. Under 1760 units wide a window stacks its two columns into one. Under 1400, an open window takes the place of the panel on the right, which comes back when the window closes. The map allows for all of this: going to a country or province frames it in the part of the map that nothing covers.
+
+To make everything larger or smaller, change **Hud Size** on the `HUD` object in the scene, from 0.5 to 2.
 
 The map wraps around east to west, so you can keep panning across the Pacific.
 
@@ -87,7 +116,7 @@ Only the country you play chooses projects and builds. The others keep what they
 
 ## Infrastructure
 
-Buildings are how a province is developed. They are bought from the treasury on the province's Build window.
+Buildings are how a province is developed. They are bought from the treasury in the Build window.
 
 - A building is **paid for at the start** and does nothing until it is finished.
 - A province builds **one thing at a time**.
@@ -124,7 +153,7 @@ The technologies, buildings and units are data, in `Settings/GameRules.asset`. S
 
 ## Military units
 
-A unit is raised in a province, from the Military window (`M`). The province has to be one the country started with and still holds: units are raised at home, not on occupied land. A naval unit needs a province with a coast.
+A unit is raised in a province, from the Military window. The province has to be one the country started with and still holds: units are raised at home, not on occupied land. A naval unit needs a province with a coast.
 
 | Unit | Needs | Men | Equipment to raise | Equipment a month | Months to train | Power |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -211,7 +240,7 @@ Everything for the game lives in `GrandStratUnity/Assets/GrandStrat/`.
 | `Scripts/Runtime/Simulation/` | The calendar, the economy, research, infrastructure, military units and the game in progress |
 | `Scripts/Runtime/Simulation/Rules/` | What a technology, a building and a kind of unit are, and the ones the game comes with |
 | `Scripts/Runtime/Geometry/` | Polygon triangulation |
-| `Scripts/Editor/` | The importer that bakes the map, and the scene builder |
+| `Scripts/Editor/` | The importer that bakes the map, the scene builder, and the check on how dense the Game view's pixels are, which keeps the display the same size in the Editor as in a build |
 | `UI/MapHud/` | The on-screen display, built with UI Toolkit |
 | `Shaders/` | The three shaders the map is drawn with: fills, lines and city dots |
 | `Data/` | The baked map: `WorldMap.asset` and `WorldMapGeometry.bytes` |

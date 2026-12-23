@@ -1,25 +1,21 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using GrandStrat.Map;
 using GrandStrat.Simulation;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace GrandStrat.UI
 {
-    // Research and building: the player's project in the top bar, the window that picks the next one,
-    // the window that builds in the selected province, what stands there, and news of what was finished.
+    // Research and building: the player's project on the menu, the window that picks the next one,
+    // the window that builds in the chosen province, what stands there, and news of what was finished.
     public sealed partial class MapHud
     {
-        /// <summary>The windows share a place on the screen, so only one is open at a time.</summary>
-        enum HudWindow { None, Research, Build, Military }
-
         const string DoneClass = "card--done";
         const string ActiveClass = "card--active";
         const string LockedClass = "card--locked";
         const string ShortClass = "card__meta--short";
-        const string IdleResearchClass = "top-bar__research--idle";
         const string Separator = "  ·  ";
         const int MaxNotices = 4;
         const long NoticeMilliseconds = 9000;
@@ -34,10 +30,10 @@ namespace GrandStrat.UI
 
         VisualElement researchWindow, buildWindow, noticeList, infrastructureSection, infrastructureList, researchRow, basesRow;
         VisualElement researchCivilList, researchMilitaryList, buildCivilList, buildMilitaryList;
-        Label playerResearch, playerResearchNote, researchSummary, researchStatus, buildTitle, buildSummary, buildStatus;
+        Label researchSummary, researchStatus, buildTitle, buildSummary, buildStatus;
         Label infrastructureTitle, infrastructureNone, infrastructureEffects, infrastructureWork, researchValue, basesValue;
-        Button researchButton, buildButton;
-        Gauge playerResearchGauge, researchGauge, buildGauge;
+        Button buildButton;
+        Gauge researchGauge, buildGauge;
 
         Card[] technologyCards = Array.Empty<Card>();
         Card[] buildingCards = Array.Empty<Card>();
@@ -47,11 +43,7 @@ namespace GrandStrat.UI
         int tagsCount;
         readonly StringBuilder line = new StringBuilder();
 
-        bool ResearchOpen => researchWindow != null && !researchWindow.ClassListContains(HiddenClass);
-        bool BuildOpen => buildWindow != null && !buildWindow.ClassListContains(HiddenClass);
         bool Playing => Economy != null && session.HasPlayer;
-
-        string PlayHint => Playing ? "  ·  R for research  ·  B to build  ·  M for military" : string.Empty;
 
         void BindInfrastructure()
         {
@@ -69,8 +61,6 @@ namespace GrandStrat.UI
             buildMilitaryList = root.Q("buildMilitaryList");
 
             noticeList = root.Q("noticeList");
-            playerResearch = root.Q<Label>("playerResearch");
-            playerResearchNote = root.Q<Label>("playerResearchNote");
 
             infrastructureSection = root.Q("infrastructureSection");
             infrastructureTitle = root.Q<Label>("infrastructureTitle");
@@ -84,27 +74,19 @@ namespace GrandStrat.UI
             basesValue = root.Q<Label>("basesValue");
 
             // The bars are drawn rather than laid out, so they are made here and put where they belong.
-            playerResearchGauge = new Gauge();
-            root.Q("researchButtonText").Add(playerResearchGauge);
             researchGauge = new Gauge();
             root.Q("researchStatusBlock").Add(researchGauge);
             buildGauge = new Gauge();
             root.Q("buildStatusBlock").Add(buildGauge);
 
-            researchButton = root.Q<Button>("researchButton");
-            researchButton.focusable = false;
-            researchButton.clicked += ToggleResearchWindow;
-
+            // On the panel of one of the player's provinces: builds in that province.
             buildButton = root.Q<Button>("buildButton");
             buildButton.focusable = false;
-            buildButton.clicked += ToggleBuildWindow;
-
-            foreach (string close in new[] { "researchCloseButton", "buildCloseButton" })
+            buildButton.clicked += () =>
             {
-                Button button = root.Q<Button>(close);
-                button.focusable = false;
-                button.clicked += CloseWindows;
-            }
+                buildPicking = false;
+                SetWindow(HudWindow.Build);
+            };
 
             // The lists are new and empty, so the cards have to be made again.
             cardRules = null;
@@ -113,78 +95,13 @@ namespace GrandStrat.UI
             if (input != null) input.EscapeTaken = false;
         }
 
-        // ---- Windows ----
-
-        void ToggleResearchWindow()
-        {
-            SetWindow(!ResearchOpen && Playing ? HudWindow.Research : HudWindow.None);
-        }
-
-        void ToggleBuildWindow()
-        {
-            SetWindow(!BuildOpen && CanBuildInSelection() ? HudWindow.Build : HudWindow.None);
-        }
-
-        void CloseWindows()
-        {
-            SetWindow(HudWindow.None);
-        }
-
-        /// <summary>Opens one of the windows in place of whichever is open, or closes them all.</summary>
-        void SetWindow(HudWindow window)
-        {
-            researchWindow.EnableInClassList(HiddenClass, window != HudWindow.Research);
-            buildWindow.EnableInClassList(HiddenClass, window != HudWindow.Build);
-            militaryWindow.EnableInClassList(HiddenClass, window != HudWindow.Military);
-            buildButton.text = window == HudWindow.Build ? "Close" : "Build…";
-            if (window != HudWindow.Military) Disarm();
-
-            // While a window is open, Escape closes it and leaves the selection alone.
-            if (input != null) input.EscapeTaken = window != HudWindow.None;
-            layoutDirty = true;
-            ShowWindows();
-        }
+        // ---- Cards ----
 
         /// <summary>Whether the player holds the selected province, and so may build in it.</summary>
         bool CanBuildInSelection()
         {
             return Playing && map.IsBuilt && map.SelectedProvince >= 0 &&
                    map.Territory.OwnerOf(map.SelectedProvince) == session.PlayerCountry;
-        }
-
-        void HandleWindowKeys()
-        {
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || session == null || researchWindow == null) return;
-
-            if (keyboard.escapeKey.wasPressedThisFrame && (ResearchOpen || BuildOpen || MilitaryOpen))
-            {
-                CloseWindows();
-                return;
-            }
-
-            if (keyboard.rKey.wasPressedThisFrame) ToggleResearchWindow();
-            if (keyboard.bKey.wasPressedThisFrame) ToggleBuildWindow();
-            if (keyboard.mKey.wasPressedThisFrame) ToggleMilitaryWindow();
-        }
-
-        /// <summary>Fills in whichever window is open, and closes one that no longer has anything to show.</summary>
-        void ShowWindows()
-        {
-            // A window with nothing left to show closes: the player stopped playing, or looked elsewhere.
-            if (((ResearchOpen || MilitaryOpen) && !Playing) || (BuildOpen && !CanBuildInSelection()))
-            {
-                SetWindow(HudWindow.None);
-                return;
-            }
-
-            WorldEconomy economy = Economy;
-            if (economy == null) return;
-
-            EnsureCards(economy);
-            if (ResearchOpen) ShowResearchWindow(economy, session.PlayerCountry);
-            if (BuildOpen) ShowBuildWindow(economy, session.PlayerCountry, map.SelectedProvince);
-            if (MilitaryOpen) ShowMilitaryWindow(economy, session.PlayerCountry);
         }
 
         /// <summary>Makes a card for every technology and every building. They are made once and then only filled in.</summary>
@@ -205,7 +122,7 @@ namespace GrandStrat.UI
                 Technology technology = rules.technologies[t];
                 int index = t;
 
-                Card card = NewCard(technology.name, "RESEARCH", () => session?.StartResearch(index));
+                Card card = NewCard(technology.name, "Research", () => session?.StartResearch(index));
                 card.detail.text = technology.description;
                 card.note.text = Unlocks(rules, technology);
                 card.note.EnableInClassList(HiddenClass, string.IsNullOrEmpty(card.note.text));
@@ -220,7 +137,7 @@ namespace GrandStrat.UI
                 BuildingType type = rules.buildings[b];
                 int index = b;
 
-                Card card = NewCard(type.name, "BUILD", () => session?.Build(map.SelectedProvince, index));
+                Card card = NewCard(type.name, "Build", () => session?.Build(map.SelectedProvince, index));
                 card.note.AddToClassList(HiddenClass);
 
                 buildingCards[b] = card;
@@ -251,8 +168,10 @@ namespace GrandStrat.UI
             card.root.Add(side);
 
             card.button = new Button(onClick) { text = action, focusable = false };
+            card.button.AddToClassList("button");
             card.button.AddToClassList("card__button");
-            card.state = RowLabel(string.Empty, "card__state");
+            card.state = RowLabel(string.Empty, "stamp");
+            card.state.AddToClassList("card__state");
             side.Add(card.button);
             side.Add(card.state);
             return card;
@@ -260,26 +179,39 @@ namespace GrandStrat.UI
 
         // ---- Research ----
 
-        /// <summary>The player's project, in the top bar.</summary>
+        /// <summary>The player's project, on the menu.</summary>
         void ShowPlayerResearch(WorldEconomy economy, int player)
         {
             Research research = economy.Research;
             int active = research.ActiveOf(player);
-            researchButton.EnableInClassList(IdleResearchClass, active < 0);
+            bool everything = active < 0 && research.ResearchedCount(player) >= research.TechnologyCount;
 
+            // Nothing is being researched and something could be: the points are going to waste, so the note stands out.
+            researchMenuNote.EnableInClassList(CallNoteClass, active < 0 && !everything);
+            researchMenuGauge.EnableInClassList(HiddenClass, active < 0);
             if (active < 0)
             {
-                bool everything = research.ResearchedCount(player) >= research.TechnologyCount;
-                playerResearch.text = everything ? "Everything researched" : "No project";
-                playerResearchNote.text = everything ? string.Empty : "Choose one";
-                playerResearchGauge.Value = 0f;
+                researchMenuNote.text = everything ? "Everything researched" : "Choose a project";
                 return;
             }
 
             double cost = research.CostOf(active), have = research.PointsOf(player);
-            playerResearch.text = economy.Rules.technologies[active].name;
-            playerResearchNote.text = Percent(have / cost) + Separator + Months(MonthsFor(cost - have, economy.ResearchRateOf(player)));
-            playerResearchGauge.Value = (float)(have / cost);
+            researchMenuNote.text = $"{Percent(have / cost)}  {economy.Rules.technologies[active].name}";
+            researchMenuGauge.Value = (float)(have / cost);
+        }
+
+        /// <summary>How many of the player's provinces are building something, on the menu.</summary>
+        void ShowPlayerBuilding(WorldEconomy economy, int player)
+        {
+            Infrastructure infrastructure = economy.Infrastructure;
+            IReadOnlyList<int> held = map.Territory.ProvincesOf(player);
+            int sites = 0;
+            for (int i = 0; i < held.Count; i++)
+            {
+                if (infrastructure.BuildingIn(held[i]) >= 0) sites++;
+            }
+
+            buildMenuNote.text = sites == 0 ? "Nothing going up" : sites == 1 ? "1 site building" : $"{sites} sites building";
         }
 
         void ShowResearchWindow(WorldEconomy economy, int player)
@@ -363,7 +295,7 @@ namespace GrandStrat.UI
             double speed = infrastructure.SpeedOf(province);
             int site = infrastructure.BuildingIn(province);
 
-            buildTitle.text = $"BUILD IN {definition.name.ToUpperInvariant()}";
+            buildTitle.text = $"Build in {definition.name}";
 
             line.Clear();
             line.Append("Treasury ").Append(CountryFormat.Money(economy.TreasuryOf(player)));
@@ -409,7 +341,7 @@ namespace GrandStrat.UI
                 card.detail.text = Effects(type, definition) + (type.countryLimit == 1 ? Separator + "one per country" : string.Empty);
 
                 card.button.EnableInClassList(HiddenClass, !button);
-                card.button.text = level > 0 ? "UPGRADE" : "BUILD";
+                card.button.text = level > 0 ? "Upgrade" : "Build";
                 card.button.SetEnabled(block == BuildBlock.None);
 
                 card.state.EnableInClassList(HiddenClass, button);
@@ -469,8 +401,8 @@ namespace GrandStrat.UI
 
         // ---- The selected province and country ----
 
-        /// <summary>What stands in the selected province, what is going up, and the way in to building more.</summary>
-        void ShowProvinceInfrastructure(int province, int owner)
+        /// <summary>What stands in the selected province, and what is going up.</summary>
+        void ShowProvinceInfrastructure(int province)
         {
             WorldEconomy economy = Economy;
             infrastructureSection.EnableInClassList(HiddenClass, economy == null);
@@ -498,7 +430,7 @@ namespace GrandStrat.UI
                     tagsCount++;
                 }
 
-                infrastructureTitle.text = tagsCount > 0 ? $"INFRASTRUCTURE{Separator}{tagsCount}" : "INFRASTRUCTURE";
+                infrastructureTitle.text = tagsCount > 0 ? $"Infrastructure ({tagsCount})" : "Infrastructure";
                 layoutDirty = true;
             }
 
@@ -514,10 +446,6 @@ namespace GrandStrat.UI
             {
                 infrastructureWork.text = $"Building {LevelName(rules.buildings[site], infrastructure.LevelOf(province, site) + 1)}{Separator}{Percent(infrastructure.ProgressIn(province))}{Separator}{Months(infrastructure.MonthsLeftIn(province))} to go";
             }
-
-            // Only the player builds, and only on land they hold.
-            bool mine = session.HasPlayer && session.PlayerCountry == owner;
-            buildButton.EnableInClassList(HiddenClass, !mine);
         }
 
         /// <summary>What everything standing in a province adds up to.</summary>
@@ -576,7 +504,7 @@ namespace GrandStrat.UI
             bool everything = research.ResearchedCount(country) >= research.TechnologyCount;
             string name = economy.Rules.technologies[technology].name;
             AddNotice(everything ? $"{name} researched: that is everything" : $"{name} researched: choose the next project",
-                () => SetWindow(Playing ? HudWindow.Research : HudWindow.None));
+                () => SetWindow(HudWindow.Research));
         }
 
         void OnBuildingCompleted(int province, int building)

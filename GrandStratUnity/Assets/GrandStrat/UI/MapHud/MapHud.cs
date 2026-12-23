@@ -7,9 +7,9 @@ using UnityEngine.UIElements;
 namespace GrandStrat.UI
 {
     /// <summary>
-    /// The map screen's HUD: the panel describing the selected country or province, the tooltip for
-    /// whatever the pointer is over, the names and unit counts drawn over the map, and the marker on
-    /// the selection's main city.
+    /// The map screen's HUD: the menu and the windows it opens, the panel describing the selected
+    /// country or province, the tooltip for whatever the pointer is over, the names and unit counts
+    /// drawn over the map, and the marker on the selection's main city.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     [DefaultExecutionOrder(100)] // after the camera has moved, so labels don't trail a frame behind it
@@ -48,9 +48,9 @@ namespace GrandStrat.UI
         UIDocument document;
         VisualElement root;
 
-        VisualElement labelLayer, cityMarker, titleBlock, statusBar, infoPanel, swatch, tooltip;
+        VisualElement labelLayer, cityMarker, statusBar, infoPanel, swatch, tooltip;
         VisualElement countryBody, provinceBody;
-        Label cityMarkerLabel, titleSummary, coordinates, hint, tooltipTitle, tooltipDetail;
+        Label cityMarkerLabel, coordinates, hint, tooltipTitle, tooltipDetail;
         Label panelName, panelSubtitle, panelStatus;
 
         Label populationValue, populationNote, gdpValue, gdpNote, gdpPerPersonValue, areaValue, areaNote;
@@ -119,6 +119,7 @@ namespace GrandStrat.UI
         void OnEnable()
         {
             document = GetComponent<UIDocument>();
+            UseScaledPanel();
             if (map != null)
             {
                 map.SelectionChanged += OnSelectionChanged;
@@ -153,12 +154,16 @@ namespace GrandStrat.UI
             }
 
             if (input != null) input.EscapeTaken = false;
+            ReleaseScaledPanel();
             root = null;
         }
 
         void OnSelectionChanged()
         {
             panelDirty = true;
+
+            // Whatever was being chosen from a list of provinces, the map has now been asked instead.
+            buildPicking = militaryPicking = false;
         }
 
         void OnOwnerChanged(int province, int previous, int current)
@@ -171,8 +176,11 @@ namespace GrandStrat.UI
 
         void LateUpdate()
         {
+            ApplyDisplayScale();
             if (!EnsureBound() || map == null || cameraController == null) return;
 
+            ApplyCanvasWidth();
+            ApplyClearView();
             if (!map.IsBuilt)
             {
                 ClearLabels();
@@ -181,18 +189,27 @@ namespace GrandStrat.UI
 
             if (labelsGeometry != map.Geometry) BuildLabels();
             if (countriesToRefit.Count > 0) RefitCountryLabels();
+
+            // A game starts with nobody in charge of anything, so the first thing shown is who there is to be.
+            if (!welcomed && Economy != null)
+            {
+                welcomed = true;
+                if (!session.HasPlayer) SetWindow(HudWindow.Countries);
+            }
+
             HandleWindowKeys();
             if (panelDirty || shownCountry != map.SelectedCountry || shownProvince != map.SelectedProvince) ShowSelection();
             if (economyDirty) ShowEconomy();
+            Fly();
 
             bool provinces = map.Style.ShowsProvinces(cameraController.ViewHeight);
-            int hints = (provinces ? 1 : 0) | (Playing ? 2 : 0);
+            int hints = provinces ? 1 : 0;
             if (hintState != hints)
             {
                 hintState = hints;
-                hint.text = (provinces
-                    ? "Drag to pan  ·  Scroll to zoom  ·  Click a province"
-                    : "Drag to pan  ·  Scroll to zoom  ·  Click a country") + ClockHint + PlayHint;
+                hint.text = provinces
+                    ? "Drag to move, scroll to zoom. Click a province, or zoom out to pick whole countries."
+                    : "Drag to move, scroll to zoom. Click a country, or zoom in to pick its provinces.";
             }
 
             Vector2 cameraPosition = cameraController.transform.position;
@@ -229,9 +246,7 @@ namespace GrandStrat.UI
             labelLayer = root.Q("labelLayer");
             cityMarker = root.Q("cityMarker");
             cityMarkerLabel = root.Q<Label>("cityMarkerLabel");
-            titleBlock = root.Q("titleBlock");
             statusBar = root.Q("statusBar");
-            titleSummary = root.Q<Label>("titleSummary");
             coordinates = root.Q<Label>("coordinates");
             hint = root.Q<Label>("hint");
             tooltip = root.Q("tooltip");
@@ -281,7 +296,7 @@ namespace GrandStrat.UI
 
             Button locate = root.Q<Button>("locateButton");
             locate.focusable = false;
-            locate.clicked += () => cameraController.FocusSelection();
+            locate.clicked += FlyToSelection;
 
             Button close = root.Q<Button>("closeButton");
             close.focusable = false;
@@ -302,12 +317,17 @@ namespace GrandStrat.UI
             BindEconomy();
             BindInfrastructure();
             BindForces();
+            BindMenu();
 
             cityMarker.usageHints = UsageHints.DynamicTransform;
             tooltip.usageHints = UsageHints.DynamicTransform;
 
             // Names on the map keep clear of these, so they have to be laid out again when one changes size.
-            foreach (VisualElement furniture in new[] { titleBlock, topBar, statusBar, infoPanel, cityMarker, researchWindow, buildWindow, militaryWindow })
+            foreach (VisualElement furniture in new[]
+                     {
+                         topBar, menuRail, noticeList, statusBar, zoomBar, infoPanel, cityMarker,
+                         countriesWindow, researchWindow, buildWindow, militaryWindow, helpWindow,
+                     })
             {
                 furniture.RegisterCallback<GeometryChangedEvent>(_ => layoutDirty = true);
             }
@@ -341,9 +361,8 @@ namespace GrandStrat.UI
             labelledSelection = shownProvince < 0 && shownCountry >= 0 && shownCountry < labels.Length ? shownCountry : -1;
             if (labelledSelection >= 0) labels[labelledSelection].label.AddToClassList(SelectedLabelClass);
 
-            bool show = shownCountry >= 0 && map.Data != null && shownCountry < map.Data.Count;
-            infoPanel.EnableInClassList(HiddenClass, !show);
-            if (!show) return;
+            ShowInfoPanel();
+            if (!HasSelection) return;
 
             bool province = shownProvince >= 0 && shownProvince < map.Data.provinces.Count;
             countryBody.EnableInClassList(HiddenClass, province);
@@ -398,7 +417,7 @@ namespace GrandStrat.UI
                 neighborList.Add(Chip(data[target].name, () => SelectAndShowCountry(target)));
             }
 
-            neighborsTitle.text = indexScratch.Count > 0 ? $"BORDERS  ·  {indexScratch.Count}" : "BORDERS";
+            neighborsTitle.text = indexScratch.Count > 0 ? $"Borders ({indexScratch.Count})" : "Borders";
             neighborsNone.EnableInClassList(HiddenClass, indexScratch.Count > 0);
         }
 
@@ -462,7 +481,7 @@ namespace GrandStrat.UI
                 provinceCityList.Add(more);
             }
 
-            provinceCitiesTitle.text = province.cities.Length > 0 ? $"CITIES  ·  {province.cities.Length}" : "CITIES";
+            provinceCitiesTitle.text = province.cities.Length > 0 ? $"Cities ({province.cities.Length})" : "Cities";
             provinceCitiesNone.EnableInClassList(HiddenClass, province.cities.Length > 0);
 
             provinceNeighborList.Clear();
@@ -477,7 +496,7 @@ namespace GrandStrat.UI
                 provinceNeighborList.Add(chip);
             }
 
-            provinceNeighborsTitle.text = borders > 0 ? $"NEIGHBOURING PROVINCES  ·  {borders}" : "NEIGHBOURING PROVINCES";
+            provinceNeighborsTitle.text = borders > 0 ? $"Neighbouring provinces ({borders})" : "Neighbouring provinces";
             provinceNeighborsNone.EnableInClassList(HiddenClass, borders > 0);
         }
 
@@ -519,19 +538,19 @@ namespace GrandStrat.UI
         {
             if (!map.IsBuilt || city < 0 || city >= map.CityPoints.Count) return;
             if (selectProvince) map.SelectProvince(map.Data.cities[city].province);
-            cameraController.FocusPoint(map.CityPoints[city], cityViewHeight);
+            FlyToPoint(map.CityPoints[city], cityViewHeight);
         }
 
         void SelectAndShowCountry(int country)
         {
             map.SelectCountry(country);
-            cameraController.FocusCountry(country);
+            FlyToSelection();
         }
 
         void SelectAndShowProvince(int province)
         {
             map.SelectProvince(province);
-            cameraController.FocusProvince(province);
+            FlyToSelection();
         }
 
         static string Share(double fraction)
@@ -623,8 +642,8 @@ namespace GrandStrat.UI
             provincePool = new LabelPool(labelLayer, "province-label", "province-label--selected", null);
             unitPool = new LabelPool(labelLayer, "unit-badge", "unit-badge--mine", "unit-badge--idle");
 
-            titleSummary.text =
-                $"World map  ·  {count} countries  ·  {CountryFormat.Number(provinceCount)} provinces  ·  {CountryFormat.Number(data.cities.Count)} cities";
+            countriesSummary.text =
+                $"{count} countries, {CountryFormat.Number(provinceCount)} provinces and {CountryFormat.Number(data.cities.Count)} cities on the map";
             labelledSelection = -1;
             shownCountry = shownProvince = -1;
             layoutDirty = panelDirty = true;
@@ -780,13 +799,15 @@ namespace GrandStrat.UI
 
             // The HUD's own furniture goes in first, so no name is drawn under it.
             placedLabels.Clear();
-            Reserve(titleBlock.worldBound);
             if (!topBar.ClassListContains(HiddenClass)) Reserve(topBar.worldBound);
+            Reserve(menuRail.worldBound);
+            if (noticeList.childCount > 0) Reserve(noticeList.worldBound);
             Reserve(statusBar.worldBound);
-            if (shownCountry >= 0) Reserve(infoPanel.worldBound);
-            if (ResearchOpen) Reserve(researchWindow.worldBound);
-            if (BuildOpen) Reserve(buildWindow.worldBound);
-            if (MilitaryOpen) Reserve(militaryWindow.worldBound);
+            Reserve(zoomBar.worldBound);
+            if (!infoPanel.ClassListContains(HiddenClass)) Reserve(infoPanel.worldBound);
+
+            VisualElement window = OpenWindowElement();
+            if (window != null) Reserve(window.worldBound);
             Reserve(cityMarkerRect);
 
             // Units first: where they are matters more than what the place is called.
@@ -850,8 +871,8 @@ namespace GrandStrat.UI
             IReadOnlyList<Vector2> points = map.CityPoints;
             float viewHeight = cameraController.ViewHeight;
 
-            // The map draws dots in screen pixels, growing with the screen above 1080p.
-            float dotScale = panelScale * Mathf.Max(Screen.height / 1080f, 1f);
+            // The map draws its dots at the size the display calls for, as the HUD is drawn, but never under a pixel to the unit.
+            float dotScale = panelScale * Mathf.Max(DisplayScale.For(Screen.width, Screen.height, DisplayScale.PixelRatio), 1f);
 
             for (int i = 0; i < points.Count; i++)
             {

@@ -12,7 +12,7 @@ namespace GrandStrat.UI
     // own, without rebuilding the rest of the panel.
     public sealed partial class MapHud
     {
-        const string ActiveSpeedClass = "speed-button--active";
+        const string ActiveSpeedClass = "button--on";
 
         [Header("Game")]
         [Tooltip("The game whose clock and economy are shown. Without one the HUD shows the map's own figures.")]
@@ -28,8 +28,6 @@ namespace GrandStrat.UI
         bool economyDirty = true;
 
         WorldEconomy Economy => session != null ? session.Economy : null;
-
-        string ClockHint => session != null ? "  ·  Space to pause" : string.Empty;
 
         public void Configure(WorldMapView mapView, MapCameraController controller, MapInputController inputController, GameSession gameSession)
         {
@@ -106,6 +104,7 @@ namespace GrandStrat.UI
             economyDirty = false;
             ShowClock();
             ShowPlayer();
+            ShowMenu();
             ShowWindows();
             CheckUnitBadges();
 
@@ -126,8 +125,9 @@ namespace GrandStrat.UI
             dateLabel.text = clock.Date.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
             clockNote.text = clock.Paused ? "Paused" : $"{clock.DaysPerSecond.ToString("0.#", CultureInfo.InvariantCulture)} days a second";
 
-            pauseButton.text = clock.Paused ? "RESUME" : "PAUSE";
-            pauseButton.EnableInClassList(ActiveSpeedClass, clock.Paused);
+            // While the clock is stopped, starting it is the thing to do next.
+            pauseButton.text = clock.Paused ? "Resume" : "Pause";
+            pauseButton.EnableInClassList(PrimaryClass, clock.Paused);
             for (int i = 0; i < speedButtons.Length; i++)
             {
                 speedButtons[i].EnableInClassList(HiddenClass, i >= clock.SpeedCount);
@@ -156,8 +156,6 @@ namespace GrandStrat.UI
             playerIncome.EnableInClassList(WarnNoteClass, balance < 0);
             playerManpower.text = CountryFormat.Short(economy.ManpowerOf(player));
             playerManpowerNote.text = $"of {CountryFormat.Short(economy.ManpowerCapOf(player))}";
-            ShowPlayerResearch(economy, player);
-            ShowPlayerForces(economy, player);
         }
 
         void ShowCountryEconomy(int index)
@@ -167,8 +165,14 @@ namespace GrandStrat.UI
             bool isPlayer = session != null && session.PlayerCountry == index;
 
             panelStatus.text = isPlayer ? "YOUR COUNTRY" : CountryFormat.Status(country).ToUpperInvariant();
+            // Taking a country over is the one thing to do with it, so it is the loudest button on the panel.
             playButton.EnableInClassList(HiddenClass, economy == null);
-            playButton.text = isPlayer ? "RELEASE" : "PLAY";
+            playButton.text = isPlayer ? "Stop playing" : $"Play as {country.name}";
+            playButton.EnableInClassList(PrimaryClass, !isPlayer);
+            playButton.EnableInClassList(QuietClass, isPlayer);
+            buildButton.AddToClassList(HiddenClass);
+            raiseButton.AddToClassList(HiddenClass);
+            ShowPanelActions();
 
             // A country is the provinces it holds, so its people and output move with its borders.
             long people = economy != null ? economy.PopulationOf(index) : country.population;
@@ -217,7 +221,12 @@ namespace GrandStrat.UI
             int owner = territory.OwnerOf(index);
             bool occupied = territory.IsOccupied(index);
 
+            // Only the player builds and raises units, and only on their own land; units are raised at home.
+            bool mine = economy != null && session.HasPlayer && session.PlayerCountry == owner;
             playButton.AddToClassList(HiddenClass);
+            buildButton.EnableInClassList(HiddenClass, !mine);
+            raiseButton.EnableInClassList(HiddenClass, !mine || occupied);
+            ShowPanelActions();
 
             long ownerPeople = economy != null ? economy.PopulationOf(owner) : data[owner].population;
             provincePopulationValue.text = CountryFormat.Population(province.population);
@@ -231,7 +240,7 @@ namespace GrandStrat.UI
                 ? $"{CountryFormat.Dollars(Math.Round(output * 1e6 / province.population))} per person"
                 : string.Empty;
 
-            ShowProvinceInfrastructure(index, owner);
+            ShowProvinceInfrastructure(index);
             ShowProvinceForces(index, owner);
             if (economy == null)
             {

@@ -139,7 +139,9 @@ namespace GrandStrat.Map
         int Pick(Vector2 screenPosition, out int city)
         {
             Vector2 mapPoint = cameraController.ScreenToMap(screenPosition);
-            float reach = cityReach * Mathf.Max(Screen.height / 1080f, 1f) * cameraController.UnitsPerPixel;
+            // The dots are drawn larger where the display calls for it, so the reach around them grows to match.
+            float dotScale = Mathf.Max(DisplayScale.For(Screen.width, Screen.height, DisplayScale.PixelRatio), 1f);
+            float reach = cityReach * dotScale * cameraController.UnitsPerPixel;
             city = map.PickCity(mapPoint, reach, cameraController.ViewHeight);
             return city >= 0 ? map.Data.cities[city].province : map.PickProvince(mapPoint);
         }

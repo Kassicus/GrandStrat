@@ -8,13 +8,13 @@ using UnityEngine.UIElements;
 
 namespace GrandStrat.UI
 {
-    // Military units: the player's forces in the top bar, the window that raises units in the selected
+    // Military units: the player's forces on the menu, the window that raises units in the chosen
     // province and lists the ones there are, the units stationed in a province, how many a country
     // keeps, the count drawn on the map, and news of units made ready or left unpaid.
     public sealed partial class MapHud
     {
         const string WarnNoteClass = "top-bar__note--warn";
-        const string ArmedClass = "unit-row__button--armed";
+        const string ArmedClass = "button--armed";
         const string TrainingRowClass = "unit-row--training";
         const string LeaveRowClass = "unit-row--leave";
         const string ShortRowClass = "unit-row--short";
@@ -42,7 +42,7 @@ namespace GrandStrat.UI
 
         VisualElement militaryWindow, raiseList, rosterList, forcesSection, forcesList, militaryRow;
         Label militarySummary, militaryStatus, militaryWarning, raiseTitle, raiseHint, rosterTitle, rosterNone;
-        Label playerUnits, playerUpkeep, forcesTitle, forcesNone, militaryValue;
+        Label forcesTitle, forcesNone, militaryValue;
         Button raiseButton, leaveAllButton, recallAllButton;
         Gauge militaryGauge;
 
@@ -61,8 +61,6 @@ namespace GrandStrat.UI
         readonly Dictionary<int, UnitBadge> badges = new Dictionary<int, UnitBadge>();
         readonly Dictionary<int, string> countWords = new Dictionary<int, string>();
 
-        bool MilitaryOpen => militaryWindow != null && !militaryWindow.ClassListContains(HiddenClass);
-
         void BindForces()
         {
             militaryWindow = root.Q("militaryWindow");
@@ -76,8 +74,6 @@ namespace GrandStrat.UI
             rosterNone = root.Q<Label>("rosterNone");
             rosterList = root.Q("rosterList");
 
-            playerUnits = root.Q<Label>("playerUnits");
-            playerUpkeep = root.Q<Label>("playerUpkeep");
             forcesSection = root.Q("forcesSection");
             forcesTitle = root.Q<Label>("forcesTitle");
             forcesList = root.Q("forcesList");
@@ -88,17 +84,14 @@ namespace GrandStrat.UI
             militaryGauge = new Gauge();
             root.Q("militaryStatusBlock").Add(militaryGauge);
 
-            Button military = root.Q<Button>("militaryButton");
-            military.focusable = false;
-            military.clicked += ToggleMilitaryWindow;
-
-            Button close = root.Q<Button>("militaryCloseButton");
-            close.focusable = false;
-            close.clicked += CloseWindows;
-
+            // On the panel of one of the player's provinces: raises units in that province.
             raiseButton = root.Q<Button>("raiseButton");
             raiseButton.focusable = false;
-            raiseButton.clicked += () => SetWindow(Playing ? HudWindow.Military : HudWindow.None);
+            raiseButton.clicked += () =>
+            {
+                militaryPicking = false;
+                SetWindow(HudWindow.Military);
+            };
 
             leaveAllButton = root.Q<Button>("leaveAllButton");
             leaveAllButton.focusable = false;
@@ -120,27 +113,18 @@ namespace GrandStrat.UI
             disarming = null;
         }
 
-        void ToggleMilitaryWindow()
-        {
-            SetWindow(!MilitaryOpen && Playing ? HudWindow.Military : HudWindow.None);
-        }
+        // ---- The menu ----
 
-        // ---- The top bar ----
-
-        /// <summary>How many units the player keeps and what they cost, in the top bar.</summary>
+        /// <summary>How many units the player keeps, and whether they are being paid, on the menu.</summary>
         void ShowPlayerForces(WorldEconomy economy, int player)
         {
             int count = economy.Forces.CountOf(player);
-            double upkeep = economy.UpkeepOf(player);
-            double paid = economy.PaidShareOf(player);
+            bool unpaid = count > 0 && economy.PaidShareOf(player) < 1;
 
-            playerUnits.text = count == 0 ? "None" : CountWords(count);
-            playerUpkeep.text =
-                paid < 1 ? $"{Percent(paid)} paid"
-                : upkeep > 0 ? $"{CountryFormat.Money(upkeep)} a month"
-                : count > 0 ? "in training"
-                : string.Empty;
-            playerUpkeep.EnableInClassList(WarnNoteClass, paid < 1);
+            militaryMenuNote.text = count == 0 ? "No units"
+                : unpaid ? $"{CountWords(count)}, {Percent(economy.PaidShareOf(player))} paid"
+                : CountWords(count);
+            militaryMenuNote.EnableInClassList(WarnMenuClass, unpaid);
         }
 
         /// <summary>What is left of a month's income after the units are paid: "+$5.5B a month".</summary>
@@ -162,7 +146,7 @@ namespace GrandStrat.UI
             for (int u = 0; u < unitCards.Length; u++)
             {
                 int index = u;
-                Card card = NewCard(rules.units[u].name, "RAISE", () => session?.Raise(map.SelectedProvince, index));
+                Card card = NewCard(rules.units[u].name, "Raise", () => session?.Raise(map.SelectedProvince, index));
                 card.note.text = rules.units[u].description;
                 card.note.EnableInClassList(HiddenClass, string.IsNullOrEmpty(card.note.text));
 
@@ -228,6 +212,15 @@ namespace GrandStrat.UI
 
             militaryGauge.Value = fullPower > 0 ? (float)(power / fullPower) : 0f;
 
+            // The list of provinces takes the place of everything else while one is being chosen.
+            militaryPicker.EnableInClassList(HiddenClass, !militaryPicking);
+            militaryMain.EnableInClassList(HiddenClass, militaryPicking);
+            if (militaryPicking)
+            {
+                FillPicker(raisePick, economy, player);
+                return;
+            }
+
             ShowRaiseCards(economy, player);
             ShowRoster(economy, player, count, training, onLeave);
         }
@@ -247,15 +240,18 @@ namespace GrandStrat.UI
             RuleSet rules = economy.Rules;
             int province = map.SelectedProvince;
             bool mine = CanBuildInSelection();
-            bool here = mine && !map.Territory.IsOccupied(province);
+            bool here = CanRaiseInSelection();
 
-            raiseTitle.text = here ? $"RAISE IN {map.Data.provinces[province].name.ToUpperInvariant()}" : "RAISE";
+            // Until there is somewhere to raise a unit, choosing where is the thing to do next.
+            raiseTitle.text = here ? $"Raise in {map.Data.provinces[province].name}" : "Raise a unit";
+            raiseChangeButton.text = here ? "Change province" : "Choose a province";
+            raiseChangeButton.EnableInClassList(PrimaryClass, !here);
             raiseHint.EnableInClassList(HiddenClass, here);
             if (!here)
             {
                 raiseHint.text = mine
-                    ? $"{map.Data.provinces[province].name} is occupied land, and units are raised at home. Select a province that was yours from the start."
-                    : "Zoom in and select one of your provinces to raise a unit there. It is paid for at the start, trains for some months, and then costs its upkeep every month.";
+                    ? $"{map.Data.provinces[province].name} is occupied land, and units are raised at home. Choose a province that was yours from the start."
+                    : "Choose a province to raise a unit in. A unit is paid for at the start, trains for some months, and then costs its upkeep every month.";
             }
 
             double leave = Math.Min(1, Math.Max(0, economy.Settings.leaveUpkeep));
@@ -311,9 +307,9 @@ namespace GrandStrat.UI
             rosterPlayer = player;
             rosterArmed = armedUnit;
 
-            rosterTitle.text = count > 0 ? $"YOUR UNITS{Separator}{count}" : "YOUR UNITS";
+            rosterTitle.text = count > 0 ? $"Your units ({count})" : "Your units";
             rosterNone.EnableInClassList(HiddenClass, count > 0);
-            if (count == 0) rosterNone.text = "You have no units yet.";
+            if (count == 0) rosterNone.text = "You have no units yet. Raise one below or beside this list.";
             leaveAllButton.EnableInClassList(HiddenClass, count - training - onLeave < 2);
             recallAllButton.EnableInClassList(HiddenClass, onLeave < 2);
 
@@ -359,10 +355,10 @@ namespace GrandStrat.UI
                 }
 
                 row.leave.EnableInClassList(HiddenClass, isTraining);
-                row.leave.text = isOnLeave ? "RECALL" : "LEAVE";
+                row.leave.text = isOnLeave ? "Recall" : "Send on leave";
 
                 bool armed = armedUnit == unit.Id;
-                row.disband.text = armed ? "SURE?" : "DISBAND";
+                row.disband.text = armed ? "Confirm" : "Disband";
                 row.disband.EnableInClassList(ArmedClass, armed);
             }
         }
@@ -391,7 +387,8 @@ namespace GrandStrat.UI
             side.AddToClassList("unit-row__side");
             row.root.Add(side);
 
-            row.state = RowLabel(string.Empty, "unit-row__state");
+            row.state = RowLabel(string.Empty, "stamp");
+            row.state.AddToClassList("unit-row__state");
             side.Add(row.state);
 
             var buttons = new VisualElement();
@@ -403,12 +400,17 @@ namespace GrandStrat.UI
                 Disarm();
                 if (row.unit != null) session?.SetLeave(row.unit, row.unit.Status == UnitStatus.Active);
             }) { focusable = false };
-            row.leave.AddToClassList("unit-row__button");
             buttons.Add(row.leave);
 
             row.disband = new Button(() => PressDisband(row)) { focusable = false };
-            row.disband.AddToClassList("unit-row__button");
             buttons.Add(row.disband);
+
+            foreach (Button button in new[] { row.leave, row.disband })
+            {
+                button.AddToClassList("button");
+                button.AddToClassList("button--small");
+                button.AddToClassList(QuietClass);
+            }
 
             rosterList.Add(row.root);
             return row;
@@ -458,15 +460,12 @@ namespace GrandStrat.UI
 
         // ---- The selected province and country ----
 
-        /// <summary>The units stationed in the selected province, and the way in to raising more.</summary>
+        /// <summary>The units stationed in the selected province.</summary>
         void ShowProvinceForces(int province, int owner)
         {
             WorldEconomy economy = Economy;
             forcesSection.EnableInClassList(HiddenClass, economy == null);
             if (economy == null) return;
-
-            // Only the player raises units, and only on land that is theirs.
-            raiseButton.EnableInClassList(HiddenClass, !(session.HasPlayer && session.PlayerCountry == owner));
 
             Forces forces = economy.Forces;
             if (forcesProvince == province && forcesVersion == forces.Version) return;
@@ -489,7 +488,7 @@ namespace GrandStrat.UI
 
             if (units.Count > MaxPanelUnits) forcesList.Add(RowLabel($"and {units.Count - MaxPanelUnits} more", "section__none"));
 
-            forcesTitle.text = units.Count > 0 ? $"FORCES{Separator}{units.Count}" : "FORCES";
+            forcesTitle.text = units.Count > 0 ? $"Forces ({units.Count})" : "Forces";
             forcesNone.EnableInClassList(HiddenClass, units.Count > 0);
             layoutDirty = true;
         }
@@ -607,7 +606,7 @@ namespace GrandStrat.UI
             if (Economy == null || country != session.PlayerCountry) return;
 
             AddNotice("The treasury can't cover your units' upkeep, and they are losing readiness",
-                () => SetWindow(Playing ? HudWindow.Military : HudWindow.None), true);
+                () => SetWindow(HudWindow.Military), true);
         }
 
         // ---- Words ----

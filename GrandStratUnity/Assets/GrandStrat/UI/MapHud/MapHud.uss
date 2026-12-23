@@ -1,15 +1,26 @@
+/*
+   Sizes are in units, not pixels: MapHud draws the panel at DisplayScale, so a unit is a pixel on an
+   ordinary monitor and a point on a high-density one. The layout works from 1120 x 630 units up.
+
+   Three shapes say what a control does. A rectangle (.button) does something. A pill (.chip) goes
+   somewhere. Small capitals (.stamp) are never a control: they say what state a thing is in.
+*/
+
 :root {
     --gs-ink: rgb(232, 226, 210);
-    --gs-ink-muted: rgb(150, 160, 172);
-    --gs-ink-faint: rgb(108, 120, 134);
+    --gs-ink-muted: rgb(160, 170, 182);
+    --gs-ink-faint: rgb(124, 136, 150);
     --gs-surface: rgb(14, 21, 31);
-    --gs-surface-raised: rgba(255, 255, 255, 0.045);
+    --gs-surface-raised: rgba(255, 255, 255, 0.05);
     --gs-surface-hover: rgba(255, 255, 255, 0.11);
-    --gs-rule: rgba(214, 190, 138, 0.22);
+    --gs-rule: rgba(214, 190, 138, 0.24);
+    --gs-rule-faint: rgba(255, 255, 255, 0.08);
     --gs-accent: rgb(214, 190, 138);
+    --gs-accent-wash: rgba(214, 190, 138, 0.12);
+    --gs-accent-ink: rgb(14, 21, 31);
     --gs-map-ink: rgba(22, 28, 36, 0.82);
     --gs-military: rgb(204, 132, 118);
-    --gs-warn: rgb(226, 142, 120);
+    --gs-warn: rgb(232, 150, 128);
 }
 
 .hud {
@@ -19,7 +30,7 @@
     right: 0;
     bottom: 0;
     color: var(--gs-ink);
-    font-size: 15px;
+    font-size: 14px;
 }
 
 .hidden {
@@ -132,48 +143,296 @@
     white-space: nowrap;
 }
 
-/* ---- Fixed furniture ---- */
-
-/* ---- Top row: the title, then the clock and the player's country ---- */
-
-.top-row {
+/* How many units there are, on the province or the country they are in. */
+.unit-badge {
     position: absolute;
-    left: 22px;
-    top: 22px;
-    flex-direction: row;
-    align-items: stretch;
-}
-
-.title-block {
-    margin-right: 10px;
-    padding: 9px 16px 10px 16px;
-    border-radius: 4px;
+    translate: -50% -50%;
+    margin: 0;
+    padding: 1px 7px 2px 7px;
+    border-radius: 9px;
     border-width: 1px;
-    border-color: var(--gs-rule);
-    background-color: var(--gs-surface);
+    border-color: rgba(12, 16, 22, 0.7);
+    background-color: var(--gs-military);
+    color: rgb(12, 16, 22);
+    font-size: 11px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
 }
 
-.title-block__brand {
+.unit-badge--mine {
+    background-color: rgb(255, 244, 194);
+}
+
+/* Nothing there is ready to fight: all of it is training or on leave. */
+.unit-badge--idle {
+    border-color: rgba(255, 244, 194, 0.55);
+    background-color: rgba(12, 16, 22, 0.78);
+    color: rgb(255, 244, 194);
+}
+
+/* ---- The frame: a bar along the top, the menu, a window and the panel between, a strip along the bottom ---- */
+
+.frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding: 12px;
+}
+
+.frame__body {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    margin-top: 8px;
+    overflow: hidden;
+}
+
+.frame__foot {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: flex-end;
+    margin-top: 8px;
+}
+
+.frame__space {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 8px;
+}
+
+/* ---- Controls ---- */
+
+/* Does something. */
+.button {
+    height: 30px;
+    margin: 0;
+    padding: 0 12px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgba(214, 190, 138, 0.55);
+    background-color: var(--gs-accent-wash);
+    color: var(--gs-ink);
+    font-size: 13px;
+    -unity-font-style: bold;
+    transition-duration: 0.12s;
+}
+
+.button:hover {
+    border-color: var(--gs-accent);
+    background-color: rgba(214, 190, 138, 0.26);
+    color: var(--gs-ink);
+}
+
+.button:active {
+    border-color: var(--gs-accent);
+    background-color: rgba(214, 190, 138, 0.42);
+}
+
+.button:disabled {
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: rgba(255, 255, 255, 0.03);
+    color: var(--gs-ink-faint);
+    opacity: 1;
+}
+
+/* The one thing to do next. */
+.button--primary {
+    border-color: var(--gs-accent);
+    background-color: var(--gs-accent);
+    color: var(--gs-accent-ink);
+}
+
+.button--primary:hover {
+    background-color: rgb(236, 217, 172);
+    color: var(--gs-accent-ink);
+}
+
+.button--primary:active {
+    background-color: rgb(186, 162, 110);
+}
+
+/* Something that can wait: closing, going back, looking elsewhere. */
+.button--quiet {
+    border-color: rgba(255, 255, 255, 0.18);
+    background-color: rgba(255, 255, 255, 0.04);
+    color: var(--gs-ink-muted);
+    -unity-font-style: normal;
+}
+
+.button--quiet:hover {
+    border-color: var(--gs-accent);
+    background-color: var(--gs-surface-hover);
+    color: var(--gs-ink);
+}
+
+.button--quiet:active {
+    background-color: rgba(214, 190, 138, 0.26);
+}
+
+.button--small {
+    height: 24px;
+    padding: 0 9px;
+    font-size: 12px;
+}
+
+.button--close {
+    width: 30px;
+    padding: 0;
+    font-size: 19px;
+}
+
+/* Chosen from a set: the speed the clock runs at, the part of the world being listed. */
+.button--on {
+    border-color: var(--gs-accent);
+    background-color: rgba(214, 190, 138, 0.3);
+    color: var(--gs-ink);
+    -unity-font-style: bold;
+}
+
+/* Pressed once: pressing it again does the thing that can't be undone. */
+.button--armed {
+    border-color: var(--gs-warn);
+    background-color: rgba(232, 150, 128, 0.14);
+    color: var(--gs-warn);
+}
+
+.button--armed:hover {
+    border-color: var(--gs-warn);
+    background-color: rgba(232, 150, 128, 0.28);
+    color: var(--gs-warn);
+}
+
+/* Goes somewhere: another country, another province. */
+.chip {
+    height: 26px;
+    margin: 0 6px 6px 0;
+    padding: 0 11px;
+    border-width: 1px;
+    border-radius: 13px;
+    border-color: rgba(255, 255, 255, 0.2);
+    background-color: var(--gs-surface-raised);
+    color: var(--gs-ink);
+    font-size: 13px;
+    transition-duration: 0.12s;
+}
+
+.chip:hover {
+    border-color: var(--gs-accent);
+    background-color: var(--gs-surface-hover);
+}
+
+.chip:active {
+    background-color: rgba(214, 190, 138, 0.26);
+}
+
+/* A neighbouring province that belongs to another country. */
+.chip--foreign {
+    border-color: rgba(214, 190, 138, 0.55);
+    color: var(--gs-accent);
+}
+
+.chip-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-right: -6px;
+}
+
+/* Says what state something is in. Never pressed. */
+.stamp {
     margin: 0;
     padding: 0;
-    color: var(--gs-ink);
-    font-size: 20px;
+    color: var(--gs-ink-faint);
+    font-size: 11px;
     -unity-font-style: bold;
-    letter-spacing: 7px;
-}
-
-.title-block__summary {
-    margin: 3px 0 0 0;
-    padding: 0;
-    color: var(--gs-ink-muted);
-    font-size: 13px;
     letter-spacing: 1px;
 }
 
+/* A key on the keyboard. */
+.keycap {
+    flex-shrink: 0;
+    min-width: 22px;
+    height: 22px;
+    margin: 0 0 0 4px;
+    padding: 0 6px;
+    border-width: 1px;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    border-color: rgba(255, 255, 255, 0.22);
+    background-color: rgba(255, 255, 255, 0.05);
+    color: var(--gs-ink-muted);
+    font-size: 11px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+/* A bar that fills. The track is the background and the fill is the text colour: see Gauge.cs. */
+.gauge {
+    height: 3px;
+    margin-top: 4px;
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--gs-accent);
+}
+
+/* Lists scroll, and say so with a thin bar down the side. */
+.hud .unity-scroller--vertical {
+    width: 12px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.hud .unity-scroller--vertical > .unity-scroller__low-button,
+.hud .unity-scroller--vertical > .unity-scroller__high-button {
+    display: none;
+}
+
+.hud .unity-scroller--vertical > .unity-scroller__slider {
+    width: 12px;
+    min-width: 0;
+    margin: 0;
+}
+
+.hud .unity-base-slider--vertical .unity-base-slider__tracker {
+    left: 4px;
+    right: 4px;
+    width: auto;
+    margin: 0;
+    border-width: 0;
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.hud .unity-base-slider--vertical .unity-base-slider__dragger {
+    left: 3px;
+    width: 6px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgba(214, 190, 138, 0.5);
+}
+
+.hud .unity-base-slider--vertical .unity-base-slider__dragger:hover {
+    background-color: var(--gs-accent);
+}
+
+.hud .unity-base-slider--vertical .unity-base-slider__dragger-border {
+    display: none;
+}
+
+/* ---- Top bar: the clock, then the player's country and what it has ---- */
+
 .top-bar {
     flex-direction: row;
+    flex-shrink: 0;
+    align-self: flex-start;
     align-items: stretch;
-    border-radius: 4px;
+    height: 54px;
+    border-radius: 6px;
     border-width: 1px;
     border-color: var(--gs-rule);
     background-color: var(--gs-surface);
@@ -181,27 +440,32 @@
 
 .top-bar__group {
     justify-content: center;
-    padding: 0 16px;
+    padding: 0 14px;
     border-left-width: 1px;
     border-left-color: var(--gs-rule);
 }
 
 /* Wide enough for the longest date, so the buttons beside it stay put as the months go by. */
 .top-bar__group--clock {
-    width: 216px;
+    width: 198px;
     border-left-width: 0;
-}
-
-/* Room for a figure to grow a digit without the bar changing size. */
-.top-bar__group--figure {
-    min-width: 196px;
 }
 
 .top-bar__group--controls {
     flex-direction: row;
     align-items: center;
-    padding: 0 10px 0 4px;
+    padding: 0 12px 0 0;
     border-left-width: 0;
+}
+
+.top-bar__group--observer {
+    flex-direction: row;
+    align-items: center;
+}
+
+/* Room for a figure to grow a digit without the bar changing size. */
+.top-bar__group--figure {
+    min-width: 188px;
 }
 
 .top-bar__player {
@@ -209,37 +473,40 @@
     align-items: stretch;
 }
 
-.top-bar__date {
-    margin: 0;
-    padding: 0;
-    font-size: 17px;
-    -unity-font-style: bold;
+.top-bar__words {
+    justify-content: center;
+    margin-right: 14px;
 }
 
 .top-bar__label {
     margin: 0;
     padding: 0;
     color: var(--gs-ink-faint);
-    font-size: 11px;
-    letter-spacing: 1.5px;
+    font-size: 12px;
 }
 
 .top-bar__value {
-    margin: 2px 0 0 0;
+    margin: 0;
     padding: 0;
-    font-size: 17px;
+    font-size: 16px;
     -unity-font-style: bold;
+    white-space: nowrap;
 }
 
 .top-bar__note {
-    margin: 2px 0 0 0;
+    margin: 1px 0 0 0;
     padding: 0;
     color: var(--gs-ink-muted);
-    font-size: 13px;
+    font-size: 12px;
+    white-space: nowrap;
 }
 
 .top-bar__note--inline {
-    margin: 0 0 1px 8px;
+    margin: 0 0 2px 8px;
+}
+
+.top-bar__note--warn {
+    color: var(--gs-warn);
 }
 
 .top-bar__figure {
@@ -247,12 +514,23 @@
     align-items: flex-end;
 }
 
-/* The player's country: a button that selects it. */
+.top-bar__pause {
+    width: 78px;
+    padding: 0;
+}
+
+.top-bar__speed {
+    width: 36px;
+    margin-left: 5px;
+    padding: 0;
+}
+
+/* The player's country: a button that flies to it. */
 .top-bar__country {
     flex-direction: row;
     align-items: center;
     margin: 0;
-    padding: 0 16px;
+    padding: 0 14px;
     border-width: 0;
     border-left-width: 1px;
     border-radius: 0;
@@ -267,117 +545,759 @@
     background-color: var(--gs-surface-hover);
 }
 
+.top-bar__country:active {
+    background-color: rgba(214, 190, 138, 0.26);
+}
+
 .top-bar__swatch {
     width: 12px;
-    height: 34px;
-    margin-right: 11px;
+    height: 32px;
+    margin-right: 10px;
     border-radius: 2px;
     border-width: 1px;
     border-color: rgba(255, 255, 255, 0.25);
 }
 
-.speed-button {
-    height: 30px;
-    min-width: 38px;
-    margin: 0 0 0 6px;
-    padding: 0 9px;
+/* A long name is cut short rather than pushing the bar off the screen. */
+.top-bar__value--name {
+    max-width: 212px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---- The menu: every window opens from here ---- */
+
+.rail-column {
+    flex-shrink: 0;
+    width: 204px;
+}
+
+.rail {
+    flex-shrink: 0;
+    border-radius: 6px;
     border-width: 1px;
-    border-radius: 4px;
-    border-color: rgba(255, 255, 255, 0.14);
-    background-color: var(--gs-surface-raised);
+    border-color: var(--gs-rule);
+    background-color: var(--gs-surface);
+    overflow: hidden;
+}
+
+.rail__brand {
+    margin: 0;
+    padding: 9px 0 8px 14px;
     color: var(--gs-ink-muted);
-    font-size: 13px;
-    letter-spacing: 1px;
+    font-size: 12px;
+    -unity-font-style: bold;
+    letter-spacing: 5px;
+}
+
+.rail__item {
+    flex-direction: row;
+    align-items: center;
+    height: 54px;
+    margin: 0;
+    padding: 0 10px 0 11px;
+    border-width: 0;
+    border-top-width: 1px;
+    border-left-width: 3px;
+    border-radius: 0;
+    border-top-color: var(--gs-rule-faint);
+    border-left-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--gs-ink);
+    -unity-text-align: middle-left;
     transition-duration: 0.12s;
 }
 
-.speed-button:hover {
-    border-color: var(--gs-accent);
+.rail__item:hover {
+    border-left-color: rgba(214, 190, 138, 0.5);
     background-color: var(--gs-surface-hover);
-    color: var(--gs-ink);
 }
 
-.speed-button:active {
-    background-color: rgba(214, 190, 138, 0.25);
+.rail__item:active {
+    background-color: rgba(214, 190, 138, 0.26);
 }
 
-.speed-button--pause {
-    min-width: 82px;
+/* The window that is open. */
+.rail__item--on {
+    border-left-color: var(--gs-accent);
+    background-color: rgba(214, 190, 138, 0.16);
 }
 
-/* The speed the clock is running at, and the pause button while the clock is stopped. */
-.speed-button--active {
-    border-color: var(--gs-accent);
-    background-color: rgba(214, 190, 138, 0.2);
-    color: var(--gs-ink);
+.rail__item--on:hover {
+    border-left-color: var(--gs-accent);
+    background-color: rgba(214, 190, 138, 0.24);
 }
 
-.status-bar {
-    position: absolute;
-    left: 22px;
-    bottom: 22px;
-    flex-direction: row;
-    align-items: center;
-    padding: 6px 14px;
-    border-radius: 4px;
-    border-width: 1px;
-    border-color: var(--gs-rule);
-    background-color: var(--gs-surface);
+.rail__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    justify-content: center;
+    overflow: hidden;
 }
 
-.status-bar__coordinates {
-    min-width: 132px;
-    margin: 0 14px 0 0;
-    padding: 0 14px 0 0;
-    border-right-width: 1px;
-    border-right-color: var(--gs-rule);
-    color: var(--gs-accent);
-    font-size: 13px;
-}
-
-.status-bar__hint {
+.rail__label {
     margin: 0;
     padding: 0;
-    color: var(--gs-ink-muted);
-    font-size: 13px;
+    font-size: 15px;
+    -unity-font-style: bold;
 }
 
-.tooltip {
-    position: absolute;
-    left: 0;
-    top: 0;
-    padding: 4px 10px 5px 10px;
-    border-radius: 3px;
-    border-width: 1px;
-    border-color: var(--gs-rule);
-    background-color: var(--gs-surface);
-}
-
-.tooltip__title {
-    margin: 0;
-    padding: 0;
-    color: var(--gs-ink);
-    font-size: 14px;
-    white-space: nowrap;
-}
-
-.tooltip__detail {
+.rail__note {
     margin: 1px 0 0 0;
     padding: 0;
     color: var(--gs-ink-muted);
     font-size: 12px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-/* ---- Country panel ---- */
+/* Something is waiting on the player. */
+.rail__note--call {
+    color: var(--gs-accent);
+}
 
-/* Below the top row, which may reach right across the screen once a country is being played. */
+.rail__note--warn {
+    color: var(--gs-warn);
+}
+
+/* ---- News: something was finished ---- */
+
+.notice-list {
+    flex-shrink: 1;
+    margin-top: 8px;
+    overflow: hidden;
+}
+
+.notice {
+    flex-shrink: 0;
+    margin: 0 0 6px 0;
+    padding: 7px 10px 8px 10px;
+    border-width: 1px;
+    border-left-width: 3px;
+    border-radius: 4px;
+    border-color: var(--gs-rule);
+    border-left-color: var(--gs-accent);
+    background-color: var(--gs-surface);
+    color: var(--gs-ink);
+    font-size: 13px;
+    white-space: normal;
+    -unity-text-align: middle-left;
+    transition-duration: 0.12s;
+}
+
+.notice:hover {
+    border-color: var(--gs-accent);
+    background-color: rgb(28, 36, 48);
+}
+
+.notice--warn {
+    border-left-color: var(--gs-warn);
+}
+
+/* ---- Windows ---- */
+
+.window-slot {
+    flex-shrink: 0;
+    margin-left: 8px;
+}
+
+/* Two lists side by side where the screen is wide enough for them... */
+.window {
+    flex-shrink: 1;
+    width: 860px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: var(--gs-rule);
+    background-color: var(--gs-surface);
+    overflow: hidden;
+}
+
+/* ...and one under the other where it isn't. */
+.hud--compact .window {
+    width: 500px;
+}
+
+/* A single list, or something to read: never wider than reads well. */
+.window--narrow {
+    width: 500px;
+}
+
+.window__header {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: flex-start;
+    padding: 13px 12px 12px 18px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--gs-rule);
+}
+
+.window__heading {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.window__title {
+    margin: 0;
+    padding: 0;
+    font-size: 20px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.window__subtitle {
+    margin: 3px 0 0 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 13px;
+    white-space: normal;
+}
+
+.window__header-button {
+    flex-shrink: 0;
+    margin-left: 8px;
+}
+
+.window__header .button--close {
+    flex-shrink: 0;
+    margin-left: 8px;
+}
+
+.window__content {
+    flex-shrink: 1;
+}
+
+.window__status {
+    flex-shrink: 0;
+    padding: 10px 18px 12px 18px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--gs-rule);
+}
+
+.window__status--row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.window__status-text {
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    white-space: normal;
+}
+
+.window__status-text--grow {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.window__status-text--warn {
+    margin-top: 4px;
+    color: var(--gs-warn);
+}
+
+.window__status-button {
+    flex-shrink: 0;
+    margin-left: 12px;
+}
+
+.window__status .gauge {
+    height: 5px;
+    margin-top: 8px;
+}
+
+/* Shown in place of a window's contents while there is no country to act for. */
+.window__gate {
+    align-items: flex-start;
+    padding: 16px 18px 18px 18px;
+}
+
+.window__gate-text {
+    margin: 0 0 14px 0;
+    padding: 0;
+    font-size: 14px;
+    white-space: normal;
+}
+
+.window__filters {
+    flex-shrink: 0;
+    padding: 10px 18px 4px 18px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--gs-rule);
+}
+
+.segment {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* Chosen or not, the same weight: the row must not shuffle along when another is picked. */
+.segment .button {
+    margin: 0 5px 6px 0;
+    -unity-font-style: normal;
+}
+
+.segment__label {
+    margin: 0 8px 6px 0;
+    padding: 0;
+    color: var(--gs-ink-faint);
+    font-size: 12px;
+}
+
+.window__scroll {
+    flex-shrink: 1;
+}
+
+.window__list {
+    padding: 12px 12px 8px 18px;
+}
+
+/* Provinces to choose from go two abreast where the window is wide. */
+.pick-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.pick-grid > .list-row {
+    width: 49%;
+    margin-right: 1%;
+}
+
+.pick-grid > .window__hint {
+    width: 100%;
+}
+
+.hud--compact .pick-grid {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+}
+
+.hud--compact .pick-grid > .list-row {
+    width: auto;
+    margin-right: 0;
+}
+
+.window__columns {
+    flex-direction: row;
+    padding: 12px 12px 8px 18px;
+}
+
+.window__column {
+    width: 50%;
+    padding-right: 8px;
+}
+
+.window__column--second {
+    padding-right: 0;
+    padding-left: 8px;
+}
+
+.hud--compact .window__columns {
+    flex-direction: column;
+}
+
+/* The second list matters more day to day, so it goes on top when the two are stacked. */
+.hud--compact .window__columns--second-first {
+    flex-direction: column-reverse;
+}
+
+.hud--compact .window__column {
+    width: 100%;
+    margin-top: 0;
+    padding-right: 0;
+    padding-left: 0;
+}
+
+.hud--compact .window__column--second {
+    margin-top: 12px;
+}
+
+.hud--compact .window__columns--second-first .window__column {
+    margin-top: 12px;
+}
+
+.hud--compact .window__columns--second-first .window__column--second {
+    margin-top: 0;
+}
+
+.window__column-heading {
+    flex-direction: row;
+    align-items: center;
+    min-height: 24px;
+    margin-bottom: 8px;
+}
+
+.window__column-heading .section__title {
+    flex-grow: 1;
+    margin-bottom: 0;
+}
+
+.window__column-heading .button {
+    margin-left: 6px;
+}
+
+.window__hint {
+    margin: 0 0 10px 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 13px;
+    white-space: normal;
+}
+
+/* ---- Rows in a list: a country to play, a province to work in ---- */
+
+.list-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 4px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: var(--gs-rule-faint);
+    background-color: var(--gs-surface-raised);
+}
+
+/* The country being played. */
+.list-row--on {
+    border-color: var(--gs-accent);
+    background-color: var(--gs-accent-wash);
+}
+
+/* The part of a row that is pressed to go and look at the thing. */
+.list-row__main {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    align-items: center;
+    min-height: 46px;
+    margin: 0;
+    padding: 5px 10px;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--gs-ink);
+    -unity-text-align: middle-left;
+    transition-duration: 0.12s;
+}
+
+.list-row__main:hover {
+    background-color: var(--gs-surface-hover);
+}
+
+.list-row__main:active {
+    background-color: rgba(214, 190, 138, 0.26);
+}
+
+.list-row__swatch {
+    flex-shrink: 0;
+    width: 10px;
+    height: 30px;
+    margin-right: 10px;
+    border-radius: 2px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.list-row__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    overflow: hidden;
+}
+
+.list-row__name {
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    -unity-font-style: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.list-row__note {
+    margin: 1px 0 0 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.list-row__note--active {
+    color: var(--gs-accent);
+}
+
+.list-row__side {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 0 10px 0 4px;
+}
+
+.list-row__side .stamp {
+    color: var(--gs-accent);
+}
+
+/* What pressing the row does, drawn as the button the whole row is. */
+.list-row__go {
+    flex-shrink: 0;
+    margin-left: 10px;
+    -unity-text-align: middle-center;
+}
+
+/* ---- Cards: one technology, one kind of building, one kind of unit ---- */
+
+.card {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 6px;
+    padding: 8px 10px 9px 12px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: var(--gs-rule-faint);
+    background-color: var(--gs-surface-raised);
+}
+
+.card__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.card__name {
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.card__meta {
+    margin: 2px 0 0 0;
+    padding: 0;
+    color: var(--gs-ink);
+    font-size: 12px;
+    white-space: normal;
+}
+
+/* The price, when the treasury doesn't cover it. */
+.card__meta--short {
+    color: var(--gs-warn);
+}
+
+.card__detail {
+    margin: 2px 0 0 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 12px;
+    white-space: normal;
+}
+
+.card__side {
+    flex-shrink: 0;
+    width: 104px;
+    margin-left: 10px;
+    align-items: flex-end;
+}
+
+.card__button {
+    min-width: 92px;
+}
+
+.card__state {
+    -unity-text-align: middle-right;
+    white-space: normal;
+}
+
+/* Researched, or built as far as it goes. */
+.card--done {
+    border-color: rgba(214, 190, 138, 0.35);
+}
+
+.card--done .card__state {
+    color: var(--gs-accent);
+}
+
+/* Being researched or built right now. */
+.card--active {
+    border-color: var(--gs-accent);
+    background-color: var(--gs-accent-wash);
+}
+
+.card--active .card__state {
+    color: var(--gs-ink);
+}
+
+/* Out of reach until something else is researched. */
+.card--locked .card__name,
+.card--locked .card__meta,
+.card--done .card__meta {
+    color: var(--gs-ink-muted);
+}
+
+/* ---- The player's units ---- */
+
+.unit-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 6px;
+    padding: 7px 10px 9px 12px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: var(--gs-rule-faint);
+    background-color: var(--gs-surface-raised);
+}
+
+.unit-row__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+/* The unit's name: pressing it goes to where the unit is. */
+.unit-row__name {
+    align-self: flex-start;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--gs-ink);
+    font-size: 14px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    transition-duration: 0.12s;
+}
+
+.unit-row__name:hover {
+    color: var(--gs-accent);
+}
+
+.unit-row__meta {
+    margin: 2px 0 0 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 12px;
+    white-space: normal;
+}
+
+.unit-row .gauge {
+    margin-top: 6px;
+}
+
+.unit-row__side {
+    flex-shrink: 0;
+    margin-left: 10px;
+    align-items: flex-end;
+}
+
+.unit-row__state {
+    color: var(--gs-ink);
+    -unity-text-align: middle-right;
+}
+
+.unit-row__buttons {
+    flex-direction: row;
+    margin-top: 6px;
+}
+
+.unit-row__buttons .button {
+    margin-left: 5px;
+}
+
+.unit-row--training {
+    border-color: rgba(214, 190, 138, 0.35);
+}
+
+.unit-row--training .unit-row__state {
+    color: var(--gs-accent);
+}
+
+.unit-row--leave .unit-row__state,
+.unit-row--leave .unit-row__name {
+    color: var(--gs-ink-muted);
+}
+
+.unit-row--leave .gauge {
+    color: var(--gs-ink-muted);
+}
+
+.unit-row--short .unit-row__state {
+    color: var(--gs-warn);
+}
+
+.unit-row--short .gauge {
+    color: var(--gs-warn);
+}
+
+/* ---- Help ---- */
+
+.help-row {
+    flex-direction: row;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.help-row__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    margin: 0;
+    padding: 2px 0 0 0;
+    font-size: 13px;
+    white-space: normal;
+}
+
+/* Which step this is. The steps are done in order. */
+.help-row__step {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    margin: 0 10px 0 0;
+    padding: 0;
+    border-radius: 11px;
+    background-color: var(--gs-accent);
+    color: var(--gs-accent-ink);
+    font-size: 12px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.help-row__key {
+    flex-shrink: 0;
+    width: 64px;
+    margin: 0 10px 0 0;
+    padding: 2px 0 0 0;
+    color: var(--gs-accent);
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+.help-row__keys {
+    flex-direction: row;
+    flex-shrink: 0;
+    width: 118px;
+    margin-right: 10px;
+}
+
+.help-row__keys .keycap {
+    margin: 0 4px 0 0;
+}
+
+/* ---- The panel on whatever is selected ---- */
+
 .info-panel {
-    position: absolute;
-    top: 96px;
-    right: 22px;
-    width: 404px;
-    max-height: 89%;
+    flex-shrink: 0;
+    align-self: flex-start;
+    width: 360px;
+    max-height: 100%;
     border-radius: 6px;
     border-width: 1px;
     border-color: var(--gs-rule);
@@ -387,14 +1307,15 @@
 
 .info-panel__header {
     flex-direction: row;
-    padding: 18px 14px 16px 0;
+    flex-shrink: 0;
+    padding: 14px 12px 13px 0;
     border-bottom-width: 1px;
     border-bottom-color: var(--gs-rule);
 }
 
 .info-panel__swatch {
     width: 6px;
-    margin-right: 16px;
+    margin-right: 14px;
     border-top-right-radius: 3px;
     border-bottom-right-radius: 3px;
     background-color: var(--gs-accent);
@@ -403,12 +1324,13 @@
 .info-panel__heading {
     flex-grow: 1;
     flex-shrink: 1;
+    flex-basis: 0;
 }
 
 .info-panel__name {
     margin: 0;
     padding: 0;
-    font-size: 27px;
+    font-size: 23px;
     -unity-font-style: bold;
     white-space: normal;
 }
@@ -417,86 +1339,74 @@
     margin: 2px 0 0 0;
     padding: 0;
     color: var(--gs-ink-muted);
-    font-size: 14px;
+    font-size: 13px;
     white-space: normal;
 }
 
 .info-panel__status {
-    margin: 9px 0 0 0;
-    padding: 0;
+    margin: 8px 0 0 0;
     color: var(--gs-accent);
-    font-size: 12px;
-    letter-spacing: 1.5px;
     white-space: normal;
 }
 
-.info-panel__actions {
+.info-panel__tools {
     flex-direction: row;
     flex-shrink: 0;
     align-items: flex-start;
     margin-left: 8px;
 }
 
-.icon-button {
-    height: 28px;
-    min-width: 28px;
-    margin: 0 0 0 6px;
-    padding: 0 9px;
-    border-width: 1px;
-    border-radius: 4px;
-    border-color: rgba(255, 255, 255, 0.14);
-    background-color: var(--gs-surface-raised);
-    color: var(--gs-ink-muted);
-    font-size: 12px;
-    letter-spacing: 1px;
-    transition-duration: 0.12s;
+.info-panel__tools .button--small {
+    height: 30px;
 }
 
-.icon-button:hover {
-    border-color: var(--gs-accent);
-    background-color: var(--gs-surface-hover);
-    color: var(--gs-ink);
+.info-panel__tools .button--close {
+    margin-left: 6px;
 }
 
-.icon-button:active {
-    background-color: rgba(214, 190, 138, 0.25);
+/* What can be done with the selection, where it can't be missed. */
+.info-panel__actions {
+    flex-direction: row;
+    flex-shrink: 0;
+    padding: 10px 12px 10px 20px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--gs-rule);
 }
 
-/* The one button in the header that changes the game rather than the view. */
-.icon-button--primary {
-    border-color: var(--gs-accent);
-    color: var(--gs-accent);
+.info-panel__action {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    margin-right: 8px;
+    padding: 0 6px;
 }
 
-.icon-button--close {
-    padding: 0;
-    font-size: 19px;
-    letter-spacing: 0;
+.info-panel__scroll {
+    flex-shrink: 1;
 }
 
 .stat-grid {
     flex-direction: row;
     flex-wrap: wrap;
-    padding: 12px 14px 4px 22px;
+    padding: 10px 8px 4px 20px;
 }
 
 .stat {
     width: 50%;
-    padding: 6px 8px 10px 0;
+    padding: 5px 8px 9px 0;
 }
 
 .stat__label {
     margin: 0;
     padding: 0;
     color: var(--gs-ink-faint);
-    font-size: 11px;
-    letter-spacing: 1.5px;
+    font-size: 12px;
 }
 
 .stat__value {
-    margin: 3px 0 0 0;
+    margin: 2px 0 0 0;
     padding: 0;
-    font-size: 20px;
+    font-size: 18px;
     -unity-font-style: bold;
     white-space: normal;
 }
@@ -506,36 +1416,37 @@
     padding: 0;
     color: var(--gs-ink-faint);
     font-size: 12px;
+    white-space: normal;
 }
 
 .detail-list {
-    margin: 0 22px;
-    padding: 8px 0 10px 0;
+    margin: 0 12px 0 20px;
+    padding: 8px 0 9px 0;
     border-top-width: 1px;
     border-top-color: var(--gs-rule);
 }
 
 .detail {
     flex-direction: row;
-    padding: 5px 0;
+    padding: 4px 0;
 }
 
 .detail__label {
-    width: 124px;
+    width: 92px;
     flex-shrink: 0;
     margin: 0;
-    padding: 2px 0 0 0;
+    padding: 1px 0 0 0;
     color: var(--gs-ink-faint);
-    font-size: 11px;
-    letter-spacing: 1.5px;
+    font-size: 12px;
 }
 
 .detail__value {
     flex-grow: 1;
     flex-shrink: 1;
+    flex-basis: 0;
     margin: 0;
     padding: 0;
-    font-size: 14px;
+    font-size: 13px;
     white-space: normal;
 }
 
@@ -550,8 +1461,8 @@
 }
 
 .section {
-    margin: 0 22px;
-    padding: 12px 0 12px 0;
+    margin: 0 12px 0 20px;
+    padding: 11px 0 11px 0;
     border-top-width: 1px;
     border-top-color: var(--gs-rule);
 }
@@ -559,26 +1470,52 @@
 .section__title {
     margin: 0 0 8px 0;
     padding: 0;
-    color: var(--gs-ink-faint);
-    font-size: 11px;
-    letter-spacing: 1.5px;
+    color: var(--gs-ink-muted);
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+/* A heading that follows other things in the same column. */
+.section__title--next {
+    margin-top: 14px;
 }
 
 .section__none {
     margin: 0;
     padding: 0 0 4px 0;
     color: var(--gs-ink-muted);
-    font-size: 14px;
+    font-size: 13px;
 }
 
-.chip-list {
-    flex-direction: row;
-    flex-wrap: wrap;
-    margin-right: -6px;
+.section__note {
+    margin: 0 0 4px 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 13px;
+    white-space: normal;
 }
 
-/* ---- City rows ---- */
+.section__note--active {
+    color: var(--gs-accent);
+}
 
+/* Something standing in a province. */
+.tag {
+    height: 24px;
+    margin: 0 6px 6px 0;
+    padding: 0 9px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgba(214, 190, 138, 0.4);
+    font-size: 13px;
+    -unity-text-align: middle-center;
+}
+
+.tag--military {
+    border-color: var(--gs-military);
+}
+
+/* A city in a list. Pressing it flies there. */
 .city-row {
     flex-direction: row;
     align-items: center;
@@ -596,7 +1533,7 @@
 }
 
 .city-row:active {
-    background-color: rgba(214, 190, 138, 0.25);
+    background-color: rgba(214, 190, 138, 0.26);
 }
 
 .city-row__dot {
@@ -651,581 +1588,6 @@
     -unity-text-align: middle-right;
 }
 
-.chip {
-    height: 26px;
-    margin: 0 6px 6px 0;
-    padding: 0 10px;
-    border-width: 1px;
-    border-radius: 13px;
-    border-color: rgba(255, 255, 255, 0.14);
-    background-color: var(--gs-surface-raised);
-    color: var(--gs-ink);
-    font-size: 13px;
-    transition-duration: 0.12s;
-}
-
-.chip:hover {
-    border-color: var(--gs-accent);
-    background-color: var(--gs-surface-hover);
-}
-
-.chip:active {
-    background-color: rgba(214, 190, 138, 0.25);
-}
-
-/* A neighbouring province that belongs to another country. */
-.chip--foreign {
-    border-color: rgba(214, 190, 138, 0.55);
-    color: var(--gs-accent);
-}
-
-/* A chip that does something rather than going somewhere. */
-.chip--action {
-    border-color: var(--gs-accent);
-    color: var(--gs-accent);
-}
-
-.chip--action:hover {
-    color: var(--gs-ink);
-}
-
-.chip--action:disabled {
-    border-color: rgba(255, 255, 255, 0.14);
-    color: var(--gs-ink-faint);
-    opacity: 1;
-}
-
-/* ---- Research in the top bar ---- */
-
-/* A long name is cut short rather than pushing the bar off the screen. */
-.top-bar__value--name {
-    max-width: 210px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.top-bar__research {
-    align-items: stretch;
-}
-
-/* A fixed width, so the bar doesn't change size from one project to the next. */
-.top-bar__research-text {
-    width: 236px;
-    justify-content: center;
-}
-
-.top-bar__research-heading {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: flex-end;
-}
-
-.top-bar__research-note {
-    margin: 0;
-    padding: 0;
-    color: var(--gs-ink-muted);
-    font-size: 12px;
-}
-
-.top-bar__value--project {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* Nothing is being researched: the points are going to waste, so the note stands out. */
-.top-bar__research--idle .top-bar__research-note {
-    color: var(--gs-accent);
-}
-
-.top-bar__research--idle .top-bar__value--project {
-    color: var(--gs-ink-muted);
-}
-
-/* The track is the background and the fill is the text colour: see Gauge.cs. */
-.gauge {
-    height: 3px;
-    margin-top: 4px;
-    border-radius: 2px;
-    background-color: rgba(255, 255, 255, 0.1);
-    color: var(--gs-accent);
-}
-
-/* ---- Windows: research, and what to build ---- */
-
-.window {
-    position: absolute;
-    left: 22px;
-    top: 96px;
-    width: 920px;
-    max-height: 85%;
-    border-radius: 6px;
-    border-width: 1px;
-    border-color: var(--gs-rule);
-    background-color: var(--gs-surface);
-    overflow: hidden;
-}
-
-.window__header {
-    flex-direction: row;
-    flex-shrink: 0;
-    align-items: flex-start;
-    padding: 16px 14px 13px 22px;
-    border-bottom-width: 1px;
-    border-bottom-color: var(--gs-rule);
-}
-
-.window__heading {
-    flex-grow: 1;
-    flex-shrink: 1;
-}
-
-.window__title {
-    margin: 0;
-    padding: 0;
-    font-size: 20px;
-    -unity-font-style: bold;
-    letter-spacing: 3px;
-    white-space: normal;
-}
-
-.window__subtitle {
-    margin: 4px 0 0 0;
-    padding: 0;
-    color: var(--gs-ink-muted);
-    font-size: 13px;
-    white-space: normal;
-}
-
-.window__status {
-    flex-shrink: 0;
-    padding: 11px 22px 13px 22px;
-    border-bottom-width: 1px;
-    border-bottom-color: var(--gs-rule);
-}
-
-.window__status-text {
-    margin: 0;
-    padding: 0;
-    font-size: 14px;
-    white-space: normal;
-}
-
-.window__status .gauge {
-    height: 5px;
-    margin-top: 8px;
-}
-
-.window__scroll {
-    flex-shrink: 1;
-}
-
-.window__columns {
-    flex-direction: row;
-    padding: 14px 22px 10px 22px;
-}
-
-.window__column {
-    width: 50%;
-    padding-right: 9px;
-}
-
-.window__column--second {
-    padding-right: 0;
-    padding-left: 9px;
-}
-
-/* One technology, or one kind of building. */
-.card {
-    flex-direction: row;
-    align-items: center;
-    margin-bottom: 6px;
-    padding: 8px 10px 9px 12px;
-    border-width: 1px;
-    border-radius: 4px;
-    border-color: rgba(255, 255, 255, 0.1);
-    background-color: var(--gs-surface-raised);
-}
-
-.card__text {
-    flex-grow: 1;
-    flex-shrink: 1;
-}
-
-.card__name {
-    margin: 0;
-    padding: 0;
-    font-size: 15px;
-    -unity-font-style: bold;
-    white-space: normal;
-}
-
-.card__meta {
-    margin: 2px 0 0 0;
-    padding: 0;
-    color: var(--gs-ink);
-    font-size: 12px;
-    white-space: normal;
-}
-
-/* The price, when the treasury doesn't cover it. */
-.card__meta--short {
-    color: var(--gs-warn);
-}
-
-.card__detail {
-    margin: 2px 0 0 0;
-    padding: 0;
-    color: var(--gs-ink-muted);
-    font-size: 12px;
-    white-space: normal;
-}
-
-.card__side {
-    flex-shrink: 0;
-    width: 108px;
-    margin-left: 10px;
-    align-items: flex-end;
-}
-
-.card__state {
-    margin: 0;
-    padding: 0;
-    color: var(--gs-ink-faint);
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    -unity-text-align: middle-right;
-    white-space: normal;
-}
-
-.card__button {
-    height: 28px;
-    min-width: 96px;
-    margin: 0;
-    padding: 0 10px;
-    border-width: 1px;
-    border-radius: 4px;
-    border-color: var(--gs-accent);
-    background-color: var(--gs-surface-raised);
-    color: var(--gs-accent);
-    font-size: 12px;
-    letter-spacing: 1px;
-    transition-duration: 0.12s;
-}
-
-.card__button:hover {
-    background-color: var(--gs-surface-hover);
-    color: var(--gs-ink);
-}
-
-.card__button:active {
-    background-color: rgba(214, 190, 138, 0.25);
-}
-
-.card__button:disabled {
-    border-color: rgba(255, 255, 255, 0.14);
-    color: var(--gs-ink-faint);
-    opacity: 1;
-}
-
-/* Researched, or built as far as it goes. */
-.card--done {
-    border-color: rgba(214, 190, 138, 0.35);
-}
-
-.card--done .card__state {
-    color: var(--gs-accent);
-}
-
-/* Being researched or built right now. */
-.card--active {
-    border-color: var(--gs-accent);
-    background-color: rgba(214, 190, 138, 0.1);
-}
-
-.card--active .card__state {
-    color: var(--gs-ink);
-}
-
-/* Out of reach until something else is researched. */
-.card--locked .card__name,
-.card--locked .card__meta,
-.card--done .card__meta {
-    color: var(--gs-ink-muted);
-}
-
-/* ---- What stands in a province ---- */
-
-.section__note {
-    margin: 0 0 4px 0;
-    padding: 0;
-    color: var(--gs-ink-muted);
-    font-size: 13px;
-    white-space: normal;
-}
-
-.section__note--active {
-    color: var(--gs-accent);
-}
-
-.section__action {
-    align-self: flex-start;
-    margin: 4px 0 0 0;
-}
-
-.tag {
-    height: 24px;
-    margin: 0 6px 6px 0;
-    padding: 0 9px;
-    border-width: 1px;
-    border-radius: 4px;
-    border-color: rgba(214, 190, 138, 0.4);
-    font-size: 13px;
-    -unity-text-align: middle-center;
-}
-
-.tag--military {
-    border-color: var(--gs-military);
-}
-
-/* ---- News: something was finished ---- */
-
-.notice-list {
-    position: absolute;
-    left: 964px;
-    top: 90px;
-    align-items: flex-start;
-}
-
-.notice {
-    margin: 6px 0 0 0;
-    padding: 7px 14px;
-    border-width: 1px;
-    border-left-width: 3px;
-    border-radius: 4px;
-    border-color: var(--gs-rule);
-    border-left-color: var(--gs-accent);
-    background-color: var(--gs-surface);
-    max-width: 500px;
-    color: var(--gs-ink);
-    font-size: 13px;
-    white-space: normal;
-    -unity-text-align: middle-left;
-    transition-duration: 0.12s;
-}
-
-.notice:hover {
-    border-color: var(--gs-accent);
-}
-
-.notice--warn {
-    border-left-color: var(--gs-warn);
-}
-
-/* ---- Military units ---- */
-
-.top-bar__note--warn {
-    color: var(--gs-warn);
-}
-
-/* How many there are, on the province or the country they are in. */
-.unit-badge {
-    position: absolute;
-    translate: -50% -50%;
-    margin: 0;
-    padding: 1px 7px 2px 7px;
-    border-radius: 9px;
-    border-width: 1px;
-    border-color: rgba(12, 16, 22, 0.7);
-    background-color: var(--gs-military);
-    color: rgb(12, 16, 22);
-    font-size: 11px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-    white-space: nowrap;
-}
-
-.unit-badge--mine {
-    background-color: rgb(255, 244, 194);
-}
-
-/* Nothing there is ready to fight: all of it is training or on leave. */
-.unit-badge--idle {
-    border-color: rgba(255, 244, 194, 0.55);
-    background-color: rgba(12, 16, 22, 0.78);
-    color: rgb(255, 244, 194);
-}
-
-.window__status-text--warn {
-    margin-top: 4px;
-    color: var(--gs-warn);
-}
-
-.window__hint {
-    margin: 0 0 10px 0;
-    padding: 0;
-    color: var(--gs-ink-muted);
-    font-size: 13px;
-    white-space: normal;
-}
-
-.window__column-heading {
-    flex-direction: row;
-    align-items: flex-start;
-}
-
-.window__column-heading .section__title {
-    flex-grow: 1;
-}
-
-/* A small button beside a heading. */
-.text-button {
-    height: 20px;
-    margin: -5px 0 0 6px;
-    padding: 0 9px;
-    border-width: 1px;
-    border-radius: 10px;
-    border-color: rgba(255, 255, 255, 0.14);
-    background-color: rgba(0, 0, 0, 0);
-    color: var(--gs-ink-muted);
-    font-size: 11px;
-    transition-duration: 0.12s;
-}
-
-.text-button:hover {
-    border-color: var(--gs-accent);
-    color: var(--gs-ink);
-}
-
-.text-button:active {
-    background-color: rgba(214, 190, 138, 0.25);
-}
-
-/* One unit in the list of the player's own. */
-.unit-row {
-    flex-direction: row;
-    align-items: center;
-    margin-bottom: 6px;
-    padding: 7px 10px 9px 12px;
-    border-width: 1px;
-    border-radius: 4px;
-    border-color: rgba(255, 255, 255, 0.1);
-    background-color: var(--gs-surface-raised);
-}
-
-.unit-row__text {
-    flex-grow: 1;
-    flex-shrink: 1;
-}
-
-/* The unit's name: pressing it goes to where the unit is. */
-.unit-row__name {
-    align-self: flex-start;
-    margin: 0;
-    padding: 0;
-    border-width: 0;
-    background-color: rgba(0, 0, 0, 0);
-    color: var(--gs-ink);
-    font-size: 14px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-left;
-    transition-duration: 0.12s;
-}
-
-.unit-row__name:hover {
-    color: var(--gs-accent);
-}
-
-.unit-row__meta {
-    margin: 2px 0 0 0;
-    padding: 0;
-    color: var(--gs-ink-muted);
-    font-size: 12px;
-    white-space: normal;
-}
-
-.unit-row .gauge {
-    margin-top: 6px;
-}
-
-.unit-row__side {
-    flex-shrink: 0;
-    width: 150px;
-    margin-left: 10px;
-    align-items: flex-end;
-}
-
-.unit-row__state {
-    margin: 0;
-    padding: 0;
-    color: var(--gs-ink);
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    -unity-text-align: middle-right;
-}
-
-.unit-row__buttons {
-    flex-direction: row;
-    margin-top: 6px;
-}
-
-.unit-row__button {
-    height: 22px;
-    min-width: 64px;
-    margin: 0 0 0 5px;
-    padding: 0 8px;
-    border-width: 1px;
-    border-radius: 4px;
-    border-color: rgba(255, 255, 255, 0.14);
-    background-color: var(--gs-surface-raised);
-    color: var(--gs-ink-muted);
-    font-size: 11px;
-    letter-spacing: 1px;
-    transition-duration: 0.12s;
-}
-
-.unit-row__button:hover {
-    border-color: var(--gs-accent);
-    background-color: var(--gs-surface-hover);
-    color: var(--gs-ink);
-}
-
-.unit-row__button:active {
-    background-color: rgba(214, 190, 138, 0.25);
-}
-
-/* Pressed once: pressing it again does the thing that can't be undone. */
-.unit-row__button--armed {
-    border-color: var(--gs-warn);
-    color: var(--gs-warn);
-}
-
-.unit-row--training {
-    border-color: rgba(214, 190, 138, 0.35);
-}
-
-.unit-row--training .unit-row__state {
-    color: var(--gs-accent);
-}
-
-.unit-row--leave .unit-row__state,
-.unit-row--leave .unit-row__name {
-    color: var(--gs-ink-muted);
-}
-
-.unit-row--leave .gauge {
-    color: var(--gs-ink-muted);
-}
-
-.unit-row--short .unit-row__state {
-    color: var(--gs-warn);
-}
-
-.unit-row--short .gauge {
-    color: var(--gs-warn);
-}
-
 /* One unit in the list of those stationed in a province. */
 .unit-line {
     flex-direction: row;
@@ -1250,4 +1612,87 @@
     padding: 0;
     color: var(--gs-ink-muted);
     font-size: 12px;
+}
+
+/* ---- Along the bottom: where the pointer is, and the zoom ---- */
+
+.status-bar {
+    flex-direction: row;
+    flex-shrink: 1;
+    align-items: center;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: var(--gs-rule);
+    background-color: var(--gs-surface);
+    overflow: hidden;
+}
+
+.status-bar__coordinates {
+    min-width: 126px;
+    margin: 0 14px 0 0;
+    padding: 0 14px 0 0;
+    border-right-width: 1px;
+    border-right-color: var(--gs-rule);
+    color: var(--gs-accent);
+    font-size: 13px;
+}
+
+.status-bar__hint {
+    margin: 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.zoom-bar {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 5px 5px 5px 0;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: var(--gs-rule);
+    background-color: var(--gs-surface);
+}
+
+.zoom-bar .button {
+    margin-left: 5px;
+}
+
+.zoom-bar .zoom-bar__step {
+    width: 34px;
+    padding: 0;
+    font-size: 18px;
+}
+
+/* ---- What the pointer is over ---- */
+
+.tooltip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 4px 10px 5px 10px;
+    border-radius: 3px;
+    border-width: 1px;
+    border-color: var(--gs-rule);
+    background-color: var(--gs-surface);
+}
+
+.tooltip__title {
+    margin: 0;
+    padding: 0;
+    color: var(--gs-ink);
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.tooltip__detail {
+    margin: 1px 0 0 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 12px;
+    white-space: nowrap;
 }

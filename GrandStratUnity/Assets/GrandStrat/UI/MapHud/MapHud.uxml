@@ -8,329 +8,540 @@
             <ui:Label name="cityMarkerLabel" class="city-marker__label" picking-mode="Ignore" />
         </ui:VisualElement>
 
-        <ui:VisualElement class="top-row" picking-mode="Ignore">
-            <ui:VisualElement name="titleBlock" class="title-block" picking-mode="Ignore">
-                <ui:Label text="GRANDSTRAT" class="title-block__brand" picking-mode="Ignore" />
-                <ui:Label name="titleSummary" class="title-block__summary" picking-mode="Ignore" />
-            </ui:VisualElement>
+        <ui:VisualElement class="frame" picking-mode="Ignore">
 
             <ui:VisualElement name="topBar" class="top-bar hidden">
                 <ui:VisualElement class="top-bar__group top-bar__group--clock">
-                    <ui:Label name="dateLabel" class="top-bar__date" />
+                    <ui:Label name="dateLabel" class="top-bar__value" />
                     <ui:Label name="clockNote" class="top-bar__note" />
                 </ui:VisualElement>
                 <ui:VisualElement class="top-bar__group top-bar__group--controls">
-                    <ui:Button name="pauseButton" text="RESUME" class="speed-button speed-button--pause" />
-                    <ui:Button name="speed1Button" text="1×" class="speed-button" />
-                    <ui:Button name="speed2Button" text="2×" class="speed-button" />
-                    <ui:Button name="speed3Button" text="3×" class="speed-button" />
+                    <ui:Button name="pauseButton" text="Resume" class="button top-bar__pause" />
+                    <ui:Button name="speed1Button" text="1×" class="button button--quiet top-bar__speed" />
+                    <ui:Button name="speed2Button" text="2×" class="button button--quiet top-bar__speed" />
+                    <ui:Button name="speed3Button" text="3×" class="button button--quiet top-bar__speed" />
                 </ui:VisualElement>
-                <ui:VisualElement name="observerBlock" class="top-bar__group">
-                    <ui:Label text="OBSERVING" class="top-bar__label" />
-                    <ui:Label text="Select a country and press PLAY to take it over" class="top-bar__note" />
+                <ui:VisualElement name="observerBlock" class="top-bar__group top-bar__group--observer">
+                    <ui:VisualElement class="top-bar__words">
+                        <ui:Label text="Watching the world" class="top-bar__value" />
+                        <ui:Label text="No country is yours yet" class="top-bar__note" />
+                    </ui:VisualElement>
+                    <ui:Button name="chooseCountryButton" text="Choose a country" class="button button--primary top-bar__choose" />
                 </ui:VisualElement>
                 <ui:VisualElement name="playerBlock" class="top-bar__player hidden">
                     <ui:Button name="playerButton" class="top-bar__country">
                         <ui:VisualElement name="playerSwatch" class="top-bar__swatch" picking-mode="Ignore" />
                         <ui:VisualElement picking-mode="Ignore">
-                            <ui:Label text="PLAYING AS" class="top-bar__label" picking-mode="Ignore" />
+                            <ui:Label text="Playing as" class="top-bar__label" picking-mode="Ignore" />
                             <ui:Label name="playerName" class="top-bar__value top-bar__value--name" picking-mode="Ignore" />
                         </ui:VisualElement>
                     </ui:Button>
                     <ui:VisualElement class="top-bar__group top-bar__group--figure">
-                        <ui:Label text="TREASURY" class="top-bar__label" />
+                        <ui:Label text="Treasury" class="top-bar__label" />
                         <ui:VisualElement class="top-bar__figure">
                             <ui:Label name="playerTreasury" class="top-bar__value" />
                             <ui:Label name="playerIncome" class="top-bar__note top-bar__note--inline" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="top-bar__group">
-                        <ui:Label text="MANPOWER" class="top-bar__label" />
+                        <ui:Label text="Manpower" class="top-bar__label" />
                         <ui:VisualElement class="top-bar__figure">
                             <ui:Label name="playerManpower" class="top-bar__value" />
                             <ui:Label name="playerManpowerNote" class="top-bar__note top-bar__note--inline" />
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:Button name="researchButton" class="top-bar__country top-bar__research">
-                        <ui:VisualElement name="researchButtonText" class="top-bar__research-text" picking-mode="Ignore">
-                            <ui:VisualElement class="top-bar__research-heading" picking-mode="Ignore">
-                                <ui:Label text="RESEARCH" class="top-bar__label" picking-mode="Ignore" />
-                                <ui:Label name="playerResearchNote" class="top-bar__research-note" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="frame__body" picking-mode="Ignore">
+
+                <ui:VisualElement class="rail-column" picking-mode="Ignore">
+                    <ui:VisualElement name="menuRail" class="rail">
+                        <ui:Label text="GRANDSTRAT" class="rail__brand" />
+                        <ui:Button name="countriesMenuButton" class="rail__item">
+                            <ui:VisualElement class="rail__text" picking-mode="Ignore">
+                                <ui:Label text="Countries" class="rail__label" picking-mode="Ignore" />
+                                <ui:Label name="countriesMenuNote" class="rail__note" picking-mode="Ignore" />
                             </ui:VisualElement>
-                            <ui:Label name="playerResearch" class="top-bar__value top-bar__value--project" picking-mode="Ignore" />
+                            <ui:Label text="C" class="keycap" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="researchMenuButton" class="rail__item">
+                            <ui:VisualElement name="researchMenuText" class="rail__text" picking-mode="Ignore">
+                                <ui:Label text="Research" class="rail__label" picking-mode="Ignore" />
+                                <ui:Label name="researchMenuNote" class="rail__note" picking-mode="Ignore" />
+                            </ui:VisualElement>
+                            <ui:Label text="R" class="keycap" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="buildMenuButton" class="rail__item">
+                            <ui:VisualElement class="rail__text" picking-mode="Ignore">
+                                <ui:Label text="Build" class="rail__label" picking-mode="Ignore" />
+                                <ui:Label name="buildMenuNote" class="rail__note" picking-mode="Ignore" />
+                            </ui:VisualElement>
+                            <ui:Label text="B" class="keycap" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="militaryMenuButton" class="rail__item">
+                            <ui:VisualElement class="rail__text" picking-mode="Ignore">
+                                <ui:Label text="Military" class="rail__label" picking-mode="Ignore" />
+                                <ui:Label name="militaryMenuNote" class="rail__note" picking-mode="Ignore" />
+                            </ui:VisualElement>
+                            <ui:Label text="M" class="keycap" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="helpMenuButton" class="rail__item">
+                            <ui:VisualElement class="rail__text" picking-mode="Ignore">
+                                <ui:Label text="Help" class="rail__label" picking-mode="Ignore" />
+                                <ui:Label text="How to play, and the keys" class="rail__note" picking-mode="Ignore" />
+                            </ui:VisualElement>
+                            <ui:Label text="H" class="keycap" picking-mode="Ignore" />
+                        </ui:Button>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="noticeList" class="notice-list" picking-mode="Ignore" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="window-slot" picking-mode="Ignore">
+
+                    <ui:VisualElement name="countriesWindow" class="window window--narrow hidden">
+                        <ui:VisualElement class="window__header">
+                            <ui:VisualElement class="window__heading">
+                                <ui:Label text="Countries" class="window__title" />
+                                <ui:Label name="countriesSummary" class="window__subtitle" />
+                            </ui:VisualElement>
+                            <ui:Button name="countriesCloseButton" text="×" class="button button--quiet button--close" />
                         </ui:VisualElement>
-                    </ui:Button>
-                    <ui:Button name="militaryButton" class="top-bar__country top-bar__military">
-                        <ui:VisualElement picking-mode="Ignore">
-                            <ui:Label text="MILITARY" class="top-bar__label" picking-mode="Ignore" />
-                            <ui:VisualElement class="top-bar__figure" picking-mode="Ignore">
-                                <ui:Label name="playerUnits" class="top-bar__value" picking-mode="Ignore" />
-                                <ui:Label name="playerUpkeep" class="top-bar__note top-bar__note--inline" picking-mode="Ignore" />
+                        <ui:VisualElement class="window__status window__status--row">
+                            <ui:Label name="countriesStatus" class="window__status-text window__status-text--grow" />
+                            <ui:Button name="stopPlayingButton" text="Stop playing" class="button button--quiet window__status-button hidden" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="window__filters">
+                            <ui:VisualElement name="regionFilters" class="segment" />
+                            <ui:VisualElement class="segment">
+                                <ui:Label text="Order by" class="segment__label" />
+                                <ui:VisualElement name="countrySorts" class="segment" />
                             </ui:VisualElement>
                         </ui:VisualElement>
-                    </ui:Button>
-                </ui:VisualElement>
-            </ui:VisualElement>
-        </ui:VisualElement>
+                        <ui:ScrollView name="countriesScroll" class="window__scroll" horizontal-scroller-visibility="Hidden">
+                            <ui:VisualElement class="window__list">
+                                <ui:VisualElement name="countriesList" />
+                                <ui:Label name="countriesNone" text="No country in this part of the world holds any land." class="window__hint hidden" />
+                            </ui:VisualElement>
+                        </ui:ScrollView>
+                    </ui:VisualElement>
 
-        <ui:VisualElement name="researchWindow" class="window hidden">
-            <ui:VisualElement class="window__header">
-                <ui:VisualElement class="window__heading">
-                    <ui:Label text="RESEARCH" class="window__title" />
-                    <ui:Label name="researchSummary" class="window__subtitle" />
-                </ui:VisualElement>
-                <ui:Button name="researchCloseButton" text="×" class="icon-button icon-button--close" />
-            </ui:VisualElement>
-            <ui:VisualElement name="researchStatusBlock" class="window__status">
-                <ui:Label name="researchStatus" class="window__status-text" />
-            </ui:VisualElement>
-            <ui:ScrollView class="window__scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden">
-                <ui:VisualElement class="window__columns">
-                    <ui:VisualElement class="window__column">
-                        <ui:Label text="CIVIL" class="section__title" />
-                        <ui:VisualElement name="researchCivilList" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="window__column window__column--second">
-                        <ui:Label text="MILITARY" class="section__title" />
-                        <ui:VisualElement name="researchMilitaryList" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
-            </ui:ScrollView>
-        </ui:VisualElement>
-
-        <ui:VisualElement name="buildWindow" class="window hidden">
-            <ui:VisualElement class="window__header">
-                <ui:VisualElement class="window__heading">
-                    <ui:Label name="buildTitle" class="window__title" />
-                    <ui:Label name="buildSummary" class="window__subtitle" />
-                </ui:VisualElement>
-                <ui:Button name="buildCloseButton" text="×" class="icon-button icon-button--close" />
-            </ui:VisualElement>
-            <ui:VisualElement name="buildStatusBlock" class="window__status">
-                <ui:Label name="buildStatus" class="window__status-text" />
-            </ui:VisualElement>
-            <ui:ScrollView class="window__scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden">
-                <ui:VisualElement class="window__columns">
-                    <ui:VisualElement class="window__column">
-                        <ui:Label text="CIVIL" class="section__title" />
-                        <ui:VisualElement name="buildCivilList" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="window__column window__column--second">
-                        <ui:Label text="MILITARY" class="section__title" />
-                        <ui:VisualElement name="buildMilitaryList" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
-            </ui:ScrollView>
-        </ui:VisualElement>
-
-        <ui:VisualElement name="militaryWindow" class="window hidden">
-            <ui:VisualElement class="window__header">
-                <ui:VisualElement class="window__heading">
-                    <ui:Label text="MILITARY" class="window__title" />
-                    <ui:Label name="militarySummary" class="window__subtitle" />
-                </ui:VisualElement>
-                <ui:Button name="militaryCloseButton" text="×" class="icon-button icon-button--close" />
-            </ui:VisualElement>
-            <ui:VisualElement name="militaryStatusBlock" class="window__status">
-                <ui:Label name="militaryStatus" class="window__status-text" />
-                <ui:Label name="militaryWarning" class="window__status-text window__status-text--warn hidden" />
-            </ui:VisualElement>
-            <ui:ScrollView class="window__scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden">
-                <ui:VisualElement class="window__columns">
-                    <ui:VisualElement class="window__column">
-                        <ui:Label name="raiseTitle" text="RAISE" class="section__title" />
-                        <ui:Label name="raiseHint" class="window__hint hidden" />
-                        <ui:VisualElement name="raiseList" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="window__column window__column--second">
-                        <ui:VisualElement class="window__column-heading">
-                            <ui:Label name="rosterTitle" text="YOUR UNITS" class="section__title" />
-                            <ui:Button name="leaveAllButton" text="All on leave" class="text-button hidden" />
-                            <ui:Button name="recallAllButton" text="Recall all" class="text-button hidden" />
+                    <ui:VisualElement name="researchWindow" class="window hidden">
+                        <ui:VisualElement class="window__header">
+                            <ui:VisualElement class="window__heading">
+                                <ui:Label text="Research" class="window__title" />
+                                <ui:Label name="researchSummary" class="window__subtitle" />
+                            </ui:VisualElement>
+                            <ui:Button name="researchCloseButton" text="×" class="button button--quiet button--close" />
                         </ui:VisualElement>
-                        <ui:Label name="rosterNone" class="window__hint hidden" />
-                        <ui:VisualElement name="rosterList" />
+                        <ui:VisualElement name="researchGate" class="window__gate hidden">
+                            <ui:Label text="Research belongs to the country you play. Take a country and you choose what its scientists work on next." class="window__gate-text" />
+                            <ui:Button text="Choose a country" class="button button--primary gate-button" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="researchContent" class="window__content">
+                            <ui:VisualElement name="researchStatusBlock" class="window__status">
+                                <ui:Label name="researchStatus" class="window__status-text" />
+                            </ui:VisualElement>
+                            <ui:ScrollView class="window__scroll" horizontal-scroller-visibility="Hidden">
+                                <ui:VisualElement class="window__columns">
+                                    <ui:VisualElement class="window__column">
+                                        <ui:Label text="Civil" class="section__title" />
+                                        <ui:VisualElement name="researchCivilList" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="window__column window__column--second">
+                                        <ui:Label text="Military" class="section__title" />
+                                        <ui:VisualElement name="researchMilitaryList" />
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                            </ui:ScrollView>
+                        </ui:VisualElement>
                     </ui:VisualElement>
+
+                    <ui:VisualElement name="buildWindow" class="window hidden">
+                        <ui:VisualElement class="window__header">
+                            <ui:VisualElement class="window__heading">
+                                <ui:Label name="buildTitle" text="Build" class="window__title" />
+                                <ui:Label name="buildSummary" class="window__subtitle" />
+                            </ui:VisualElement>
+                            <ui:Button name="buildChangeButton" text="Change province" class="button button--quiet window__header-button hidden" />
+                            <ui:Button name="buildCloseButton" text="×" class="button button--quiet button--close" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="buildGate" class="window__gate hidden">
+                            <ui:Label text="Building happens in the provinces of the country you play. Take a country and you can put up factories, rail, bases and more." class="window__gate-text" />
+                            <ui:Button text="Choose a country" class="button button--primary gate-button" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="buildContent" class="window__content">
+                            <ui:VisualElement name="buildPicker" class="window__content hidden">
+                                <ui:VisualElement class="window__status window__status--row">
+                                    <ui:Label text="Choose the province to build in. A province builds one thing at a time, and it is paid for at the start." class="window__status-text window__status-text--grow" />
+                                    <ui:Button name="buildPickerBackButton" text="Back" class="button button--quiet window__status-button hidden" />
+                                </ui:VisualElement>
+                                <ui:ScrollView class="window__scroll" horizontal-scroller-visibility="Hidden">
+                                    <ui:VisualElement name="buildPickerList" class="window__list pick-grid" />
+                                </ui:ScrollView>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="buildSite" class="window__content">
+                                <ui:VisualElement name="buildStatusBlock" class="window__status">
+                                    <ui:Label name="buildStatus" class="window__status-text" />
+                                </ui:VisualElement>
+                                <ui:ScrollView class="window__scroll" horizontal-scroller-visibility="Hidden">
+                                    <ui:VisualElement class="window__columns">
+                                        <ui:VisualElement class="window__column">
+                                            <ui:Label text="Civil" class="section__title" />
+                                            <ui:VisualElement name="buildCivilList" />
+                                        </ui:VisualElement>
+                                        <ui:VisualElement class="window__column window__column--second">
+                                            <ui:Label text="Military" class="section__title" />
+                                            <ui:VisualElement name="buildMilitaryList" />
+                                        </ui:VisualElement>
+                                    </ui:VisualElement>
+                                </ui:ScrollView>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="militaryWindow" class="window hidden">
+                        <ui:VisualElement class="window__header">
+                            <ui:VisualElement class="window__heading">
+                                <ui:Label text="Military" class="window__title" />
+                                <ui:Label name="militarySummary" class="window__subtitle" />
+                            </ui:VisualElement>
+                            <ui:Button name="militaryCloseButton" text="×" class="button button--quiet button--close" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="militaryGate" class="window__gate hidden">
+                            <ui:Label text="Armed forces belong to the country you play. Take a country and you can raise units, send them on leave and disband them." class="window__gate-text" />
+                            <ui:Button text="Choose a country" class="button button--primary gate-button" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="militaryContent" class="window__content">
+                            <ui:VisualElement name="militaryStatusBlock" class="window__status">
+                                <ui:Label name="militaryStatus" class="window__status-text" />
+                                <ui:Label name="militaryWarning" class="window__status-text window__status-text--warn hidden" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="militaryPicker" class="window__content hidden">
+                                <ui:VisualElement class="window__status window__status--row">
+                                    <ui:Label text="Choose the province to raise units in. Units are raised at home, on land that was yours from the start." class="window__status-text window__status-text--grow" />
+                                    <ui:Button name="militaryPickerBackButton" text="Back" class="button button--quiet window__status-button" />
+                                </ui:VisualElement>
+                                <ui:ScrollView class="window__scroll" horizontal-scroller-visibility="Hidden">
+                                    <ui:VisualElement name="militaryPickerList" class="window__list pick-grid" />
+                                </ui:ScrollView>
+                            </ui:VisualElement>
+                            <ui:ScrollView name="militaryMain" class="window__scroll" horizontal-scroller-visibility="Hidden">
+                                <ui:VisualElement class="window__columns window__columns--second-first">
+                                    <ui:VisualElement class="window__column">
+                                        <ui:VisualElement class="window__column-heading">
+                                            <ui:Label name="raiseTitle" text="Raise a unit" class="section__title" />
+                                            <ui:Button name="raiseChangeButton" text="Choose a province" class="button button--small" />
+                                        </ui:VisualElement>
+                                        <ui:Label name="raiseHint" class="window__hint hidden" />
+                                        <ui:VisualElement name="raiseList" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="window__column window__column--second">
+                                        <ui:VisualElement class="window__column-heading">
+                                            <ui:Label name="rosterTitle" text="Your units" class="section__title" />
+                                            <ui:Button name="leaveAllButton" text="Send all on leave" class="button button--small button--quiet hidden" />
+                                            <ui:Button name="recallAllButton" text="Recall all" class="button button--small button--quiet hidden" />
+                                        </ui:VisualElement>
+                                        <ui:Label name="rosterNone" class="window__hint hidden" />
+                                        <ui:VisualElement name="rosterList" />
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                            </ui:ScrollView>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="helpWindow" class="window window--narrow hidden">
+                        <ui:VisualElement class="window__header">
+                            <ui:VisualElement class="window__heading">
+                                <ui:Label text="Help" class="window__title" />
+                                <ui:Label text="How to play, and every control. Each menu on the left also opens with the key shown beside it." class="window__subtitle" />
+                            </ui:VisualElement>
+                            <ui:Button name="helpCloseButton" text="×" class="button button--quiet button--close" />
+                        </ui:VisualElement>
+                        <ui:ScrollView class="window__scroll" horizontal-scroller-visibility="Hidden">
+                            <ui:VisualElement class="window__columns">
+                                <ui:VisualElement class="window__column">
+                                    <ui:Label text="Getting started" class="section__title" />
+                                    <ui:VisualElement class="help-row">
+                                        <ui:Label text="1" class="help-row__step" />
+                                        <ui:Label text="Open Countries and press Play beside the country you want to run." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:Label text="2" class="help-row__step" />
+                                        <ui:Label text="Press Resume in the top bar. Time passes in days, and your income arrives each month." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:Label text="3" class="help-row__step" />
+                                        <ui:Label text="Open Research and pick a project. Finished projects unlock new buildings and units." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:Label text="4" class="help-row__step" />
+                                        <ui:Label text="Open Build, choose one of your provinces, and pick what goes up there." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:Label text="5" class="help-row__step" />
+                                        <ui:Label text="Open Military to raise units. Send them on leave to cut their upkeep, at the cost of readiness." class="help-row__text" />
+                                    </ui:VisualElement>
+
+                                    <ui:Label text="Mouse" class="section__title section__title--next" />
+                                    <ui:VisualElement class="help-row">
+                                        <ui:Label text="Drag" class="help-row__key" />
+                                        <ui:Label text="Move the map." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:Label text="Scroll" class="help-row__key" />
+                                        <ui:Label text="Zoom in and out. The buttons at the bottom right do the same." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:Label text="Click" class="help-row__key" />
+                                        <ui:Label text="Select a country. Zoom in until province borders show and a click selects a province instead." class="help-row__text" />
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                                <ui:VisualElement class="window__column window__column--second">
+                                    <ui:Label text="Keys" class="section__title" />
+                                    <ui:VisualElement class="help-row">
+                                        <ui:VisualElement class="help-row__keys"><ui:Label text="Space" class="keycap" /></ui:VisualElement>
+                                        <ui:Label text="Pause or resume." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:VisualElement class="help-row__keys"><ui:Label text="1" class="keycap" /><ui:Label text="2" class="keycap" /><ui:Label text="3" class="keycap" /></ui:VisualElement>
+                                        <ui:Label text="Set the speed." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:VisualElement class="help-row__keys"><ui:Label text="C" class="keycap" /></ui:VisualElement>
+                                        <ui:Label text="Countries." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:VisualElement class="help-row__keys"><ui:Label text="R" class="keycap" /></ui:VisualElement>
+                                        <ui:Label text="Research." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:VisualElement class="help-row__keys"><ui:Label text="B" class="keycap" /></ui:VisualElement>
+                                        <ui:Label text="Build." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:VisualElement class="help-row__keys"><ui:Label text="M" class="keycap" /></ui:VisualElement>
+                                        <ui:Label text="Military." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:VisualElement class="help-row__keys"><ui:Label text="H" class="keycap" /></ui:VisualElement>
+                                        <ui:Label text="This help." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:VisualElement class="help-row__keys"><ui:Label text="F" class="keycap" /></ui:VisualElement>
+                                        <ui:Label text="Fly to whatever is selected." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:VisualElement class="help-row__keys"><ui:Label text="Esc" class="keycap" /></ui:VisualElement>
+                                        <ui:Label text="Close the open window, or clear the selection." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:VisualElement class="help-row__keys"><ui:Label text="W" class="keycap" /><ui:Label text="A" class="keycap" /><ui:Label text="S" class="keycap" /><ui:Label text="D" class="keycap" /></ui:VisualElement>
+                                        <ui:Label text="Move the map. The arrow keys do the same." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:VisualElement class="help-row__keys"><ui:Label text="+" class="keycap" /><ui:Label text="-" class="keycap" /></ui:VisualElement>
+                                        <ui:Label text="Zoom in and out." class="help-row__text" />
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+
                 </ui:VisualElement>
-            </ui:ScrollView>
-        </ui:VisualElement>
 
-        <ui:VisualElement name="noticeList" class="notice-list" picking-mode="Ignore" />
+                <ui:VisualElement class="frame__space" picking-mode="Ignore" />
 
-        <ui:VisualElement name="statusBar" class="status-bar" picking-mode="Ignore">
-            <ui:Label name="coordinates" class="status-bar__coordinates" picking-mode="Ignore" />
-            <ui:Label name="hint" class="status-bar__hint" picking-mode="Ignore" />
-        </ui:VisualElement>
+                <ui:VisualElement name="infoPanel" class="info-panel hidden">
+                    <ui:VisualElement class="info-panel__header">
+                        <ui:VisualElement name="swatch" class="info-panel__swatch" />
+                        <ui:VisualElement class="info-panel__heading">
+                            <ui:Label name="panelName" class="info-panel__name" />
+                            <ui:Label name="panelSubtitle" class="info-panel__formal-name" />
+                            <ui:Label name="panelStatus" class="stamp info-panel__status" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="info-panel__tools">
+                            <ui:Button name="locateButton" text="Locate" class="button button--quiet button--small" />
+                            <ui:Button name="closeButton" text="×" class="button button--quiet button--close" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
 
-        <ui:VisualElement name="infoPanel" class="info-panel hidden">
-            <ui:VisualElement class="info-panel__header">
-                <ui:VisualElement name="swatch" class="info-panel__swatch" />
-                <ui:VisualElement class="info-panel__heading">
-                    <ui:Label name="panelName" class="info-panel__name" />
-                    <ui:Label name="panelSubtitle" class="info-panel__formal-name" />
-                    <ui:Label name="panelStatus" class="info-panel__status" />
-                </ui:VisualElement>
-                <ui:VisualElement class="info-panel__actions">
-                    <ui:Button name="playButton" text="PLAY" class="icon-button icon-button--primary hidden" />
-                    <ui:Button name="locateButton" text="LOCATE" class="icon-button" />
-                    <ui:Button name="closeButton" text="×" class="icon-button icon-button--close" />
+                    <ui:VisualElement name="panelActions" class="info-panel__actions hidden">
+                        <ui:Button name="playButton" class="button button--primary info-panel__action hidden" />
+                        <ui:Button name="buildButton" text="Build here" class="button info-panel__action hidden" />
+                        <ui:Button name="raiseButton" text="Raise a unit here" class="button info-panel__action hidden" />
+                    </ui:VisualElement>
+
+                    <ui:ScrollView name="panelScroll" class="info-panel__scroll" horizontal-scroller-visibility="Hidden">
+                        <ui:VisualElement name="countryBody">
+                            <ui:VisualElement class="stat-grid">
+                                <ui:VisualElement class="stat">
+                                    <ui:Label text="Population" class="stat__label" />
+                                    <ui:Label name="populationValue" class="stat__value" />
+                                    <ui:Label name="populationNote" class="stat__note" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="stat">
+                                    <ui:Label text="GDP" class="stat__label" />
+                                    <ui:Label name="gdpValue" class="stat__value" />
+                                    <ui:Label name="gdpNote" class="stat__note" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="stat">
+                                    <ui:Label text="GDP per person" class="stat__label" />
+                                    <ui:Label name="gdpPerPersonValue" class="stat__value" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="stat">
+                                    <ui:Label text="Area" class="stat__label" />
+                                    <ui:Label name="areaValue" class="stat__value" />
+                                    <ui:Label name="areaNote" class="stat__note" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="treasuryStat" class="stat hidden">
+                                    <ui:Label text="Treasury" class="stat__label" />
+                                    <ui:Label name="treasuryValue" class="stat__value" />
+                                    <ui:Label name="treasuryNote" class="stat__note" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="manpowerStat" class="stat hidden">
+                                    <ui:Label text="Manpower" class="stat__label" />
+                                    <ui:Label name="manpowerValue" class="stat__value" />
+                                    <ui:Label name="manpowerNote" class="stat__note" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="detail-list">
+                                <ui:VisualElement class="detail">
+                                    <ui:Label text="Capital" class="detail__label" />
+                                    <ui:Label name="capitalValue" class="detail__value" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="detail">
+                                    <ui:Label text="Region" class="detail__label" />
+                                    <ui:Label name="regionValue" class="detail__value" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="detail">
+                                    <ui:Label text="Density" class="detail__label" />
+                                    <ui:Label name="densityValue" class="detail__value" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="researchRow" class="detail hidden">
+                                    <ui:Label text="Research" class="detail__label" />
+                                    <ui:Label name="researchValue" class="detail__value" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="militaryRow" class="detail hidden">
+                                    <ui:Label text="Military" class="detail__label" />
+                                    <ui:Label name="militaryValue" class="detail__value" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="basesRow" class="detail hidden">
+                                    <ui:Label text="Bases" class="detail__label" />
+                                    <ui:Label name="basesValue" class="detail__value" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="detail">
+                                    <ui:Label text="Code" class="detail__label" />
+                                    <ui:Label name="codeValue" class="detail__value" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="section">
+                                <ui:Label name="countryCitiesTitle" text="Largest cities" class="section__title" />
+                                <ui:VisualElement name="countryCityList" />
+                                <ui:Label name="countryCitiesNone" text="No cities on the map" class="section__none hidden" />
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="section">
+                                <ui:Label name="neighborsTitle" text="Borders" class="section__title" />
+                                <ui:VisualElement name="neighborList" class="chip-list" />
+                                <ui:Label name="neighborsNone" text="No land borders" class="section__none hidden" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+
+                        <ui:VisualElement name="provinceBody" class="hidden">
+                            <ui:VisualElement class="stat-grid">
+                                <ui:VisualElement class="stat">
+                                    <ui:Label text="Population" class="stat__label" />
+                                    <ui:Label name="provincePopulationValue" class="stat__value" />
+                                    <ui:Label name="provincePopulationNote" class="stat__note" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="stat">
+                                    <ui:Label text="Output" class="stat__label" />
+                                    <ui:Label name="provinceOutputValue" class="stat__value" />
+                                    <ui:Label name="provinceOutputNote" class="stat__note" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="stat">
+                                    <ui:Label text="Area" class="stat__label" />
+                                    <ui:Label name="provinceAreaValue" class="stat__value" />
+                                    <ui:Label name="provinceAreaNote" class="stat__note" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="stat">
+                                    <ui:Label text="Main city" class="stat__label" />
+                                    <ui:Label name="provinceCityValue" class="stat__value" />
+                                    <ui:Label name="provinceCityNote" class="stat__note" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="detail-list">
+                                <ui:VisualElement class="detail detail--chip">
+                                    <ui:Label text="Held by" class="detail__label" />
+                                    <ui:Button name="provinceOwnerButton" class="chip" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="provinceOriginRow" class="detail detail--chip hidden">
+                                    <ui:Label text="Originally" class="detail__label" />
+                                    <ui:Button name="provinceOriginButton" class="chip" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="detail">
+                                    <ui:Label text="Income" class="detail__label" />
+                                    <ui:Label name="provinceIncomeValue" class="detail__value" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="detail">
+                                    <ui:Label text="Manpower" class="detail__label" />
+                                    <ui:Label name="provinceManpowerValue" class="detail__value" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="detail">
+                                    <ui:Label text="Borders" class="detail__label" />
+                                    <ui:Label name="provinceBordersValue" class="detail__value" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="detail">
+                                    <ui:Label text="Code" class="detail__label" />
+                                    <ui:Label name="provinceCodeValue" class="detail__value" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+
+                            <ui:VisualElement name="infrastructureSection" class="section hidden">
+                                <ui:Label name="infrastructureTitle" text="Infrastructure" class="section__title" />
+                                <ui:VisualElement name="infrastructureList" class="chip-list" />
+                                <ui:Label name="infrastructureNone" text="Nothing built here yet" class="section__none hidden" />
+                                <ui:Label name="infrastructureEffects" class="section__note hidden" />
+                                <ui:Label name="infrastructureWork" class="section__note section__note--active hidden" />
+                            </ui:VisualElement>
+
+                            <ui:VisualElement name="forcesSection" class="section hidden">
+                                <ui:Label name="forcesTitle" text="Forces" class="section__title" />
+                                <ui:VisualElement name="forcesList" />
+                                <ui:Label name="forcesNone" text="No units stationed here" class="section__none hidden" />
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="section">
+                                <ui:Label name="provinceCitiesTitle" text="Cities" class="section__title" />
+                                <ui:VisualElement name="provinceCityList" />
+                                <ui:Label name="provinceCitiesNone" text="No cities on the map" class="section__none hidden" />
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="section">
+                                <ui:Label name="provinceNeighborsTitle" text="Neighbouring provinces" class="section__title" />
+                                <ui:VisualElement name="provinceNeighborList" class="chip-list" />
+                                <ui:Label name="provinceNeighborsNone" text="No land borders" class="section__none hidden" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:ScrollView>
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <ui:VisualElement name="countryBody">
-                <ui:VisualElement class="stat-grid">
-                    <ui:VisualElement class="stat">
-                        <ui:Label text="POPULATION" class="stat__label" />
-                        <ui:Label name="populationValue" class="stat__value" />
-                        <ui:Label name="populationNote" class="stat__note" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="stat">
-                        <ui:Label text="GDP" class="stat__label" />
-                        <ui:Label name="gdpValue" class="stat__value" />
-                        <ui:Label name="gdpNote" class="stat__note" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="stat">
-                        <ui:Label text="GDP PER PERSON" class="stat__label" />
-                        <ui:Label name="gdpPerPersonValue" class="stat__value" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="stat">
-                        <ui:Label text="AREA" class="stat__label" />
-                        <ui:Label name="areaValue" class="stat__value" />
-                        <ui:Label name="areaNote" class="stat__note" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="treasuryStat" class="stat hidden">
-                        <ui:Label text="TREASURY" class="stat__label" />
-                        <ui:Label name="treasuryValue" class="stat__value" />
-                        <ui:Label name="treasuryNote" class="stat__note" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="manpowerStat" class="stat hidden">
-                        <ui:Label text="MANPOWER" class="stat__label" />
-                        <ui:Label name="manpowerValue" class="stat__value" />
-                        <ui:Label name="manpowerNote" class="stat__note" />
-                    </ui:VisualElement>
+            <ui:VisualElement class="frame__foot" picking-mode="Ignore">
+                <ui:VisualElement name="statusBar" class="status-bar" picking-mode="Ignore">
+                    <ui:Label name="coordinates" class="status-bar__coordinates" picking-mode="Ignore" />
+                    <ui:Label name="hint" class="status-bar__hint" picking-mode="Ignore" />
                 </ui:VisualElement>
-
-                <ui:VisualElement class="detail-list">
-                    <ui:VisualElement class="detail">
-                        <ui:Label text="CAPITAL" class="detail__label" />
-                        <ui:Label name="capitalValue" class="detail__value" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="detail">
-                        <ui:Label text="REGION" class="detail__label" />
-                        <ui:Label name="regionValue" class="detail__value" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="detail">
-                        <ui:Label text="DENSITY" class="detail__label" />
-                        <ui:Label name="densityValue" class="detail__value" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="researchRow" class="detail hidden">
-                        <ui:Label text="RESEARCH" class="detail__label" />
-                        <ui:Label name="researchValue" class="detail__value" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="militaryRow" class="detail hidden">
-                        <ui:Label text="MILITARY" class="detail__label" />
-                        <ui:Label name="militaryValue" class="detail__value" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="basesRow" class="detail hidden">
-                        <ui:Label text="BASES" class="detail__label" />
-                        <ui:Label name="basesValue" class="detail__value" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="detail">
-                        <ui:Label text="CODE" class="detail__label" />
-                        <ui:Label name="codeValue" class="detail__value" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
-
-                <ui:VisualElement class="section">
-                    <ui:Label name="countryCitiesTitle" text="LARGEST CITIES" class="section__title" />
-                    <ui:VisualElement name="countryCityList" />
-                    <ui:Label name="countryCitiesNone" text="No cities on the map" class="section__none hidden" />
-                </ui:VisualElement>
-
-                <ui:VisualElement class="section">
-                    <ui:Label name="neighborsTitle" text="BORDERS" class="section__title" />
-                    <ui:VisualElement name="neighborList" class="chip-list" />
-                    <ui:Label name="neighborsNone" text="No land borders" class="section__none hidden" />
-                </ui:VisualElement>
-            </ui:VisualElement>
-
-            <ui:VisualElement name="provinceBody" class="hidden">
-                <ui:VisualElement class="stat-grid">
-                    <ui:VisualElement class="stat">
-                        <ui:Label text="POPULATION" class="stat__label" />
-                        <ui:Label name="provincePopulationValue" class="stat__value" />
-                        <ui:Label name="provincePopulationNote" class="stat__note" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="stat">
-                        <ui:Label text="OUTPUT" class="stat__label" />
-                        <ui:Label name="provinceOutputValue" class="stat__value" />
-                        <ui:Label name="provinceOutputNote" class="stat__note" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="stat">
-                        <ui:Label text="AREA" class="stat__label" />
-                        <ui:Label name="provinceAreaValue" class="stat__value" />
-                        <ui:Label name="provinceAreaNote" class="stat__note" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="stat">
-                        <ui:Label text="MAIN CITY" class="stat__label" />
-                        <ui:Label name="provinceCityValue" class="stat__value" />
-                        <ui:Label name="provinceCityNote" class="stat__note" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
-
-                <ui:VisualElement class="detail-list">
-                    <ui:VisualElement class="detail detail--chip">
-                        <ui:Label text="HELD BY" class="detail__label" />
-                        <ui:Button name="provinceOwnerButton" class="chip" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="provinceOriginRow" class="detail detail--chip hidden">
-                        <ui:Label text="ORIGINALLY" class="detail__label" />
-                        <ui:Button name="provinceOriginButton" class="chip" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="detail">
-                        <ui:Label text="INCOME" class="detail__label" />
-                        <ui:Label name="provinceIncomeValue" class="detail__value" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="detail">
-                        <ui:Label text="MANPOWER" class="detail__label" />
-                        <ui:Label name="provinceManpowerValue" class="detail__value" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="detail">
-                        <ui:Label text="BORDERS" class="detail__label" />
-                        <ui:Label name="provinceBordersValue" class="detail__value" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="detail">
-                        <ui:Label text="CODE" class="detail__label" />
-                        <ui:Label name="provinceCodeValue" class="detail__value" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
-
-                <ui:VisualElement name="infrastructureSection" class="section hidden">
-                    <ui:Label name="infrastructureTitle" text="INFRASTRUCTURE" class="section__title" />
-                    <ui:VisualElement name="infrastructureList" class="chip-list" />
-                    <ui:Label name="infrastructureNone" text="Nothing built here yet" class="section__none hidden" />
-                    <ui:Label name="infrastructureEffects" class="section__note hidden" />
-                    <ui:Label name="infrastructureWork" class="section__note section__note--active hidden" />
-                    <ui:Button name="buildButton" text="Build…" class="chip chip--action section__action hidden" />
-                </ui:VisualElement>
-
-                <ui:VisualElement name="forcesSection" class="section hidden">
-                    <ui:Label name="forcesTitle" text="FORCES" class="section__title" />
-                    <ui:VisualElement name="forcesList" />
-                    <ui:Label name="forcesNone" text="No units stationed here" class="section__none hidden" />
-                    <ui:Button name="raiseButton" text="Raise…" class="chip chip--action section__action hidden" />
-                </ui:VisualElement>
-
-                <ui:VisualElement class="section">
-                    <ui:Label name="provinceCitiesTitle" text="CITIES" class="section__title" />
-                    <ui:VisualElement name="provinceCityList" />
-                    <ui:Label name="provinceCitiesNone" text="No cities on the map" class="section__none hidden" />
-                </ui:VisualElement>
-
-                <ui:VisualElement class="section">
-                    <ui:Label name="provinceNeighborsTitle" text="NEIGHBOURING PROVINCES" class="section__title" />
-                    <ui:VisualElement name="provinceNeighborList" class="chip-list" />
-                    <ui:Label name="provinceNeighborsNone" text="No land borders" class="section__none hidden" />
+                <ui:VisualElement class="frame__space" picking-mode="Ignore" />
+                <ui:VisualElement name="zoomBar" class="zoom-bar">
+                    <ui:Button name="zoomOutButton" text="−" class="button zoom-bar__step" />
+                    <ui:Button name="zoomInButton" text="+" class="button zoom-bar__step" />
+                    <ui:Button name="zoomWorldButton" text="Whole map" class="button button--quiet" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

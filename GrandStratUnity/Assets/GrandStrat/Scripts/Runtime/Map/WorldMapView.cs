@@ -548,7 +548,8 @@ namespace GrandStrat.Map
             }
 
             Shader.SetGlobalFloat(UnitsPerPixelId, viewHeight / pixelHeight);
-            Shader.SetGlobalFloat(LineScaleId, pixelHeight / 1080f);
+            // They are drawn at the size the display calls for, as the HUD is: thicker on a dense screen or a very large one.
+            Shader.SetGlobalFloat(LineScaleId, DisplayScale.For(camera.pixelWidth, camera.pixelHeight, DisplayScale.PixelRatio));
 
             // Detail comes in as the view closes in.
             Shader.SetGlobalFloat(ProvinceFadeId, style.ProvinceVisibility(viewHeight));
