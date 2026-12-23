@@ -60,6 +60,18 @@ namespace GrandStrat.Simulation
         [Tooltip("However long a unit goes unpaid, its readiness never falls below this.")]
         public double lowestReadiness = 0.1;
 
+        [Header("Trade")]
+        [Tooltip("How much dearer a resource is for every 10,000 kilometres between seller and buyer: 0.4 adds two fifths to the price.")]
+        public double shippingPer10000Km = 0.4;
+        [Tooltip("How sharply prices answer to the world making less, or more, than it did at the start. At 2, a world that makes a tenth less pays about a quarter more. At 0 prices never move.")]
+        public double priceElasticity = 2;
+        [Tooltip("However much of something the world makes, its price never falls below this share of what it was at the start.")]
+        public double lowestPrice = 0.5;
+        [Tooltip("However short the world runs of something, its price never rises above this many times what it was at the start.")]
+        public double highestPrice = 4;
+        [Tooltip("A trade route that has carried nothing for this many months is closed by the ministers of the country that buys through it.")]
+        public int idleRouteMonths = 3;
+
         [Header("War")]
         [Tooltip("The share of a month's income a country spends on the upkeep of the army it starts the game with.")]
         public double standingArmyBudget = 0.5;

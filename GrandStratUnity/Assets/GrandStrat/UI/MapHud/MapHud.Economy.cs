@@ -197,6 +197,7 @@ namespace GrandStrat.UI
             treasuryStat.EnableInClassList(HiddenClass, economy == null);
             manpowerStat.EnableInClassList(HiddenClass, economy == null);
             ShowCountryInfrastructure(index);
+            ShowCountryTrade(index);
             if (economy == null) return;
 
             treasuryValue.text = CountryFormat.Money(economy.TreasuryOf(index));
@@ -244,6 +245,7 @@ namespace GrandStrat.UI
                 : string.Empty;
 
             ShowProvinceInfrastructure(index);
+            ShowProvinceYields(index);
             ShowProvinceForces(index, owner);
             if (economy == null)
             {

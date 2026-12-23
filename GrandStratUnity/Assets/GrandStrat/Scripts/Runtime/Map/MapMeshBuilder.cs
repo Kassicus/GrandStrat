@@ -107,6 +107,27 @@ namespace GrandStrat.Map
             return mesh;
         }
 
+        /// <summary>Lines through runs of points, each run a line of its own: routes across the map, say.</summary>
+        public static Mesh BuildPolylines(IReadOnlyList<List<Vector2>> runs, Mesh target = null)
+        {
+            Mesh mesh = Prepare(target, "Map Polylines");
+            var buffers = new LineBuffers();
+            var run = new List<Vector2>(64);
+
+            for (int i = 0; runs != null && i < runs.Count; i++)
+            {
+                if (runs[i] == null) continue;
+
+                // Copied, because drawing a run tidies it.
+                run.Clear();
+                run.AddRange(runs[i]);
+                AddRun(run, buffers);
+            }
+
+            buffers.Apply(mesh);
+            return mesh;
+        }
+
         /// <summary>
         /// The outline of a set of provinces: the arcs with the set on one side only, joined end to
         /// end into continuous lines so corners are mitred all the way round.

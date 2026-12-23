@@ -151,6 +151,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GrandStrat.Runtime::GrandStrat.UI.MapHud
   session: {fileID: 2006838695}
   hudSize: 1
+  tradeView: {fileID: 1631064665}
   frontView: {fileID: 1631064664}
   map: {fileID: 1631064662}
   cameraController: {fileID: 1902642909}
@@ -216,6 +217,7 @@ GameObject:
   - component: {fileID: 1631064662}
   - component: {fileID: 1631064661}
   - component: {fileID: 1631064664}
+  - component: {fileID: 1631064665}
   m_Layer: 0
   m_Name: World Map
   m_TagString: Untagged
@@ -300,6 +302,32 @@ MonoBehaviour:
   previewTint: {r: 1, g: 1, b: 1, a: 0.36}
   previewLineColor: {r: 1, g: 1, b: 1, a: 1}
   previewLineWidth: 2.8
+--- !u!114 &1631064665
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1631064660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fca4a7ce0c2d34778921cdb0746c3607, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GrandStrat.Runtime::GrandStrat.Map.TradeMapView
+  map: {fileID: 1631064662}
+  session: {fileID: 2006838695}
+  depositShare: 0.0004
+  richShare: 0.004
+  depositAlpha: 0.5
+  richAlpha: 0.9
+  restColor: {r: 0.04, g: 0.07, b: 0.12, a: 0.6}
+  boughtWidth: 2.6
+  soldPaleness: 0.6
+  soldWidth: 2
+  casingColor: {r: 0.03, g: 0.05, b: 0.08, a: 0.7}
+  casingExtraWidth: 2.2
+  bend: 0.14
+  mostRoutes: 60
 --- !u!1 &1902642908
 GameObject:
   m_ObjectHideFlags: 0
@@ -505,11 +533,17 @@ MonoBehaviour:
     headStartMonths: 36
     soldierPay: 3
     armyCapacity: 4
+    armyCapacityPerRootMillion: 1.5
     leaveUpkeep: 0.3
     leaveReadiness: 0.25
     readinessGain: 0.1
     readinessLoss: 0.15
     lowestReadiness: 0.1
+    shippingPer10000Km: 0.4
+    priceElasticity: 2
+    lowestPrice: 0.5
+    highestPrice: 4
+    idleRouteMonths: 3
     standingArmyBudget: 0.5
     marchKmPerDay: 250
     provinceGarrison: 3
@@ -520,6 +554,7 @@ MonoBehaviour:
     casualtyShare: 0.3
     aiAttackAdvantage: 1.25
   rules: {fileID: 11400000, guid: 3e383b37272bd45c29ab905d7cd49145, type: 2}
+  resources: 1
   standingArmies: 1
 --- !u!4 &2006838696
 Transform:

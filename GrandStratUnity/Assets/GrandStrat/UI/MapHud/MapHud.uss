@@ -1428,6 +1428,73 @@
     margin-left: 6px;
 }
 
+/* ---- Trade ---- */
+
+.window__status-text--alert {
+    color: var(--gs-warn);
+}
+
+/* A resource the country is short of. */
+.list-row--short {
+    border-color: var(--gs-warn);
+}
+
+.list-row__note--warn {
+    color: var(--gs-warn);
+}
+
+.resource-row {
+    padding-top: 7px;
+    padding-bottom: 8px;
+}
+
+.resource-row__swatch {
+    height: 52px;
+}
+
+.resource-row__top {
+    flex-direction: row;
+    align-items: center;
+}
+
+.resource-row__name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.resource-row__percent {
+    flex-shrink: 0;
+    margin: 0 0 0 8px;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 12px;
+}
+
+.resource-row__percent--warn {
+    color: var(--gs-warn);
+    -unity-font-style: bold;
+}
+
+.resource-row__gauge {
+    height: 4px;
+    margin-top: 5px;
+    margin-bottom: 4px;
+}
+
+.trade-about {
+    margin-top: 6px;
+}
+
+/* The resources to choose between, on the bar that shows while the map is looked at. */
+.trade-bar__resources {
+    margin-bottom: 6px;
+}
+
+.trade-bar__resources .button {
+    -unity-font-style: normal;
+}
+
 /* ---- Help ---- */
 
 .help-row {

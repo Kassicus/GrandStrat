@@ -9,6 +9,7 @@ What is in place so far:
 - **Research and infrastructure.** A country researches technologies, and each one unlocks things to build in its provinces: civil ones such as rail networks, data centers and a space center, and military ones such as army bases, naval bases and air bases.
 - **Military units.** A country raises divisions, squadrons and air wings in its provinces. A unit is paid for at the start, takes men from the manpower pool, trains for some months, and then costs upkeep every month. It can be sent on leave, which cuts the upkeep and lets its readiness run down.
 - **War and front lines.** Every country starts with a standing army. You declare war, draw a front line across your provinces with the mouse, and tell it to hold, to advance, or to advance to a line you draw on the enemy's land. Your army spreads along the line, fights battles day by day, and takes provinces. The countries you don't play man their own borders and attack where nobody stands against them.
+- **Resources and trade.** Provinces yield grain, oil, metals and rare earths. A country needs some of each every month, buys what it lacks from countries with some to spare, and pays for it. Going short costs it income, unit readiness, building speed or research. A war ends the trade between the two sides.
 
 ## Running it
 
@@ -23,19 +24,21 @@ Everything you can do has a button on the screen. Nothing needs the keyboard.
 | Part of the screen | What is there |
 | --- | --- |
 | Top bar | The date, **Pause** / **Resume**, and the speeds **1×**, **2×** and **3×**. Beside them is **Choose a country** while you are watching, or the country you play with its treasury and manpower once you have one. Click the country to go to it |
-| Menu, on the left | **Countries**, **Research**, **Build**, **Military**, **War** and **Help**. Each opens a window beside the menu, and a second click closes it. The line under each name says how things stand: what is being researched, how many sites are building, how many units you have, whom you are at war with |
+| Menu, on the left | **Countries**, **Research**, **Build**, **Trade**, **Military**, **War** and **Help**. Each opens a window beside the menu, and a second click closes it. The line under each name says how things stand: what is being researched, how many sites are building, how many units you have, whom you are at war with |
 | Countries window | Every country, in order of economy, people or name, for the whole world or one region. Click a country to see it on the map, and **Play** beside it to take charge of it. **Stop playing** hands it back. The window opens by itself when the game starts |
 | Research window | The technologies, with a **Research** button on each one you can start |
 | Build window | Your provinces, richest first. **Build here** chooses one, and then each building has a **Build** or **Upgrade** button. **Change province** goes back to the list |
+| Trade window | The four resources: what you make and need of each, what you buy or sell, and what going short is costing you. Click one to list its routes, biggest first. **Choose sellers yourself** takes buying out of your ministers' hands: each route you buy by then has **Stop buying**, and each country with some to spare has **Buy here**. **Let ministers buy** hands it back. **Show on the map** closes the window and leaves the resource on the map |
+| Bar along the top, while trade is on the map | Which resource is shown, a button for each of the four, **Back to Trade** and **Hide** |
 | Military window | Your units, each with **Send on leave** or **Recall**, and **Disband**, which asks you to confirm. With two or more there is **Send all on leave** and **Recall all**. A list of more than eight shows its first six, with **Show all** under them. To add one, **Choose a province** and press **Raise** beside a kind of unit. Click a unit's name to go to its province |
 | War window | Your front lines, whom you are at war with, and your neighbours. **Draw a front line** starts one. Each front line has its orders, **Hold**, **Advance** and **Advance to a line**, a **−** and **+** to take units off it or put spare ones on, **−5** and **+5** beside them once your army has ten units, **Redraw** and **Dissolve**. Click a front line's name to go to it. A neighbour has **Declare war**, which asks you to confirm, and an enemy has **Make peace** |
 | Bar along the top, while you draw | What you are drawing, how many provinces are in it so far, and **Create front line** (or **Move it here**, or **Advance to it**), **Undo** and **Cancel** |
 | Help window | How to start, and every control |
 | Panel, on the right | What you clicked on the map. **Locate** centres the map on it and × closes it. A country has **Play as**; a province has **Build here** and **Raise a unit here** when you can, which open those windows for that province. Another country, or a province of one, has **Declare war** or **Make peace** |
-| Notices, under the menu | What has just finished, and news from the fighting: provinces taken and lost, units lost, a line reached. Click one to go to it |
+| Notices, under the menu | What has just finished, news from the fighting (provinces taken and lost, units lost, a line reached), trade ended by a war, and a shortage beginning or ending. Click one to go to it |
 | Bottom right | **−**, **+** and **Whole map** |
 
-Research, Build, Military and War need a country. Until you have one, each of them says so and offers **Choose a country**.
+Research, Build, Trade, Military and War need a country. Until you have one, each of them says so and offers **Choose a country**.
 
 On the map:
 
@@ -54,7 +57,7 @@ The keys are shortcuts for the same things:
 
 | Key | Same as |
 | --- | --- |
-| `C` `R` `B` `M` `X` `H` | Countries, Research, Build, Military, War and Help in the menu. Each menu button shows its key |
+| `C` `R` `B` `T` `M` `X` `H` | Countries, Research, Build, Trade, Military, War and Help in the menu. Each menu button shows its key |
 | `Esc` | Close the open window. With none open, clear the selection. While drawing a line, give it up |
 | `Enter` | While drawing a line, finish it |
 | `Space` | Pause / Resume. The game starts paused |
@@ -87,7 +90,7 @@ The game starts on 1 January 2026, paused, with you watching. Until you take a c
 | Recovery | Manpower that has been spent comes back over 24 months. A pool that is over its limit, after losing land, is kept but does not grow. | `manpowerRecoveryMonths` |
 | Starting money | A country begins with a year of income in its treasury. | `startingTreasuryMonths` |
 
-The settings are on the `Game` object in the scene, under **Economy**. The only thing a country pays every month is the upkeep of its units, described under Military units below. The figure beside the treasury in the top bar is the month's income less that upkeep.
+The settings are on the `Game` object in the scene, under **Economy**. Every month a country pays the upkeep of its units, described under Military units below, and pays for the resources it buys, or is paid for those it sells, described under Resources and trade. The figure beside the treasury in the top bar is the month's income after both.
 
 A country's population and GDP on its panel are those of the provinces it holds, so they move with its borders. When they differ from where the country started, the panel shows the starting figure beside them.
 
@@ -134,6 +137,7 @@ Buildings are how a province is developed. They are bought from the treasury in 
 | --- | --- | --- | --- | --- | --- |
 | Road network | | +3% output, builds 10% faster | 2 | $20M + 0.5% of output | 6 |
 | University | | Research: 0.5 a month for each $100B of the province's output | 2 | $100M + 0.8% | 12 |
+| Mines and wells | | +20% of every resource the province yields | 3 | $150M + 0.2% | 9 |
 | Rail network | Modern Logistics | +5% output, builds 20% faster | 2 | $300M + 1.2% | 18 |
 | Commercial port | Modern Logistics, a coast | +6% output | 2 | $200M + 1% | 12 |
 | Power grid | Grid Modernisation | +6% output | 2 | 1.2% | 9 |
@@ -155,6 +159,39 @@ Buildings are how a province is developed. They are bought from the treasury in 
 Output, manpower, research and build speed take effect today, and capacity is the room a country has for units. **Defence** makes a province harder to take: each point adds a quarter to what defends it, so three levels of fortifications make its defenders worth three quarters as much again.
 
 The technologies, buildings and units are data, in `Settings/GameRules.asset`. Select it to change a cost, add a building, a technology or a kind of unit. The asset checks itself and warns in the Console about anything that does not add up, such as a building that needs a technology that is not there. **Reset to the game's own rules** in its context menu puts back the lists in this file.
+
+## Resources and trade
+
+There are four resources. Each one feeds one part of a country, and a country that has less than it needs loses part of that.
+
+| Resource | A country needs, each month | Price at the start | With none of it |
+| --- | --- | --- | --- |
+| Grain | 1 for every million people | $400K | Income is down 30% |
+| Oil | 0.05 for every $1B of yearly output, and 0.1 for every $1M a month its units' equipment costs to run | $3M | Units can be kept only 25% ready |
+| Metals | 0.03 for every $1B of output | $2M | Building is 60% slower |
+| Rare earths | 0.01 for every $1B of output | $6M | Research is 50% slower |
+
+A country with half of what it needs loses half as much. It counts as short, and the menu and a notice say so, below 95%.
+
+**Where it comes from.** Every province yields a fixed amount of each resource a month. The world as a whole starts with a little more than it needs: a tenth more grain, metals and rare earths, and a quarter more oil than its people and industry use, most of which its armies burn. Most grain is grown where people live. The rest, and nearly all the oil, metals and rare earths, is in the countries known for them: oil in the Gulf, Russia and North America, metals in Australia, China and Brazil, rare earths mostly in China. A province held by an occupier yields half. **Mines and wells** raise what a province yields by 20% a level.
+
+**Trade.** Each month a country that makes less than it needs buys the rest from countries that make more than they need, and pays them from its treasury. A seller always keeps what it needs itself.
+
+- A **route** is a standing arrangement: one country buys one resource from another. Routes are opened and dropped by each country's ministers, who buy from the cheapest seller they can reach. A route that has carried nothing for 3 months is dropped.
+- The **price** is the world price plus shipping: 4% for every 1,000 km between the two countries' richest provinces. So countries buy from their neighbours first.
+- The **world price** rises when the world makes less than it did at the start, as it does when oilfields are occupied, and falls when it makes more. It stays between half and four times the starting price.
+- When there is **not enough to go round**, the buyers share it: nobody is left with nothing while others have all they want. A country with an empty treasury buys only what it can pay for.
+- **War** ends every route between the two sides at once, and they open none while it lasts. The buyer's ministers look for other sellers the next month.
+
+You can take buying into your own hands with **Choose sellers yourself** in the Trade window. Your country then buys only by the routes you keep or open, and none are dropped for you. Selling is not yours to refuse: any country at peace with you may buy what you have to spare.
+
+While the Trade window is open, or after **Show on the map**, the map shows the resource you picked. The provinces it comes from are tinted in its colour, more strongly where there is most, and the rest of the land is dimmed. Bright curved lines are the routes you buy by, and paler ones those you sell by. A country with very many customers shows its 60 biggest.
+
+A country's panel has a **Trade** line with what trade earns or costs it and what it sells or is short of. A province's panel has **Yields**.
+
+The settings are with the economy's on the `Game` object, under the heading **Trade**: `shippingPer10000Km`, `priceElasticity`, `lowestPrice`, `highestPrice` and `idleRouteMonths`. The resources themselves, with their needs, prices and where they are found, are in `GameRules.asset`. Unticking **Resources** on the `Game` object starts a game without any.
+
+What there is not, yet: embargoes and blockades, routes that can be cut at sea, and stockpiles. A country can't refuse a buyer, and nothing is stored from one month to the next.
 
 ## Military units
 
@@ -316,6 +353,22 @@ double ours = fronts.PowerOf(front), theirs = fronts.EnemyPowerFacing(front);
 double holds = fronts.DefenceOf(province);                     // what an attack on the province has to beat
 double taken = fronts.ProgressOf(province);                    // 0 to 1: how much of it an attack has taken
 bool atWar = economy.Diplomacy.AtWar(france, belgium);
+
+// Resources and trade.
+Trade trade = economy.Trade;
+int oil = rules.IndexOfResource("oil");
+double made = trade.ProductionOf(france, oil), needed = trade.NeedOf(france, oil);
+double has = trade.SupplyOf(france, oil);                       // 0 to 1: the share of what it needs that it has
+double pace = trade.FactorOf(france, ShortageEffect.Readiness); // what a shortage leaves of readiness, 1 with none
+double earns = trade.BalanceOf(france);                         // a month's sales less purchases
+double price = trade.PriceBetween(map.Data.IndexOf("SAU"), france, oil);   // the world price plus shipping
+
+session.SetAutomaticTrade(false);                               // the player buys for themselves
+var sellers = new List<int>();
+trade.GetSellers(france, oil, sellers);                         // countries with oil to spare, cheapest first
+TradeRoute route = session.OpenTradeRoute(sellers[0], oil);
+session.CloseTradeRoute(route);
+session.SetAutomaticTrade(true);
 ```
 
 `GameClock.DayPassed` and `MonthPassed` are the hooks for anything else that should happen on the calendar. `GameSession.Changed` is raised whenever a figure a display might show has changed, `ResearchCompleted`, `BuildingCompleted` and `UnitReady` when something is finished, and `UpkeepShort` in the month a country first fails to pay its units in full. From the fighting come `WarDeclared`, `PeaceMade`, `ProvinceTaken`, `UnitLost`, `LineReached`, `FrontStalled` and `CountryDefeated`.
@@ -326,15 +379,15 @@ Everything for the game lives in `GrandStratUnity/Assets/GrandStrat/`.
 
 | Folder | Contents |
 | --- | --- |
-| `Scripts/Runtime/Map/` | Map data, who holds which province, drawing, picking, the camera and input, and what the war draws on the map |
-| `Scripts/Runtime/Simulation/` | The calendar, the economy, research, infrastructure, military units, who is at war with whom, front lines and battles, the countries nobody plays, and the game in progress |
-| `Scripts/Runtime/Simulation/Rules/` | What a technology, a building and a kind of unit are, and the ones the game comes with |
+| `Scripts/Runtime/Map/` | Map data, who holds which province, drawing, picking, the camera and input, and what the war and trade draw on the map |
+| `Scripts/Runtime/Simulation/` | The calendar, the economy, research, infrastructure, resources and trade, military units, who is at war with whom, front lines and battles, the countries nobody plays, and the game in progress |
+| `Scripts/Runtime/Simulation/Rules/` | What a technology, a building, a kind of unit and a resource are, and the ones the game comes with |
 | `Scripts/Runtime/Geometry/` | Polygon triangulation |
 | `Scripts/Editor/` | The importer that bakes the map, the scene builder, and the check on how dense the Game view's pixels are, which keeps the display the same size in the Editor as in a build |
 | `UI/MapHud/` | The on-screen display, built with UI Toolkit |
 | `Shaders/` | The three shaders the map is drawn with: fills, lines and city dots |
 | `Data/` | The baked map: `WorldMap.asset` and `WorldMapGeometry.bytes` |
-| `Settings/` | `MapStyle.asset`: the map's colours, line widths and the zoom levels at which things appear. `GameRules.asset`: the technologies, buildings and units |
+| `Settings/` | `MapStyle.asset`: the map's colours, line widths and the zoom levels at which things appear. `GameRules.asset`: the technologies, buildings, units and resources |
 | `Tests/EditMode/` | Unit tests, including checks on the baked map |
 
 The map is vector data, not a picture. Shapes are baked in the editor into triangles and boundary lines, and drawn as meshes at run time, so borders stay sharp at any zoom. A click is resolved by testing the point against the province shapes.
@@ -367,7 +420,8 @@ The map recolours the province and moves the border, and the province's panel sh
 - **GrandStrat > World Map > Rebuild Map Data** bakes the map again from the files in `GrandStratUnity/SourceData/`.
 - **GrandStrat > World Map > Create Map Scene** builds `WorldMap.unity` again from scratch.
 - **GrandStrat > World Map > Add Front Lines To Open Scene** adds what draws front lines to a map scene made before there were any.
-- **GrandStrat > Rules > Create Game Rules Asset** makes `GameRules.asset` if it is missing. An asset that is already there is left alone, except that one made before there were units is given the game's own.
+- **GrandStrat > World Map > Add Trade Routes To Open Scene** does the same for what draws resources and trade routes.
+- **GrandStrat > Rules > Create Game Rules Asset** makes `GameRules.asset` if it is missing. An asset that is already there is left alone, except that one made before there were units, or before there were resources, is given the game's own.
 
 ### Tests
 
@@ -376,4 +430,5 @@ Open **Window > General > Test Runner** in Unity and run the EditMode tests.
 ## Data and credits
 
 - Provinces, cities and country facts are from [Natural Earth](https://www.naturalearthdata.com/), which is in the public domain. See `GrandStratUnity/SourceData/README.md` for how the map is made from it and where its limits are.
+- Where each resource is found, and how much of the world's supply each country has, are rough shares from general knowledge of who produces what. They are not taken from any dataset, and are not tonnes or barrels.
 - Triangulation is a C# port of [earcut](https://github.com/mapbox/earcut) by Mapbox, used under the ISC licence. The licence text is at the top of `Earcut.cs`.

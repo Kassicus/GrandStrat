@@ -670,6 +670,7 @@ namespace GrandStrat.UI
 
             DisarmWar();
             FocusFront(null);
+            tradeOnMap = false;
             SetWindow(HudWindow.None);
 
             drawing = kind;

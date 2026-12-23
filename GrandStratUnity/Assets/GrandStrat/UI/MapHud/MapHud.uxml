@@ -79,6 +79,13 @@
                             </ui:VisualElement>
                             <ui:Label text="B" class="keycap" picking-mode="Ignore" />
                         </ui:Button>
+                        <ui:Button name="tradeMenuButton" class="rail__item">
+                            <ui:VisualElement class="rail__text" picking-mode="Ignore">
+                                <ui:Label text="Trade" class="rail__label" picking-mode="Ignore" />
+                                <ui:Label name="tradeMenuNote" class="rail__note" picking-mode="Ignore" />
+                            </ui:VisualElement>
+                            <ui:Label text="T" class="keycap" picking-mode="Ignore" />
+                        </ui:Button>
                         <ui:Button name="militaryMenuButton" class="rail__item">
                             <ui:VisualElement class="rail__text" picking-mode="Ignore">
                                 <ui:Label text="Military" class="rail__label" picking-mode="Ignore" />
@@ -259,6 +266,61 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
 
+                    <ui:VisualElement name="tradeWindow" class="window hidden">
+                        <ui:VisualElement class="window__header">
+                            <ui:VisualElement class="window__heading">
+                                <ui:Label text="Trade" class="window__title" />
+                                <ui:Label name="tradeSummary" class="window__subtitle" />
+                            </ui:VisualElement>
+                            <ui:Button name="tradeCloseButton" text="×" class="button button--quiet button--close" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="tradeGate" class="window__gate hidden">
+                            <ui:Label text="Trade is run for the country you play. Take a country and you can see what it makes and needs, who it buys from and sells to, and choose its sellers yourself." class="window__gate-text" />
+                            <ui:Button text="Choose a country" class="button button--primary gate-button" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="tradeContent" class="window__content">
+                            <ui:VisualElement class="window__status window__status--row">
+                                <ui:Label name="tradeStatus" class="window__status-text window__status-text--grow" />
+                                <ui:Button name="tradeAutoButton" class="button button--quiet window__status-button" />
+                            </ui:VisualElement>
+                            <ui:ScrollView name="tradeScroll" class="window__scroll" horizontal-scroller-visibility="Hidden">
+                                <ui:VisualElement name="tradeLists" class="window__columns">
+                                    <ui:VisualElement class="window__column">
+                                        <ui:VisualElement class="window__column-heading">
+                                            <ui:Label text="Resources" class="section__title" />
+                                            <ui:Button name="tradeMapButton" text="Show on the map" class="button button--small" />
+                                        </ui:VisualElement>
+                                        <ui:VisualElement name="resourceList" />
+                                        <ui:Label name="tradeAbout" class="window__hint trade-about" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="window__column window__column--second">
+                                        <ui:Label name="routesTitle" text="Routes" class="section__title" />
+                                        <ui:Label name="routesNone" class="window__hint hidden" />
+                                        <ui:VisualElement name="routeList" />
+                                        <ui:Label name="routesMore" class="window__hint hidden" />
+                                        <ui:Label name="sellersTitle" text="Sellers" class="section__title section__title--next" />
+                                        <ui:Label name="sellersNone" class="window__hint hidden" />
+                                        <ui:VisualElement name="sellerList" />
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                            </ui:ScrollView>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="tradeBar" class="draw-bar hidden">
+                        <ui:VisualElement class="draw-bar__words">
+                            <ui:Label name="tradeBarTitle" class="draw-bar__title" />
+                            <ui:Label text="Tinted provinces are where it comes from. Bright lines are what you buy, pale lines what you sell." class="draw-bar__hint" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="draw-bar__side">
+                            <ui:VisualElement name="tradeBarResources" class="draw-bar__buttons trade-bar__resources" />
+                            <ui:VisualElement class="draw-bar__buttons">
+                                <ui:Button name="tradeBarBackButton" text="Back to Trade" class="button button--primary" />
+                                <ui:Button name="tradeBarHideButton" text="Hide" class="button button--quiet" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
                     <ui:VisualElement name="warWindow" class="window hidden">
                         <ui:VisualElement class="window__header">
                             <ui:VisualElement class="window__heading">
@@ -343,14 +405,18 @@
                                     </ui:VisualElement>
                                     <ui:VisualElement class="help-row">
                                         <ui:Label text="5" class="help-row__step" />
-                                        <ui:Label text="Open Military to raise units. The more people a country has, the more army units it has room for, and army bases add to that. Leave cuts a unit's upkeep, at the cost of readiness." class="help-row__text" />
+                                        <ui:Label text="Open Trade to see what your country makes and needs of grain, oil, metals and rare earths. Your ministers buy what is missing. Going short of one costs income, unit readiness, building or research." class="help-row__text" />
                                     </ui:VisualElement>
                                     <ui:VisualElement class="help-row">
                                         <ui:Label text="6" class="help-row__step" />
-                                        <ui:Label text="Open War and press Draw a front line, then drag across your own provinces. Your army units spread out along the line." class="help-row__text" />
+                                        <ui:Label text="Open Military to raise units. The more people a country has, the more army units it has room for, and army bases add to that. Leave cuts a unit's upkeep, at the cost of readiness." class="help-row__text" />
                                     </ui:VisualElement>
                                     <ui:VisualElement class="help-row">
                                         <ui:Label text="7" class="help-row__step" />
+                                        <ui:Label text="Open War and press Draw a front line, then drag across your own provinces. Your army units spread out along the line." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:Label text="8" class="help-row__step" />
                                         <ui:Label text="Declare war on a neighbour in War, then tell each front line to hold, to advance, or to advance to a line you draw across enemy land." class="help-row__text" />
                                     </ui:VisualElement>
 
@@ -389,6 +455,10 @@
                                     <ui:VisualElement class="help-row">
                                         <ui:VisualElement class="help-row__keys"><ui:Label text="B" class="keycap" /></ui:VisualElement>
                                         <ui:Label text="Build." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:VisualElement class="help-row__keys"><ui:Label text="T" class="keycap" /></ui:VisualElement>
+                                        <ui:Label text="Trade." class="help-row__text" />
                                     </ui:VisualElement>
                                     <ui:VisualElement class="help-row">
                                         <ui:VisualElement class="help-row__keys"><ui:Label text="M" class="keycap" /></ui:VisualElement>
@@ -511,6 +581,10 @@
                                     <ui:Label text="Room" class="detail__label" />
                                     <ui:Label name="basesValue" class="detail__value" />
                                 </ui:VisualElement>
+                                <ui:VisualElement name="tradeRow" class="detail hidden">
+                                    <ui:Label text="Trade" class="detail__label" />
+                                    <ui:Label name="tradeValue" class="detail__value" />
+                                </ui:VisualElement>
                                 <ui:VisualElement class="detail">
                                     <ui:Label text="Code" class="detail__label" />
                                     <ui:Label name="codeValue" class="detail__value" />
@@ -570,6 +644,10 @@
                                 <ui:VisualElement class="detail">
                                     <ui:Label text="Manpower" class="detail__label" />
                                     <ui:Label name="provinceManpowerValue" class="detail__value" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="provinceYieldRow" class="detail hidden">
+                                    <ui:Label text="Yields" class="detail__label" />
+                                    <ui:Label name="provinceYieldValue" class="detail__value" />
                                 </ui:VisualElement>
                                 <ui:VisualElement class="detail">
                                     <ui:Label text="Borders" class="detail__label" />

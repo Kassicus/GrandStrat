@@ -174,10 +174,23 @@ namespace GrandStrat.Simulation
             return Math.Max(1, (int)Math.Ceiling(left / SpeedOf(province) - 1e-9));
         }
 
-        /// <summary>How many months of work a province does in a month: one, and more with roads and rails.</summary>
+        /// <summary>
+        /// If set, the share of its usual pace that everything a country builds goes up at, from 0
+        /// to 1. The economy sets it, for countries short of what building takes.
+        /// </summary>
+        public Func<int, double> CountryPace { get; set; }
+
+        /// <summary>
+        /// How many months of work a province does in a month: one, more with roads and rails, and
+        /// less when whoever holds it is short of what building takes.
+        /// </summary>
         public double SpeedOf(int province)
         {
-            return 1 + Math.Max(0, EffectOfProvince(EffectKind.BuildSpeed, province)) / 100;
+            double speed = 1 + Math.Max(0, EffectOfProvince(EffectKind.BuildSpeed, province)) / 100;
+            if (CountryPace == null || !IsProvince(province)) return speed;
+
+            double pace = CountryPace(territory.OwnerOf(province));
+            return speed * Math.Min(1, Math.Max(0.05, pace));
         }
 
         /// <summary>What the next level of a building costs in a province. Nothing, if there is no next level.</summary>

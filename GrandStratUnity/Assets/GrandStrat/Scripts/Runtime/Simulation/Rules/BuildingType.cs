@@ -32,6 +32,9 @@ namespace GrandStrat.Simulation
 
         /// <summary>Air wings the country can keep flying.</summary>
         AirCapacity,
+
+        /// <summary>Percent added to what the province yields of every resource found in it.</summary>
+        Extraction,
     }
 
     /// <summary>One thing a building does, for each level of it.</summary>

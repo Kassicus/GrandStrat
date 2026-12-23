@@ -136,6 +136,7 @@ namespace GrandStrat.UI
             }
 
             ListenToWar();
+            ListenToTrade();
         }
 
         void OnDisable()
@@ -156,6 +157,7 @@ namespace GrandStrat.UI
             }
 
             StopListeningToWar();
+            StopListeningToTrade();
             if (input != null) input.EscapeTaken = false;
             ReleaseScaledPanel();
             root = null;
@@ -321,6 +323,7 @@ namespace GrandStrat.UI
             BindInfrastructure();
             BindForces();
             BindWar();
+            BindTrade();
             BindMenu();
 
             cityMarker.usageHints = UsageHints.DynamicTransform;
@@ -330,7 +333,7 @@ namespace GrandStrat.UI
             foreach (VisualElement furniture in new[]
                      {
                          topBar, menuRail, noticeList, statusBar, zoomBar, infoPanel, cityMarker,
-                         countriesWindow, researchWindow, buildWindow, militaryWindow, warWindow, helpWindow, drawBar,
+                         countriesWindow, researchWindow, buildWindow, tradeWindow, militaryWindow, warWindow, helpWindow, drawBar, tradeBar,
                      })
             {
                 furniture.RegisterCallback<GeometryChangedEvent>(_ => layoutDirty = true);
@@ -812,7 +815,8 @@ namespace GrandStrat.UI
 
             VisualElement window = OpenWindowElement();
             if (window != null) Reserve(window.worldBound);
-            if (drawing != Drawing.None) Reserve(drawBar.worldBound);
+            VisualElement bar = MapBar();
+            if (bar != null) Reserve(bar.worldBound);
             Reserve(cityMarkerRect);
 
             // Units first: where they are matters more than what the place is called.

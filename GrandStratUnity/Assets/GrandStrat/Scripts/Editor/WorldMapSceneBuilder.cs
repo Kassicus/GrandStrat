@@ -105,9 +105,11 @@ namespace GrandStrat.EditorTools
 
             var frontView = mapObject.AddComponent<FrontMapView>();
             frontView.Configure(map, session);
-            hud.Configure(map, cameraController, input, session, frontView);
+            var tradeView = mapObject.AddComponent<TradeMapView>();
+            tradeView.Configure(map, session);
+            hud.Configure(map, cameraController, input, session, frontView, tradeView);
 
-            foreach (Object changed in new Object[] { map, camera, cameraController, document, hud, input, session, frontView })
+            foreach (Object changed in new Object[] { map, camera, cameraController, document, hud, input, session, frontView, tradeView })
             {
                 EditorUtility.SetDirty(changed);
             }
@@ -167,10 +169,47 @@ namespace GrandStrat.EditorTools
         }
 
         /// <summary>
+        /// Gives the open scene what draws resources and trade routes on the map, if it has a map, a
+        /// game and a HUD but was made before there were any. Nothing else in the scene is touched,
+        /// and the scene is left for whoever asked to save.
+        /// </summary>
+        /// <returns>What was done, in a sentence.</returns>
+        [MenuItem("GrandStrat/World Map/Add Trade Routes To Open Scene", priority = 22)]
+        public static string AddTradeView()
+        {
+            var map = Object.FindAnyObjectByType<WorldMapView>();
+            var session = Object.FindAnyObjectByType<GameSession>();
+            var hud = Object.FindAnyObjectByType<MapHud>();
+            if (map == null || session == null || hud == null) return "The open scene has no map, game or HUD to add trade routes to.";
+
+            var tradeView = map.GetComponent<TradeMapView>();
+            bool added = tradeView == null;
+            if (added) tradeView = Undo.AddComponent<TradeMapView>(map.gameObject);
+
+            Undo.RecordObjects(new Object[] { tradeView, hud }, "Add trade routes");
+            tradeView.Configure(map, session);
+
+            var serializedHud = new SerializedObject(hud);
+            serializedHud.FindProperty("tradeView").objectReferenceValue = tradeView;
+            serializedHud.ApplyModifiedProperties();
+
+            EditorUtility.SetDirty(tradeView);
+            EditorUtility.SetDirty(hud);
+            EditorSceneManager.MarkSceneDirty(map.gameObject.scene);
+
+            string message = added
+                ? $"Added trade routes to '{map.gameObject.scene.name}'. Save the scene to keep them."
+                : $"'{map.gameObject.scene.name}' already draws trade routes; its references were set again.";
+            Debug.Log(message);
+            return message;
+        }
+
+        /// <summary>
         /// Finds the asset holding what can be researched, built and raised, creating it from the
         /// game's own rules if need be. An asset that is already there is left as it is, since it may
-        /// have been edited, with one exception: one saved before there were units is given the
-        /// game's own, because a game with none can't be played.
+        /// have been edited, with two exceptions: one saved before there were units is given the
+        /// game's own, because a game with none can't be played, and one saved before there were
+        /// resources is given those, with the building that raises what a province yields.
         /// </summary>
         [MenuItem("GrandStrat/Rules/Create Game Rules Asset", priority = 40)]
         public static GameRules EnsureRules()
@@ -178,7 +217,9 @@ namespace GrandStrat.EditorTools
             var rules = AssetDatabase.LoadAssetAtPath<GameRules>(RulesPath);
             if (rules != null)
             {
-                if (DefaultRules.AddMissingUnits(rules.Rules) > 0)
+                bool changed = DefaultRules.AddMissingUnits(rules.Rules) > 0;
+                changed |= DefaultRules.AddMissingResources(rules.Rules);
+                if (changed)
                 {
                     EditorUtility.SetDirty(rules);
                     AssetDatabase.SaveAssetIfDirty(rules);

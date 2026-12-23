@@ -14,7 +14,7 @@ namespace GrandStrat.UI
     public sealed partial class MapHud
     {
         /// <summary>The windows share a place on the screen, so only one is open at a time.</summary>
-        enum HudWindow { None, Countries, Research, Build, Military, War, Help }
+        enum HudWindow { None, Countries, Research, Build, Trade, Military, War, Help }
 
         const string MenuOnClass = "rail__item--on";
         const string CallNoteClass = "rail__note--call";
@@ -27,7 +27,7 @@ namespace GrandStrat.UI
         const string CompactClass = "hud--compact";
         const string WatchingSummary = "You are watching the world";
 
-        const int WindowCount = 7;
+        const int WindowCount = 8;
         const int RegionCount = 6;
         const int SortCount = 3;
         const int SortByEconomy = 0;
@@ -158,6 +158,7 @@ namespace GrandStrat.UI
             BindMenuButton(HudWindow.Countries, "countriesMenuButton");
             BindMenuButton(HudWindow.Research, "researchMenuButton");
             BindMenuButton(HudWindow.Build, "buildMenuButton");
+            BindMenuButton(HudWindow.Trade, "tradeMenuButton");
             BindMenuButton(HudWindow.Military, "militaryMenuButton");
             BindMenuButton(HudWindow.War, "warMenuButton");
             BindMenuButton(HudWindow.Help, "helpMenuButton");
@@ -167,7 +168,7 @@ namespace GrandStrat.UI
             researchMenuGauge.AddToClassList(HiddenClass);
             root.Q("researchMenuText").Add(researchMenuGauge);
 
-            foreach (string close in new[] { "countriesCloseButton", "researchCloseButton", "buildCloseButton", "militaryCloseButton", "warCloseButton", "helpCloseButton" })
+            foreach (string close in new[] { "countriesCloseButton", "researchCloseButton", "buildCloseButton", "tradeCloseButton", "militaryCloseButton", "warCloseButton", "helpCloseButton" })
             {
                 Press(close, CloseWindows);
             }
@@ -323,7 +324,7 @@ namespace GrandStrat.UI
         void ShowInfoPanel()
         {
             // Nor does it show while a line is being drawn: the map is what is wanted then.
-            infoPanel.EnableInClassList(HiddenClass, !HasSelection || drawing != Drawing.None || (crowded && openWindow != HudWindow.None));
+            infoPanel.EnableInClassList(HiddenClass, !HasSelection || drawing != Drawing.None || (crowded && (openWindow != HudWindow.None || tradeOnMap)));
         }
 
         // ---- Where the map shows ----
@@ -341,8 +342,9 @@ namespace GrandStrat.UI
             float right = infoPanel.ClassListContains(HiddenClass) ? width : infoPanel.worldBound.xMin;
             float top = topBar.ClassListContains(HiddenClass) ? 0f : topBar.worldBound.yMax;
 
-            // The bar that shows while a line is drawn lies along the top, under the other.
-            if (drawing != Drawing.None) top = Mathf.Max(top, drawBar.worldBound.yMax);
+            // The bar that shows while a line is drawn, or trade is looked at, lies along the top, under the other.
+            VisualElement bar = MapBar();
+            if (bar != null) top = Mathf.Max(top, bar.worldBound.yMax);
             float bottom = statusBar.worldBound.yMin;
 
             // The HUD counts down from the top of the screen; the camera counts up from the bottom.
@@ -391,8 +393,9 @@ namespace GrandStrat.UI
         /// <summary>Opens one of the windows in place of whichever is open, or closes them all.</summary>
         void SetWindow(HudWindow window)
         {
-            // Without a game running there is no research, building, military or war to show.
-            bool needsGame = window == HudWindow.Research || window == HudWindow.Build || window == HudWindow.Military || window == HudWindow.War;
+            // Without a game running there is no research, building, trade, military or war to show.
+            bool needsGame = window == HudWindow.Research || window == HudWindow.Build || window == HudWindow.Trade
+                || window == HudWindow.Military || window == HudWindow.War;
             if (needsGame && Economy == null) window = HudWindow.None;
 
             // Opening a window gives up a line that was being drawn on the map.
@@ -403,6 +406,7 @@ namespace GrandStrat.UI
             countriesWindow.EnableInClassList(HiddenClass, window != HudWindow.Countries);
             researchWindow.EnableInClassList(HiddenClass, window != HudWindow.Research);
             buildWindow.EnableInClassList(HiddenClass, window != HudWindow.Build);
+            tradeWindow.EnableInClassList(HiddenClass, window != HudWindow.Trade);
             militaryWindow.EnableInClassList(HiddenClass, window != HudWindow.Military);
             warWindow.EnableInClassList(HiddenClass, window != HudWindow.War);
             helpWindow.EnableInClassList(HiddenClass, window != HudWindow.Help);
@@ -425,6 +429,9 @@ namespace GrandStrat.UI
                 FocusFront(null);
             }
 
+            // Opening any window ends looking at trade on the map with none open.
+            if (window != HudWindow.None) tradeOnMap = false;
+
             // While a window is open, Escape closes it and leaves the selection alone.
             if (input != null) input.EscapeTaken = window != HudWindow.None;
             layoutDirty = true;
@@ -439,6 +446,7 @@ namespace GrandStrat.UI
                 case HudWindow.Countries: return countriesWindow;
                 case HudWindow.Research: return researchWindow;
                 case HudWindow.Build: return buildWindow;
+                case HudWindow.Trade: return tradeWindow;
                 case HudWindow.Military: return militaryWindow;
                 case HudWindow.War: return warWindow;
                 case HudWindow.Help: return helpWindow;
@@ -462,6 +470,7 @@ namespace GrandStrat.UI
             if (keyboard.cKey.wasPressedThisFrame) ToggleWindow(HudWindow.Countries);
             if (keyboard.rKey.wasPressedThisFrame) ToggleWindow(HudWindow.Research);
             if (keyboard.bKey.wasPressedThisFrame) ToggleWindow(HudWindow.Build);
+            if (keyboard.tKey.wasPressedThisFrame) ToggleWindow(HudWindow.Trade);
             if (keyboard.mKey.wasPressedThisFrame) ToggleWindow(HudWindow.Military);
             if (keyboard.xKey.wasPressedThisFrame) ToggleWindow(HudWindow.War);
             if (keyboard.hKey.wasPressedThisFrame) ToggleWindow(HudWindow.Help);
@@ -504,6 +513,12 @@ namespace GrandStrat.UI
 
                     break;
 
+                case HudWindow.Trade:
+                    if (economy == null) CloseWindows();
+                    else if (Gated(tradeGate, tradeContent)) tradeSummary.text = WatchingSummary;
+                    else ShowTradeWindow(economy, session.PlayerCountry);
+                    break;
+
                 case HudWindow.Military:
                     if (economy == null) CloseWindows();
                     else if (Gated(militaryGate, militaryContent)) militarySummary.text = WatchingSummary;
@@ -516,6 +531,8 @@ namespace GrandStrat.UI
                     else ShowWarWindow(economy, session.PlayerCountry);
                     break;
             }
+
+            ShowTradeOnMap();
         }
 
         /// <summary>
@@ -539,6 +556,7 @@ namespace GrandStrat.UI
             bool game = economy != null;
             menuButtons[(int)HudWindow.Research].EnableInClassList(HiddenClass, !game);
             menuButtons[(int)HudWindow.Build].EnableInClassList(HiddenClass, !game);
+            menuButtons[(int)HudWindow.Trade].EnableInClassList(HiddenClass, !game);
             menuButtons[(int)HudWindow.Military].EnableInClassList(HiddenClass, !game);
             menuButtons[(int)HudWindow.War].EnableInClassList(HiddenClass, !game);
 
@@ -551,8 +569,9 @@ namespace GrandStrat.UI
 
             if (!playing)
             {
-                researchMenuNote.text = buildMenuNote.text = militaryMenuNote.text = warMenuNote.text = "Needs a country";
+                researchMenuNote.text = buildMenuNote.text = tradeMenuNote.text = militaryMenuNote.text = warMenuNote.text = "Needs a country";
                 researchMenuNote.RemoveFromClassList(CallNoteClass);
+                tradeMenuNote.RemoveFromClassList(WarnMenuClass);
                 militaryMenuNote.RemoveFromClassList(WarnMenuClass);
                 warMenuNote.RemoveFromClassList(WarnMenuClass);
                 researchMenuGauge.AddToClassList(HiddenClass);
@@ -561,6 +580,7 @@ namespace GrandStrat.UI
 
             ShowPlayerResearch(economy, session.PlayerCountry);
             ShowPlayerBuilding(economy, session.PlayerCountry);
+            ShowPlayerTrade(economy, session.PlayerCountry);
             ShowPlayerForces(economy, session.PlayerCountry);
             ShowPlayerWar(economy, session.PlayerCountry);
         }

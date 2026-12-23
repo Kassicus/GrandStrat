@@ -24,6 +24,10 @@ namespace GrandStrat.Simulation
     /// same division costs a rich country far more than a poor one. A country that can't pay in full
     /// pays what it has, and its units lose readiness.
     ///
+    /// Countries also need resources (see <see cref="Trade"/>): grain, oil, metals and rare earths.
+    /// What a country doesn't make it buys from those with some to spare, and what it goes without
+    /// costs it part of its income, its units' readiness, its pace of building or its research.
+    ///
     /// Money is in millions of US dollars throughout.
     /// </summary>
     public sealed class WorldEconomy : IDisposable
@@ -38,12 +42,14 @@ namespace GrandStrat.Simulation
         readonly Diplomacy diplomacy;
         readonly Fronts fronts;
         readonly WarAi warAi;
+        readonly Trade trade;
 
         // Per country: what it has...
         readonly double[] treasury;
         readonly double[] manpower;
         readonly double[] paidShare;    // how much of last month's upkeep it paid, from 0 to 1
         readonly double[] owed;         // this month's upkeep, while the month is being worked out
+        readonly double[] kept;         // how ready its units can be kept this month: paid for, and fuelled
         readonly List<int> newlyShort = new List<int>();
         readonly List<int> homes = new List<int>();     // where a standing army is put, a country at a time
         readonly Comparison<int> byPeople;
@@ -59,7 +65,9 @@ namespace GrandStrat.Simulation
         bool totalsStale = true;
 
         /// <param name="rules">What can be researched and built. The game's own rules when left out.</param>
-        public WorldEconomy(IReadOnlyList<ProvinceDefinition> provinces, Territory territory, EconomySettings settings = null, RuleSet rules = null)
+        /// <param name="resources">What each province yields. Without it nothing is needed, and there is no trade.</param>
+        public WorldEconomy(IReadOnlyList<ProvinceDefinition> provinces, Territory territory, EconomySettings settings = null, RuleSet rules = null,
+            ResourceMap resources = null)
         {
             this.provinces = provinces ?? throw new ArgumentNullException(nameof(provinces));
             this.territory = territory ?? throw new ArgumentNullException(nameof(territory));
@@ -78,6 +86,7 @@ namespace GrandStrat.Simulation
             manpower = new double[countries];
             paidShare = new double[countries];
             owed = new double[countries];
+            kept = new double[countries];
             population = new long[countries];
             output = new double[countries];
             income = new double[countries];
@@ -90,6 +99,9 @@ namespace GrandStrat.Simulation
             diplomacy = new Diplomacy(countries);
             fronts = new Fronts(provinces, territory, forces, diplomacy, infrastructure, this.settings);
             warAi = new WarAi(provinces, territory, diplomacy, fronts, this.settings);
+            trade = new Trade(this.rules, provinces, territory, infrastructure, forces, diplomacy, resources, this.settings,
+                country => PopulationOf(country), country => OutputOf(country));
+            if (trade.Active) infrastructure.CountryPace = country => trade.FactorOf(country, ShortageEffect.BuildSpeed);
 
             UpdateTotals();
             for (int c = 0; c < countries; c++)
@@ -120,6 +132,21 @@ namespace GrandStrat.Simulation
         /// <summary>Every country's front lines, and the fighting along them.</summary>
         public Fronts Fronts => fronts;
 
+        /// <summary>What every country makes, needs, buys and sells, and the routes it does it by.</summary>
+        public Trade Trade => trade;
+
+        /// <summary>
+        /// Opens the routes the world starts with, and works out what they carry. No money moves.
+        /// Call it once before the first day, and again after anything that changes what countries need.
+        /// </summary>
+        public void SettleTrade()
+        {
+            if (!trade.Active) return;
+
+            trade.Settle();
+            Changed?.Invoke();
+        }
+
         /// <summary>
         /// The country a person is playing, or -1. Every other country that finds itself at war
         /// draws its own fronts and gives its own orders.
@@ -147,6 +174,7 @@ namespace GrandStrat.Simulation
         public void Dispose()
         {
             fronts.Dispose();
+            trade.Dispose();
             infrastructure.Dispose();
         }
 
@@ -161,8 +189,8 @@ namespace GrandStrat.Simulation
         /// <summary>What a country takes in over a year.</summary>
         public double IncomeOf(int country) => IsCountry(country) ? Totals(income)[country] : 0;
 
-        /// <summary>What a country takes in each month.</summary>
-        public double MonthlyIncomeOf(int country) => IncomeOf(country) / 12;
+        /// <summary>What a country takes in each month: a twelfth of its yearly income, less whatever a shortage of food costs it.</summary>
+        public double MonthlyIncomeOf(int country) => IncomeOf(country) / 12 * trade.FactorOf(country, ShortageEffect.Income);
 
         /// <summary>The money a country has in hand.</summary>
         public double TreasuryOf(int country) => IsCountry(country) ? treasury[country] : 0;
@@ -176,8 +204,11 @@ namespace GrandStrat.Simulation
             return IsCountry(country) ? Math.Max(0, Totals(manpowerCap)[country] - forces.MenOf(country)) : 0;
         }
 
-        /// <summary>The research points a country makes each month.</summary>
-        public double ResearchRateOf(int country) => IsCountry(country) ? Totals(researchRate)[country] : 0;
+        /// <summary>The research points a country makes each month, less whatever a shortage of materials costs it.</summary>
+        public double ResearchRateOf(int country)
+        {
+            return IsCountry(country) ? Totals(researchRate)[country] * trade.FactorOf(country, ShortageEffect.Research) : 0;
+        }
 
         // ---- Provinces ----
 
@@ -335,7 +366,10 @@ namespace GrandStrat.Simulation
         }
 
         /// <summary>What a country has left of a month's income once its units are paid. Below nothing, it is living off its treasury.</summary>
-        public double MonthlyBalanceOf(int country) => IsCountry(country) ? MonthlyIncomeOf(country) - UpkeepOf(country) : 0;
+        public double MonthlyBalanceOf(int country)
+        {
+            return IsCountry(country) ? MonthlyIncomeOf(country) - UpkeepOf(country) + trade.BalanceOf(country) : 0;
+        }
 
         /// <summary>The share of its upkeep a country paid last month, from 0 to 1.</summary>
         public double PaidShareOf(int country) => IsCountry(country) ? paidShare[country] : 1;
@@ -436,7 +470,11 @@ namespace GrandStrat.Simulation
             if (homes.Count == 0) return 0;
             homes.Sort(byPeople);
 
-            double budget = MonthlyIncomeOf(country) * Math.Max(0, settings.standingArmyBudget) - UpkeepOf(country);
+            // What it earns or spends on trade counts: an oil state keeps a bigger army than its
+            // output alone would pay for, though never more than twice as big.
+            double takings = MonthlyIncomeOf(country);
+            double means = Math.Max(0, takings + Math.Min(takings, trade.BalanceOf(country)));
+            double budget = means * Math.Max(0, settings.standingArmyBudget) - UpkeepOf(country);
             int count = 0;
             while (true)
             {
@@ -530,9 +568,9 @@ namespace GrandStrat.Simulation
         }
 
         /// <summary>
-        /// A month goes by: every country banks its income and pays its units, its manpower recovers
-        /// a little, its research moves on, a month's work is done on everything being built, and
-        /// units train or gain and lose readiness.
+        /// A month goes by: every country banks its income and pays its units, buys what it is short
+        /// of from those with some to spare, its manpower recovers a little, its research moves on,
+        /// a month's work is done on everything being built, and units train or gain and lose readiness.
         /// </summary>
         public void AdvanceMonth()
         {
@@ -549,7 +587,8 @@ namespace GrandStrat.Simulation
             newlyShort.Clear();
             for (int c = 0; c < treasury.Length; c++)
             {
-                treasury[c] += income[c] / 12;
+                // What it went short of last month is felt in what it takes in this month.
+                treasury[c] += income[c] / 12 * trade.FactorOf(c, ShortageEffect.Income);
 
                 // Units are paid first, with whatever there is.
                 bool wasShort = paidShare[c] < 1;
@@ -564,6 +603,14 @@ namespace GrandStrat.Simulation
                     treasury[c] = 0;
                     if (!wasShort) newlyShort.Add(c);
                 }
+            }
+
+            // Then trade, with what is left: a country that can't pay its units can't buy fuel for them either.
+            trade.AdvanceMonth(treasury);
+
+            for (int c = 0; c < treasury.Length; c++)
+            {
+                kept[c] = Math.Min(paidShare[c], trade.FactorOf(c, ShortageEffect.Readiness));
 
                 // Men who are serving aren't waiting to be called up.
                 double most = Math.Max(0, manpowerCap[c] - forces.MenOf(c));
@@ -572,12 +619,13 @@ namespace GrandStrat.Simulation
                     manpower[c] = Math.Min(most, manpower[c] + (double)manpowerCap[c] / recovery);
                 }
 
-                research.Add(c, researchRate[c], researchRate[c] * bankMonths);
+                double rate = researchRate[c] * trade.FactorOf(c, ShortageEffect.Research);
+                research.Add(c, rate, rate * bankMonths);
             }
 
             // Last, so that what is finished this month starts paying, and costing, next month.
             infrastructure.AdvanceMonth();
-            forces.AdvanceMonth(paidShare);
+            forces.AdvanceMonth(kept);
 
             MonthsPassed++;
             for (int i = 0; i < newlyShort.Count; i++) UpkeepShort?.Invoke(newlyShort[i]);

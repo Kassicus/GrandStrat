@@ -393,6 +393,7 @@ namespace GrandStrat.UI
                     case EffectKind.ArmyCapacity: line.Append('+').Append(amount).Append(" army capacity"); break;
                     case EffectKind.NavalCapacity: line.Append('+').Append(amount).Append(" naval capacity"); break;
                     case EffectKind.AirCapacity: line.Append('+').Append(amount).Append(" air capacity"); break;
+                    case EffectKind.Extraction: line.Append('+').Append(amount).Append("% resources"); break;
                 }
             }
 
@@ -464,6 +465,7 @@ namespace GrandStrat.UI
             Add(infrastructure.EffectOfProvince(EffectKind.Output, province), "+", "% output");
             Add(infrastructure.EffectOfProvince(EffectKind.Manpower, province), "+", "% manpower");
             Add(infrastructure.EffectOfProvince(EffectKind.BuildSpeed, province), "builds ", "% faster");
+            Add(infrastructure.EffectOfProvince(EffectKind.Extraction, province), "+", "% resources");
 
             double research = economy.ResearchOfProvince(province);
             if (research > 0)

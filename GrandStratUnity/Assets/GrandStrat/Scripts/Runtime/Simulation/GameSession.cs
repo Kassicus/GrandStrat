@@ -9,8 +9,9 @@ namespace GrandStrat.Simulation
     /// <summary>
     /// The game in progress: the calendar, the economy that runs on it, and which country the player
     /// has taken. Until the player takes one they are an observer, and every country simply banks its
-    /// income and saves its research. Only the player builds, researches, raises units and declares
-    /// war. A country the player goes to war with fights back on its own.
+    /// income, trades for what it is short of and saves its research. Only the player builds,
+    /// researches, raises units and declares war. A country the player goes to war with fights back
+    /// on its own.
     /// </summary>
     [DefaultExecutionOrder(-50)] // before the HUD, so it shows this frame's figures
     [DisallowMultipleComponent]
@@ -31,6 +32,10 @@ namespace GrandStrat.Simulation
         [SerializeField] EconomySettings economy = new EconomySettings();
         [Tooltip("What can be researched, built and raised. The game's own rules are used when this is empty.")]
         [SerializeField] GameRules rules;
+
+        [Header("Trade")]
+        [Tooltip("Gives the world its resources, which countries then need and trade. Without it nobody needs anything.")]
+        [SerializeField] bool resources = true;
 
         [Header("War")]
         [Tooltip("Gives every country the army it would have had before the game began. Without it only the player has units.")]
@@ -83,6 +88,15 @@ namespace GrandStrat.Simulation
         /// <summary>Raised when a country loses its last province: the country, and who took it.</summary>
         public event Action<int, int> CountryDefeated;
 
+        /// <summary>Raised with a trade route that has ended, and why.</summary>
+        public event Action<TradeRoute, RouteEnd> TradeRouteClosed;
+
+        /// <summary>Raised with a country and a resource in the month the country first has less of it than it needs.</summary>
+        public event Action<int, int> ShortageBegan;
+
+        /// <summary>Raised with a country and a resource in the month the country has enough of it again.</summary>
+        public event Action<int, int> ShortageEnded;
+
         public void Configure(WorldMapView mapView, GameRules gameRules = null)
         {
             map = mapView;
@@ -104,6 +118,7 @@ namespace GrandStrat.Simulation
         {
             if (!CanPlay(country)) return false;
 
+            LeaveTradeToMinisters();
             PlayerCountry = country;
             if (Economy != null) Economy.PlayerCountry = country;
             Changed?.Invoke();
@@ -115,9 +130,16 @@ namespace GrandStrat.Simulation
         {
             if (PlayerCountry < 0) return;
 
+            LeaveTradeToMinisters();
             PlayerCountry = -1;
             if (Economy != null) Economy.PlayerCountry = -1;
             Changed?.Invoke();
+        }
+
+        /// <summary>A country nobody plays any more has its ministers buy for it again.</summary>
+        void LeaveTradeToMinisters()
+        {
+            if (Economy != null && HasPlayer) Economy.Trade.SetAutomatic(PlayerCountry, true);
         }
 
         public void TogglePause()
@@ -275,6 +297,43 @@ namespace GrandStrat.Simulation
             return idle;
         }
 
+        // ---- Trade ----
+
+        /// <summary>
+        /// Whether the player's ministers buy what the country is short of wherever it is cheapest.
+        /// They do until told otherwise; with it off, the player opens and closes the routes.
+        /// </summary>
+        public bool AutomaticTrade => Economy == null || !HasPlayer || Economy.Trade.IsAutomatic(PlayerCountry);
+
+        public void SetAutomaticTrade(bool automatic)
+        {
+            if (Economy == null || !HasPlayer || Economy.Trade.IsAutomatic(PlayerCountry) == automatic) return;
+
+            Economy.Trade.SetAutomatic(PlayerCountry, automatic);
+            Economy.SettleTrade();
+        }
+
+        /// <summary>Has the player's country start buying a resource from another. What the route carries shows at once; it is paid for from the next month.</summary>
+        /// <returns>The route, or null if it couldn't be opened.</returns>
+        public TradeRoute OpenTradeRoute(int exporter, int resource)
+        {
+            if (Economy == null || !HasPlayer) return null;
+
+            TradeRoute route = Economy.Trade.Open(exporter, PlayerCountry, resource);
+            if (route != null) Economy.SettleTrade();
+            return route;
+        }
+
+        /// <summary>Has the player's country stop buying by a route. Others decide for themselves what they buy from the player.</summary>
+        public bool CloseTradeRoute(TradeRoute route)
+        {
+            if (Economy == null || !HasPlayer || route == null || route.Importer != PlayerCountry) return false;
+            if (!Economy.Trade.Close(route)) return false;
+
+            Economy.SettleTrade();
+            return true;
+        }
+
         bool IsPlayers(Front front) => Economy != null && HasPlayer && front != null && !front.IsDissolved && front.Country == PlayerCountry;
 
         bool Told(bool done)
@@ -319,7 +378,16 @@ namespace GrandStrat.Simulation
         {
             EndEconomy();
 
-            Economy = new WorldEconomy(map.Data.provinces, map.Territory, economy, rules != null ? rules.Rules : null);
+            RuleSet ruleSet = rules != null ? rules.Rules : DefaultRules.Create();
+            ResourceMap yields = null;
+            if (resources)
+            {
+                var problems = new List<string>();
+                yields = ResourceMap.Create(ruleSet, map.Data.provinces, map.Data.countries, problems);
+                foreach (string problem in problems) Debug.LogWarning(problem, this);
+            }
+
+            Economy = new WorldEconomy(map.Data.provinces, map.Territory, economy, ruleSet, yields);
             Economy.Changed += OnEconomyChanged;
             Economy.Research.Completed += OnResearchCompleted;
             Economy.Infrastructure.Completed += OnBuildingCompleted;
@@ -332,9 +400,16 @@ namespace GrandStrat.Simulation
             Economy.Fronts.LineReached += OnLineReached;
             Economy.Fronts.Stalled += OnFrontStalled;
             Economy.Fronts.CountryDefeated += OnCountryDefeated;
+            Economy.Trade.RouteClosed += OnTradeRouteClosed;
+            Economy.Trade.ShortageBegan += OnShortageBegan;
+            Economy.Trade.ShortageEnded += OnShortageEnded;
             if (PlayerCountry >= map.Data.Count) PlayerCountry = -1;
             Economy.PlayerCountry = PlayerCountry;
-            if (standingArmies) Economy.MusterStandingArmies();
+
+            // The world's first routes, then its armies, which are paid for out of what trade leaves
+            // and need fuel of their own, and then the routes again.
+            Economy.SettleTrade();
+            if (standingArmies && Economy.MusterStandingArmies() > 0) Economy.SettleTrade();
             Changed?.Invoke();
         }
 
@@ -354,6 +429,9 @@ namespace GrandStrat.Simulation
             Economy.Fronts.LineReached -= OnLineReached;
             Economy.Fronts.Stalled -= OnFrontStalled;
             Economy.Fronts.CountryDefeated -= OnCountryDefeated;
+            Economy.Trade.RouteClosed -= OnTradeRouteClosed;
+            Economy.Trade.ShortageBegan -= OnShortageBegan;
+            Economy.Trade.ShortageEnded -= OnShortageEnded;
             Economy.Dispose();
             Economy = null;
         }
@@ -430,6 +508,21 @@ namespace GrandStrat.Simulation
         void OnUnitLost(MilitaryUnit unit, int province)
         {
             UnitLost?.Invoke(unit, province);
+        }
+
+        void OnTradeRouteClosed(TradeRoute route, RouteEnd end)
+        {
+            TradeRouteClosed?.Invoke(route, end);
+        }
+
+        void OnShortageBegan(int country, int resource)
+        {
+            ShortageBegan?.Invoke(country, resource);
+        }
+
+        void OnShortageEnded(int country, int resource)
+        {
+            ShortageEnded?.Invoke(country, resource);
         }
 
         void OnLineReached(Front front)

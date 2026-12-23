@@ -140,6 +140,20 @@ MonoBehaviour:
       effects:
       - kind: 5
         amount: 0.5
+    - id: extraction
+      name: Mines and wells
+      branch: 0
+      description: New shafts, wells and better seed. The province yields more of every resource found in it.
+      technology: 
+      cost: 150
+      costShare: 0.002
+      months: 9
+      maxLevel: 3
+      countryLimit: 0
+      coastal: 0
+      effects:
+      - kind: 9
+        amount: 20
     - id: rail
       name: Rail network
       branch: 0
@@ -413,3 +427,930 @@ MonoBehaviour:
       months: 9
       power: 35
       coastal: 0
+    resources:
+    - id: grain
+      name: Grain
+      description: Wheat, rice and maize. A country that can't feed its people takes in less from them.
+      color:
+        serializedVersion: 2
+        rgba: 4283679974
+      price: 0.4
+      perMillionPeople: 1
+      perBillionOutput: 0
+      perUpkeepMillion: 0
+      effect: 0
+      penalty: 0.3
+      abundance: 1.1
+      spread: 0.8
+    - id: oil
+      name: Oil
+      description: 'Oil and gas: fuel for industry, and for every tank, ship and aircraft. Short of it, units can''t be kept ready.'
+      color:
+        serializedVersion: 2
+        rgba: 4282155248
+      price: 3
+      perMillionPeople: 0
+      perBillionOutput: 0.05
+      perUpkeepMillion: 0.1
+      effect: 1
+      penalty: 0.75
+      abundance: 1.25
+      spread: 0
+    - id: metals
+      name: Metals
+      description: Iron ore, copper and bauxite. Short of them, everything a country builds goes up more slowly.
+      color:
+        serializedVersion: 2
+        rgba: 4292786319
+      price: 2
+      perMillionPeople: 0
+      perBillionOutput: 0.03
+      perUpkeepMillion: 0
+      effect: 2
+      penalty: 0.6
+      abundance: 1.1
+      spread: 0.1
+    - id: rare
+      name: Rare earths
+      description: Rare earths, lithium and cobalt, for electronics and batteries. Short of them, research slows.
+      color:
+        serializedVersion: 2
+        rgba: 4289779295
+      price: 6
+      perMillionPeople: 0
+      perBillionOutput: 0.01
+      perUpkeepMillion: 0
+      effect: 3
+      penalty: 0.5
+      abundance: 1.1
+      spread: 0
+    deposits:
+    - resource: grain
+      country: USA
+      share: 17
+      provinces:
+      - Kansas
+      - Iowa
+      - Nebraska
+      - Illinois
+      - North Dakota
+      - South Dakota
+      - Minnesota
+      - Indiana
+      - Missouri
+      - Ohio
+      - Montana
+      - Oklahoma
+      - Texas
+    - resource: grain
+      country: BRA
+      share: 11
+      provinces:
+      - Mato Grosso
+      - "Paran\xE1"
+      - Rio Grande do Sul
+      - "Goi\xE1s"
+      - Mato Grosso do Sul
+      - Minas Gerais
+      - Bahia
+    - resource: grain
+      country: RUS
+      share: 9
+      provinces:
+      - Krasnodar Krai
+      - Rostov
+      - Stavropol Krai
+      - Voronezh
+      - Volgograd
+      - Saratov
+      - Kursk
+      - Tambov
+      - Orenburg
+      - Omsk
+      - Novosibirsk
+      - Republic of Tatarstan
+      - Bashkortostan
+    - resource: grain
+      country: ARG
+      share: 8
+      provinces:
+      - Buenos Aires
+      - "C\xF3rdoba"
+      - Santa Fe
+      - "Entre R\xEDos"
+      - La Pampa
+    - resource: grain
+      country: UKR
+      share: 7
+      provinces:
+      - Poltava
+      - Vinnytsia
+      - Kharkiv
+      - Dnipropetrovsk
+      - Odessa
+      - Kirovohrad
+      - Cherkasy
+      - Kherson
+      - Mykolaiv
+      - Zaporizhzhia
+      - Sumy
+      - Chernihiv
+    - resource: grain
+      country: CAN
+      share: 7
+      provinces:
+      - Saskatchewan
+      - Alberta
+      - Manitoba
+    - resource: grain
+      country: AUS
+      share: 6
+      provinces:
+      - New South Wales
+      - Western Australia
+      - Victoria
+      - South Australia
+      - Queensland
+    - resource: grain
+      country: IND
+      share: 6
+      provinces:
+      - Uttar Pradesh
+      - Punjab
+      - Madhya Pradesh
+      - Haryana
+      - West Bengal
+      - Andhra Pradesh
+      - Bihar
+      - Rajasthan
+      - Telangana
+    - resource: grain
+      country: FRA
+      share: 5
+      provinces:
+      - Eure-et-Loir
+      - Marne
+      - Somme
+      - Aisne
+      - Oise
+      - Seine-et-Marne
+      - Loiret
+      - Aube
+      - Eure
+      - Pas-de-Calais
+      - Vienne
+      - Cher
+      - Indre
+      - Yonne
+      - Gers
+    - resource: grain
+      country: CHN
+      share: 3
+      provinces:
+      - Heilongjiang
+      - Henan
+      - Shandong
+      - Jilin
+      - Anhui
+      - Hebei
+      - Jiangsu
+      - Sichuan
+      - Hunan
+      - Hubei
+    - resource: grain
+      country: THA
+      share: 3
+      provinces: []
+    - resource: grain
+      country: VNM
+      share: 2.5
+      provinces: []
+    - resource: grain
+      country: KAZ
+      share: 2
+      provinces:
+      - Kostanay
+      - Akmola
+      - North Kazakhstan
+    - resource: grain
+      country: DEU
+      share: 2
+      provinces: []
+    - resource: grain
+      country: POL
+      share: 1.5
+      provinces: []
+    - resource: grain
+      country: ROU
+      share: 1.5
+      provinces: []
+    - resource: grain
+      country: PAK
+      share: 1.5
+      provinces: []
+    - resource: grain
+      country: PRY
+      share: 1.2
+      provinces: []
+    - resource: grain
+      country: URY
+      share: 1
+      provinces: []
+    - resource: grain
+      country: IDN
+      share: 1
+      provinces: []
+    - resource: grain
+      country: MMR
+      share: 1
+      provinces: []
+    - resource: grain
+      country: HUN
+      share: 0.8
+      provinces: []
+    - resource: grain
+      country: ZAF
+      share: 0.8
+      provinces: []
+    - resource: grain
+      country: TUR
+      share: 0.8
+      provinces: []
+    - resource: grain
+      country: BGR
+      share: 0.7
+      provinces: []
+    - resource: grain
+      country: MEX
+      share: 0.6
+      provinces: []
+    - resource: grain
+      country: NZL
+      share: 0.5
+      provinces: []
+    - resource: grain
+      country: ESP
+      share: 0.5
+      provinces: []
+    - resource: grain
+      country: KHM
+      share: 0.4
+      provinces: []
+    - resource: grain
+      country: SRB
+      share: 0.4
+      provinces: []
+    - resource: grain
+      country: GBR
+      share: 0.4
+      provinces: []
+    - resource: grain
+      country: NGA
+      share: 0.4
+      provinces: []
+    - resource: grain
+      country: DNK
+      share: 0.3
+      provinces: []
+    - resource: grain
+      country: LTU
+      share: 0.3
+      provinces: []
+    - resource: grain
+      country: CZE
+      share: 0.3
+      provinces: []
+    - resource: oil
+      country: USA
+      share: 18
+      provinces:
+      - Texas
+      - North Dakota
+      - New Mexico
+      - Oklahoma
+      - Alaska
+      - Louisiana
+      - Pennsylvania
+      - Colorado
+      - Wyoming
+      - California
+    - resource: oil
+      country: RUS
+      share: 12
+      provinces:
+      - Khanty-Mansi Autonomous Okrug
+      - Yamalo-Nenets Autonomous Okrug
+      - Republic of Tatarstan
+      - Tyumen
+      - Sakhalin
+      - Komi Republic
+      - Orenburg
+      - Krasnoyarsk Krai
+      - Sakha Republic
+      - Bashkortostan
+      - Nenets Autonomous Okrug
+    - resource: oil
+      country: SAU
+      share: 11
+      provinces:
+      - Eastern
+    - resource: oil
+      country: CAN
+      share: 5.5
+      provinces:
+      - Alberta
+      - Saskatchewan
+      - Newfoundland and Labrador
+      - British Columbia
+    - resource: oil
+      country: IRN
+      share: 5
+      provinces:
+      - Khuzestan
+      - Bushehr
+      - Fars
+      - Kohgiluyeh and Boyer-Ahmad
+      - Ilam
+      - Hormozgan
+    - resource: oil
+      country: CHN
+      share: 4.5
+      provinces:
+      - Heilongjiang
+      - Xinjiang
+      - Shaanxi
+      - Shandong
+      - Sichuan
+    - resource: oil
+      country: IRQ
+      share: 4.5
+      provinces:
+      - Basra
+      - Kirkuk
+      - Maysan
+      - Dhi Qar
+      - Erbil
+    - resource: oil
+      country: ARE
+      share: 4
+      provinces:
+      - Emirate of Abu Dhabi
+      - Emirate of Dubai
+    - resource: oil
+      country: QAT
+      share: 3.5
+      provinces: []
+    - resource: oil
+      country: BRA
+      share: 3
+      provinces:
+      - Rio de Janeiro
+      - "Esp\xEDrito Santo"
+      - "S\xE3o Paulo"
+      - Bahia
+      - Rio Grande do Norte
+      - Amazonas
+    - resource: oil
+      country: KWT
+      share: 3
+      provinces: []
+    - resource: oil
+      country: NOR
+      share: 2.8
+      provinces:
+      - Rogaland
+      - Hordaland
+      - "M\xF8re og Romsdal"
+      - Nordland
+      - Finnmark
+    - resource: oil
+      country: DZA
+      share: 2.2
+      provinces:
+      - Ouargla
+      - Illizi
+      - Laghouat
+      - Adrar
+    - resource: oil
+      country: KAZ
+      share: 2
+      provinces:
+      - Atyrau
+      - Mangystau
+      - West Kazakhstan
+      - Aktobe
+      - Kyzylorda
+    - resource: oil
+      country: MEX
+      share: 2
+      provinces:
+      - Tabasco
+      - Campeche
+      - Veracruz
+      - Tamaulipas
+      - Chiapas
+    - resource: oil
+      country: NGA
+      share: 2
+      provinces:
+      - Rivers State
+      - Delta State
+      - Bayelsa State
+      - Akwa Ibom State
+    - resource: oil
+      country: AUS
+      share: 2
+      provinces:
+      - Western Australia
+      - Queensland
+      - Victoria
+      - Northern Territory
+    - resource: oil
+      country: LBY
+      share: 1.3
+      provinces:
+      - Ajdabiya
+      - Murzuq
+      - Sirte
+    - resource: oil
+      country: AGO
+      share: 1.3
+      provinces: []
+    - resource: oil
+      country: OMN
+      share: 1.2
+      provinces: []
+    - resource: oil
+      country: IDN
+      share: 1.2
+      provinces:
+      - Riau
+      - East Kalimantan
+      - Aceh
+      - South Sumatra
+      - West Papua
+    - resource: oil
+      country: MYS
+      share: 1.2
+      provinces: []
+    - resource: oil
+      country: TKM
+      share: 0.8
+      provinces: []
+    - resource: oil
+      country: EGY
+      share: 1.2
+      provinces: []
+    - resource: oil
+      country: VEN
+      share: 1
+      provinces:
+      - Zulia
+      - "Anzo\xE1tegui"
+      - Monagas
+    - resource: oil
+      country: GBR
+      share: 1
+      provinces:
+      - Highlands and Islands
+      - North Eastern
+    - resource: oil
+      country: AZE
+      share: 1
+      provinces: []
+    - resource: oil
+      country: IND
+      share: 0.9
+      provinces:
+      - Gujarat
+      - Assam
+      - Rajasthan
+      - Maharashtra
+    - resource: oil
+      country: ARG
+      share: 0.9
+      provinces:
+      - "Neuqu\xE9n"
+      - Chubut
+      - Santa Cruz
+      - Mendoza
+    - resource: oil
+      country: COL
+      share: 0.8
+      provinces: []
+    - resource: oil
+      country: UZB
+      share: 0.6
+      provinces: []
+    - resource: oil
+      country: ECU
+      share: 0.5
+      provinces: []
+    - resource: oil
+      country: THA
+      share: 0.4
+      provinces: []
+    - resource: oil
+      country: TTO
+      share: 0.4
+      provinces: []
+    - resource: oil
+      country: COG
+      share: 0.3
+      provinces: []
+    - resource: oil
+      country: GUY
+      share: 0.15
+      provinces: []
+    - resource: oil
+      country: VNM
+      share: 0.3
+      provinces: []
+    - resource: oil
+      country: PAK
+      share: 0.3
+      provinces: []
+    - resource: oil
+      country: NLD
+      share: 0.3
+      provinces: []
+    - resource: oil
+      country: UKR
+      share: 0.3
+      provinces: []
+    - resource: oil
+      country: GAB
+      share: 0.2
+      provinces: []
+    - resource: oil
+      country: GNQ
+      share: 0.2
+      provinces: []
+    - resource: oil
+      country: BRN
+      share: 0.2
+      provinces: []
+    - resource: oil
+      country: BHR
+      share: 0.2
+      provinces: []
+    - resource: oil
+      country: ROU
+      share: 0.2
+      provinces: []
+    - resource: oil
+      country: TCD
+      share: 0.1
+      provinces: []
+    - resource: metals
+      country: AUS
+      share: 18
+      provinces:
+      - Western Australia
+      - Queensland
+      - New South Wales
+      - South Australia
+    - resource: metals
+      country: CHN
+      share: 15
+      provinces:
+      - Hebei
+      - Liaoning
+      - Shanxi
+      - Inner Mongolia
+      - Sichuan
+      - Yunnan
+      - Anhui
+    - resource: metals
+      country: BRA
+      share: 11
+      provinces:
+      - Minas Gerais
+      - "Par\xE1"
+      - "Goi\xE1s"
+      - Bahia
+      - Mato Grosso do Sul
+    - resource: metals
+      country: IND
+      share: 7
+      provinces:
+      - Odisha
+      - Chhattisgarh
+      - Jharkhand
+      - Karnataka
+      - Goa
+    - resource: metals
+      country: RUS
+      share: 6
+      provinces:
+      - Kursk
+      - Belgorod
+      - Sverdlovsk
+      - Chelyabinsk
+      - Kemerovo
+      - Krasnoyarsk Krai
+      - Murmansk
+      - Karelia
+    - resource: metals
+      country: CHL
+      share: 5
+      provinces:
+      - Antofagasta
+      - Atacama
+      - "Tarapac\xE1"
+      - Coquimbo
+    - resource: metals
+      country: ZAF
+      share: 4.5
+      provinces:
+      - Northern Cape
+      - Limpopo
+      - North West
+      - Mpumalanga
+    - resource: metals
+      country: USA
+      share: 4
+      provinces:
+      - Minnesota
+      - Michigan
+      - Arizona
+      - Utah
+      - Nevada
+    - resource: metals
+      country: PER
+      share: 3.5
+      provinces:
+      - "\xC1ncash"
+      - Arequipa
+      - Cusco Departament
+      - "Apur\xEDmac"
+      - Moquegua
+      - Cajamarca
+    - resource: metals
+      country: CAN
+      share: 3.5
+      provinces:
+      - Quebec
+      - Newfoundland and Labrador
+      - Ontario
+      - British Columbia
+    - resource: metals
+      country: IDN
+      share: 3
+      provinces:
+      - Papua
+      - Central Sulawesi
+      - Southeast Sulawesi
+      - West Kalimantan
+      - North Maluku
+    - resource: metals
+      country: UKR
+      share: 2.5
+      provinces:
+      - Dnipropetrovsk
+      - Poltava
+      - Zaporizhzhia
+      - Donetsk
+    - resource: metals
+      country: KAZ
+      share: 2.5
+      provinces:
+      - Karaganda
+      - Kostanay
+      - East Kazakhstan
+      - Pavlodar
+    - resource: metals
+      country: COD
+      share: 1.5
+      provinces:
+      - Katanga
+    - resource: metals
+      country: GIN
+      share: 0.8
+      provinces: []
+    - resource: metals
+      country: SWE
+      share: 1.5
+      provinces:
+      - Norrbotten
+      - "V\xE4sterbotten"
+    - resource: metals
+      country: ZMB
+      share: 1
+      provinces: []
+    - resource: metals
+      country: MEX
+      share: 1.5
+      provinces:
+      - Sonora
+      - Zacatecas
+      - Chihuahua
+      - Coahuila
+    - resource: metals
+      country: IRN
+      share: 1.2
+      provinces: []
+    - resource: metals
+      country: TUR
+      share: 0.8
+      provinces: []
+    - resource: metals
+      country: MNG
+      share: 0.5
+      provinces: []
+    - resource: metals
+      country: PHL
+      share: 0.8
+      provinces: []
+    - resource: metals
+      country: POL
+      share: 0.6
+      provinces: []
+    - resource: metals
+      country: MRT
+      share: 0.3
+      provinces: []
+    - resource: metals
+      country: VNM
+      share: 0.5
+      provinces: []
+    - resource: metals
+      country: GHA
+      share: 0.4
+      provinces: []
+    - resource: metals
+      country: BOL
+      share: 0.4
+      provinces: []
+    - resource: metals
+      country: PNG
+      share: 0.4
+      provinces: []
+    - resource: metals
+      country: UZB
+      share: 0.4
+      provinces: []
+    - resource: metals
+      country: ZWE
+      share: 0.4
+      provinces: []
+    - resource: metals
+      country: FIN
+      share: 0.3
+      provinces: []
+    - resource: metals
+      country: MAR
+      share: 0.3
+      provinces: []
+    - resource: metals
+      country: BWA
+      share: 0.3
+      provinces: []
+    - resource: metals
+      country: NAM
+      share: 0.3
+      provinces: []
+    - resource: metals
+      country: TZA
+      share: 0.3
+      provinces: []
+    - resource: metals
+      country: MOZ
+      share: 0.3
+      provinces: []
+    - resource: metals
+      country: VEN
+      share: 0.3
+      provinces: []
+    - resource: metals
+      country: MMR
+      share: 0.3
+      provinces: []
+    - resource: metals
+      country: PRK
+      share: 0.3
+      provinces: []
+    - resource: metals
+      country: JAM
+      share: 0.2
+      provinces: []
+    - resource: metals
+      country: GRC
+      share: 0.2
+      provinces: []
+    - resource: metals
+      country: SRB
+      share: 0.2
+      provinces: []
+    - resource: rare
+      country: CHN
+      share: 58
+      provinces:
+      - Inner Mongolia
+      - Jiangxi
+      - Sichuan
+      - Guangdong
+      - Fujian
+    - resource: rare
+      country: USA
+      share: 10
+      provinces:
+      - California
+      - Nevada
+      - Wyoming
+    - resource: rare
+      country: AUS
+      share: 8
+      provinces:
+      - Western Australia
+      - Northern Territory
+    - resource: rare
+      country: MMR
+      share: 3
+      provinces: []
+    - resource: rare
+      country: COD
+      share: 2
+      provinces:
+      - Katanga
+    - resource: rare
+      country: CHL
+      share: 3
+      provinces:
+      - Antofagasta
+      - Atacama
+    - resource: rare
+      country: IND
+      share: 1.5
+      provinces:
+      - Kerala
+      - Odisha
+      - Tamil Nadu
+      - Andhra Pradesh
+    - resource: rare
+      country: RUS
+      share: 1.5
+      provinces:
+      - Murmansk
+      - Sakha Republic
+    - resource: rare
+      country: VNM
+      share: 1.5
+      provinces: []
+    - resource: rare
+      country: BRA
+      share: 1.2
+      provinces:
+      - "Goi\xE1s"
+      - Minas Gerais
+      - Bahia
+    - resource: rare
+      country: ARG
+      share: 1
+      provinces:
+      - Jujuy
+      - Salta
+      - Catamarca
+    - resource: rare
+      country: THA
+      share: 1
+      provinces: []
+    - resource: rare
+      country: MDG
+      share: 0.4
+      provinces: []
+    - resource: rare
+      country: CAN
+      share: 0.5
+      provinces:
+      - Quebec
+      - Northwest Territories
+      - Saskatchewan
+    - resource: rare
+      country: ZAF
+      share: 0.5
+      provinces: []
+    - resource: rare
+      country: MYS
+      share: 0.5
+      provinces: []
+    - resource: rare
+      country: IDN
+      share: 0.5
+      provinces: []
+    - resource: rare
+      country: KAZ
+      share: 0.3
+      provinces: []
+    - resource: rare
+      country: ZWE
+      share: 0.3
+      provinces: []
+    - resource: rare
+      country: BOL
+      share: 0.2
+      provinces: []
+    - resource: rare
+      country: TZA
+      share: 0.2
+      provinces: []

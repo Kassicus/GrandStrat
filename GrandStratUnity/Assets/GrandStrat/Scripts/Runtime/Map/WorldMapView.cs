@@ -374,6 +374,19 @@ namespace GrandStrat.Map
             overlay.Visible = overlay.Mesh.vertexCount > 0;
         }
 
+        /// <summary>
+        /// Makes a line overlay follow runs of points in map space, each run a line of its own, and
+        /// hides it when there are none. A run may go beyond the map's edge: the next copy shows the rest.
+        /// </summary>
+        public void LinesOverlay(MapOverlay overlay, IReadOnlyList<List<Vector2>> runs)
+        {
+            if (overlay == null || geometry == null) return;
+
+            bool any = runs != null && runs.Count > 0;
+            if (any) MapMeshBuilder.BuildPolylines(runs, overlay.Mesh);
+            overlay.Visible = any && overlay.Mesh.vertexCount > 0;
+        }
+
         /// <summary>Where a province's name goes, in map space: a point well inside it.</summary>
         public Vector2 ProvincePoint(int province)
         {
