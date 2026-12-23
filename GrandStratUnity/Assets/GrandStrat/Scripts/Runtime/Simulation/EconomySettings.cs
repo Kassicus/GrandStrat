@@ -56,5 +56,33 @@ namespace GrandStrat.Simulation
 
         [Tooltip("However long a unit goes unpaid, its readiness never falls below this.")]
         public double lowestReadiness = 0.1;
+
+        [Header("War")]
+        [Tooltip("The share of a month's income a country spends on the upkeep of the army it starts the game with.")]
+        public double standingArmyBudget = 0.5;
+
+        [Tooltip("How far a unit moves in a day through its own country, in kilometres. A move from one province to the next takes the distance between them at this pace, and never less than a day.")]
+        public double marchKmPerDay = 250;
+
+        [Tooltip("The power every province defends itself with, whether or not a unit stands in it. An infantry division is worth 10.")]
+        public double provinceGarrison = 3;
+
+        [Tooltip("How much each point of defence from fortifications adds to what defends a province: 0.25 makes three levels of fortifications worth three quarters as much again.")]
+        public double defencePerPoint = 0.25;
+
+        [Tooltip("The share of a province an attack takes in a day when nothing stands against it. An attack that is only a little the stronger takes far less.")]
+        public double advanceRate = 0.25;
+
+        [Tooltip("The readiness a unit loses in a day of fighting an enemy as strong as its own side. The stronger side loses less and the weaker more.")]
+        public double battleWear = 0.02;
+
+        [Tooltip("A unit whose readiness is below this defends but does not attack.")]
+        public double attackReadiness = 0.3;
+
+        [Tooltip("The share of a unit's men who have to be replaced from the country's manpower when it loses all its readiness in battle.")]
+        public double casualtyShare = 0.3;
+
+        [Tooltip("A country the player doesn't run attacks when its front is this many times as strong as the army units standing just across its line, and holds otherwise. A border nobody stands on is attacked.")]
+        public double aiAttackAdvantage = 1.25;
     }
 }

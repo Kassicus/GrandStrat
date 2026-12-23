@@ -35,6 +35,9 @@ namespace GrandStrat.Simulation
         readonly Research research;
         readonly Infrastructure infrastructure;
         readonly Forces forces;
+        readonly Diplomacy diplomacy;
+        readonly Fronts fronts;
+        readonly WarAi warAi;
 
         // Per country: what it has...
         readonly double[] treasury;
@@ -81,6 +84,9 @@ namespace GrandStrat.Simulation
             research = new Research(this.rules, countries);
             infrastructure = new Infrastructure(this.rules, provinces, territory);
             forces = new Forces(this.rules, provinces, territory, infrastructure, this.settings);
+            diplomacy = new Diplomacy(countries);
+            fronts = new Fronts(provinces, territory, forces, diplomacy, infrastructure, this.settings);
+            warAi = new WarAi(provinces, territory, diplomacy, fronts, this.settings);
 
             UpdateTotals();
             for (int c = 0; c < countries; c++)
@@ -105,6 +111,22 @@ namespace GrandStrat.Simulation
         /// <summary>Every country's military units. Raise one with <see cref="TryRaise"/>, which also takes the money and the men.</summary>
         public Forces Forces => forces;
 
+        /// <summary>Who is at war with whom.</summary>
+        public Diplomacy Diplomacy => diplomacy;
+
+        /// <summary>Every country's front lines, and the fighting along them.</summary>
+        public Fronts Fronts => fronts;
+
+        /// <summary>
+        /// The country a person is playing, or -1. Every other country that finds itself at war
+        /// draws its own fronts and gives its own orders.
+        /// </summary>
+        public int PlayerCountry
+        {
+            get => warAi.Player;
+            set => warAi.Player = value;
+        }
+
         /// <summary>Raised when anything here changes: a month's income arrives, or something is bought, built, researched or raised.</summary>
         public event Action Changed;
 
@@ -116,9 +138,12 @@ namespace GrandStrat.Simulation
 
         public int MonthsPassed { get; private set; }
 
+        public int DaysPassed { get; private set; }
+
         /// <summary>Lets go of the map. Call this when the game this belonged to is over.</summary>
         public void Dispose()
         {
+            fronts.Dispose();
             infrastructure.Dispose();
         }
 
@@ -378,7 +403,109 @@ namespace GrandStrat.Simulation
             return true;
         }
 
+        /// <summary>
+        /// Gives every country the army it had before the game began: as many army units as it has
+        /// room for and can keep on a share of its income, of the best kinds it knows how to raise,
+        /// ready and at full readiness. They cost nothing to raise, and their men are already serving.
+        /// </summary>
+        /// <returns>How many units were mustered.</returns>
+        public int MusterStandingArmies()
+        {
+            UpdateTotals();
+
+            int mustered = 0;
+            for (int c = 0; c < treasury.Length; c++) mustered += MusterFor(c);
+
+            if (mustered > 0) Changed?.Invoke();
+            return mustered;
+        }
+
+        int MusterFor(int country)
+        {
+            // They gather in the most populous province that is the country's own.
+            int home = -1;
+            long most = -1;
+            foreach (int province in territory.ProvincesOf(country))
+            {
+                if (territory.IsOccupied(province) || provinces[province].population <= most) continue;
+                most = provinces[province].population;
+                home = province;
+            }
+
+            if (home < 0) return 0;
+
+            double budget = MonthlyIncomeOf(country) * Math.Max(0, settings.standingArmyBudget) - UpkeepOf(country);
+            int count = 0;
+            while (true)
+            {
+                int slots = (int)Math.Floor(forces.CapacityOf(country, Service.Army) + 1e-9) - forces.CountOf(country, Service.Army);
+                if (slots <= 0) break;
+
+                // The best it could keep if every place were filled alike, or failing that the cheapest it can keep at all.
+                int type = StandingUnit(country, home, budget / slots, strongest: true);
+                if (type < 0) type = StandingUnit(country, home, budget, strongest: false);
+                if (type < 0) break;
+
+                if (forces.Muster(country, home, type) == null) break;
+
+                manpower[country] = Math.Max(0, manpower[country] - rules.units[type].men);
+                budget -= UpkeepOfType(country, type);
+                count++;
+            }
+
+            return count;
+        }
+
+        /// <summary>The army unit a country would muster with so much a month to keep it: the strongest, or the cheapest.</summary>
+        int StandingUnit(int country, int home, double limit, bool strongest)
+        {
+            int best = -1;
+            double bestPower = 0, bestUpkeep = 0;
+            for (int type = 0; type < rules.units.Count; type++)
+            {
+                UnitType unit = rules.units[type];
+                if (unit.service != Service.Army || !research.HasUnlockedUnit(country, type)) continue;
+                if (unit.men > manpower[country] + 1e-6 || forces.Check(country, home, type) != RaiseBlock.None) continue;
+
+                double upkeep = UpkeepOfType(country, type);
+                if (upkeep > limit + 1e-9) continue;
+
+                bool better = best < 0
+                    || (strongest
+                        ? unit.power > bestPower || (unit.power == bestPower && upkeep < bestUpkeep)
+                        : upkeep < bestUpkeep || (upkeep == bestUpkeep && unit.power > bestPower));
+                if (!better) continue;
+
+                best = type;
+                bestPower = unit.power;
+                bestUpkeep = upkeep;
+            }
+
+            return best;
+        }
+
         // ---- Time ----
+
+        /// <summary>
+        /// A day goes by: countries nobody is playing give their fronts their orders, units march,
+        /// fronts fight, and the men lost come out of their countries' manpower.
+        /// </summary>
+        public void AdvanceDay()
+        {
+            warAi.AdvanceDay();
+            fronts.AdvanceDay();
+
+            if (fronts.FoughtToday)
+            {
+                for (int c = 0; c < manpower.Length; c++)
+                {
+                    double lost = fronts.LossesToday(c);
+                    if (lost > 0) manpower[c] = Math.Max(0, manpower[c] - lost);
+                }
+            }
+
+            DaysPassed++;
+        }
 
         /// <summary>
         /// A month goes by: every country banks its income and pays its units, its manpower recovers

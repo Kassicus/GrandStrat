@@ -7,7 +7,8 @@ What is in place so far:
 - **The map** the game will be played on: 242 countries and territories, divided into 3,472 provinces, with 4,471 cities. Click a country, a province or a city to see basic facts about it. Provinces can change hands, and the countries on the map redraw themselves when they do.
 - **A simple economy** on top of it. Every province has people and an output. A calendar runs, each country banks income from the provinces it holds and keeps a pool of manpower, and you can take charge of a country.
 - **Research and infrastructure.** A country researches technologies, and each one unlocks things to build in its provinces: civil ones such as rail networks, data centers and a space center, and military ones such as army bases, naval bases and air bases.
-- **Military units.** A country raises divisions, squadrons and air wings in its provinces. A unit is paid for at the start, takes men from the manpower pool, trains for some months, and then costs upkeep every month. It can be sent on leave, which cuts the upkeep and lets its readiness run down. Units do not move or fight yet.
+- **Military units.** A country raises divisions, squadrons and air wings in its provinces. A unit is paid for at the start, takes men from the manpower pool, trains for some months, and then costs upkeep every month. It can be sent on leave, which cuts the upkeep and lets its readiness run down.
+- **War and front lines.** Every country starts with a standing army. You declare war, draw a front line across your provinces with the mouse, and tell it to hold, to advance, or to advance to a line you draw on the enemy's land. Your army spreads along the line, fights battles day by day, and takes provinces. The countries you don't play man their own borders and attack where nobody stands against them.
 
 ## Running it
 
@@ -22,17 +23,19 @@ Everything you can do has a button on the screen. Nothing needs the keyboard.
 | Part of the screen | What is there |
 | --- | --- |
 | Top bar | The date, **Pause** / **Resume**, and the speeds **1×**, **2×** and **3×**. Beside them is **Choose a country** while you are watching, or the country you play with its treasury and manpower once you have one. Click the country to go to it |
-| Menu, on the left | **Countries**, **Research**, **Build**, **Military** and **Help**. Each opens a window beside the menu, and a second click closes it. The line under each name says how things stand: what is being researched, how many sites are building, how many units you have |
+| Menu, on the left | **Countries**, **Research**, **Build**, **Military**, **War** and **Help**. Each opens a window beside the menu, and a second click closes it. The line under each name says how things stand: what is being researched, how many sites are building, how many units you have, whom you are at war with |
 | Countries window | Every country, in order of economy, people or name, for the whole world or one region. Click a country to see it on the map, and **Play** beside it to take charge of it. **Stop playing** hands it back. The window opens by itself when the game starts |
 | Research window | The technologies, with a **Research** button on each one you can start |
 | Build window | Your provinces, richest first. **Build here** chooses one, and then each building has a **Build** or **Upgrade** button. **Change province** goes back to the list |
 | Military window | Your units, each with **Send on leave** or **Recall**, and **Disband**, which asks you to confirm. With two or more there is **Send all on leave** and **Recall all**. To add one, **Choose a province** and press **Raise** beside a kind of unit. Click a unit's name to go to its province |
+| War window | Your front lines, whom you are at war with, and your neighbours. **Draw a front line** starts one. Each front line has its orders, **Hold**, **Advance** and **Advance to a line**, a **−** and **+** to take units off it or put spare ones on, **Redraw** and **Dissolve**. Click a front line's name to go to it. A neighbour has **Declare war**, which asks you to confirm, and an enemy has **Make peace** |
+| Bar along the top, while you draw | What you are drawing, how many provinces are in it so far, and **Create front line** (or **Move it here**, or **Advance to it**), **Undo** and **Cancel** |
 | Help window | How to start, and every control |
-| Panel, on the right | What you clicked on the map. **Locate** centres the map on it and × closes it. A country has **Play as**; a province has **Build here** and **Raise a unit here** when you can, which open those windows for that province |
-| Notices, under the menu | What has just finished. Click one to go to it |
+| Panel, on the right | What you clicked on the map. **Locate** centres the map on it and × closes it. A country has **Play as**; a province has **Build here** and **Raise a unit here** when you can, which open those windows for that province. Another country, or a province of one, has **Declare war** or **Make peace** |
+| Notices, under the menu | What has just finished, and news from the fighting: provinces taken and lost, units lost, a line reached. Click one to go to it |
 | Bottom right | **−**, **+** and **Whole map** |
 
-Research, Build and Military need a country. Until you have one, each of them says so and offers **Choose a country**.
+Research, Build, Military and War need a country. Until you have one, each of them says so and offers **Choose a country**.
 
 On the map:
 
@@ -45,13 +48,15 @@ On the map:
 | Click a city's dot | Select the province the city is in |
 | Click a country, province or city named in the panel | Jump to it |
 | Click on the sea | Clear the selection |
+| While drawing a line: drag with the left button | Add the provinces you cross to the line. The right and middle buttons still pan |
 
 The keys are shortcuts for the same things:
 
 | Key | Same as |
 | --- | --- |
-| `C` `R` `B` `M` `H` | Countries, Research, Build, Military and Help in the menu. Each menu button shows its key |
-| `Esc` | Close the open window. With none open, clear the selection |
+| `C` `R` `B` `M` `X` `H` | Countries, Research, Build, Military, War and Help in the menu. Each menu button shows its key |
+| `Esc` | Close the open window. With none open, clear the selection. While drawing a line, give it up |
+| `Enter` | While drawing a line, finish it |
 | `Space` | Pause / Resume. The game starts paused |
 | `1` `2` `3` | The speeds: 2, 8 or 30 days a second |
 | `=` and `-` | Zoom in and out |
@@ -147,7 +152,7 @@ Buildings are how a province is developed. They are bought from the treasury in 
 | Missile battery | Rocketry | +2 defence | 1 | $2.5B | 12 |
 | Carrier dock | Carrier Aviation, a coast | +6 naval capacity, +2 air capacity | 1 | $8B | 30 |
 
-Output, manpower, research and build speed take effect today, and capacity is the room a country has for units. **Defence is recorded but does nothing yet**: it is what a province will be fought over with.
+Output, manpower, research and build speed take effect today, and capacity is the room a country has for units. **Defence** makes a province harder to take: each point adds a quarter to what defends it, so three levels of fortifications make its defenders worth three quarters as much again.
 
 The technologies, buildings and units are data, in `Settings/GameRules.asset`. Select it to change a cost, add a building, a technology or a kind of unit. The asset checks itself and warns in the Console about anything that does not add up, such as a building that needs a technology that is not there. **Reset to the game's own rules** in its context menu puts back the lists in this file.
 
@@ -178,13 +183,79 @@ Equipment costs the same everywhere. Men do not: a soldier is paid three times t
 | Disbanding | The men go back to the manpower pool. The money does not come back. | |
 | Manpower | Men under arms count against the pool's limit, so they are not replaced while they serve. | |
 
-Units stay where they were raised. They do not move, fight or change hands with the land yet. Only the country you play raises them, so the others have none.
+Every country starts the game with a standing army: as many army units as it has room for and can keep on half its income, of the best kinds it knows how to raise. France starts with four armoured divisions, Belgium with four mechanised ones, and Luxembourg with none. They gather in the country's most populous province. After that, only the country you play raises units.
 
-On the map, a small count ("3 units") by a province's name shows where units are, or by a country's name when you are zoomed out. A dark one means nothing there is ready to fight: everything is in training or on leave.
+A unit stays where it was raised until it is put on a front line, described next.
 
-### In code
+On the map, a small count ("3 units") by a province's name shows where units are, or by a country's name when you are zoomed out. A dark one means nothing there is ready to fight: everything is in training or on leave. One edged in red is in a battle. The map shows your own units, those of the countries you are at war with, and those of the country you have selected. While you are only watching, it shows the units of every country at war.
 
-`GameSession` (on the `Game` object) owns the calendar and the economy, and knows which country the player has taken. `WorldEconomy`, `Research`, `Infrastructure` and `Forces` are plain C# with no Unity dependencies beyond the map data, so the rules are covered by unit tests.
+## War and front lines
+
+War is run from the War window. Only you declare wars. The countries you don't play never start one, with you or with each other, and always accept peace. Peace leaves every province with whoever holds it.
+
+### Drawing a front line
+
+1. Press **Draw a front line**. The windows make way for a bar along the top, and the map is yours to draw on.
+2. Hold the left mouse button and drag across your own provinces. Every province you cross joins the line and lights up. If you move fast and skip one, the gap is filled in along the shortest way through your land. You can lift the button and drag again to add more.
+3. **Undo** takes back the last drag. **Cancel** gives the line up.
+4. Press **Create front line**. Your spare army units go to it at once.
+
+A front line is a set of your provinces. It takes its name from the province in the middle of it. A country can have as many as it likes.
+
+| Rule | How it works | Setting |
+| --- | --- | --- |
+| Who holds a line | Army units only. Naval squadrons and air wings take no part yet. A unit is on one front line or on none. | |
+| Places on the line | The units spread out along it, more of them where more enemy provinces touch it. | |
+| Marching | A unit walks to its place through its own country, 250 km a day, and never takes less than a day from one province to the next. It does not attack until it is there. | `marchKmPerDay` |
+| A lost province | Comes off the line, and the line falls back to the provinces behind it. A line with no land left is dissolved. | |
+
+### Orders
+
+| Order | What the front line does |
+| --- | --- |
+| **Hold** | Attacks nothing. Its units defend the provinces they stand in. |
+| **Advance** | Attacks every enemy province beside it, for as long as there is one. The line moves forward with the border as provinces fall. |
+| **Advance to a line** | You draw the line to reach, across the enemy's provinces, the same way you drew the front. The front attacks only what brings it nearer to that line, and goes over to holding once it has all of it. If it can get no nearer, it holds where it stands and tells you. This order needs a war. |
+
+**Redraw** moves a front line to other provinces of yours and keeps its units. **Dissolve** breaks it up and leaves the units where they stand.
+
+### Battles
+
+A battle is fought over one province, a day at a time, between the units attacking it and what defends it.
+
+| Rule | How it works | Setting |
+| --- | --- | --- |
+| Attack | The power of every unit attacking the province that day. A unit attacks one province beside its own. | |
+| Defence | The power of the holder's army units standing in the province, plus 3 for the province itself, raised by a quarter for each point of defence its fortifications give. | `provinceGarrison`, `defencePerPoint` |
+| Ground | Each day the attack takes a share of the province: a quarter of it with nothing against it, nothing at all when the two sides are even, and less than nothing when the defence is the stronger. At a whole province, it falls. Ground that is not attacked for a day is won back at the same rate. | `advanceRate` |
+| Wear | A day against an equal enemy costs every unit in the battle 2 points of readiness. The stronger side loses less and the weaker more. | `battleWear` |
+| Too worn to attack | A unit under 30% readiness defends but does not attack. Readiness comes back month by month, as it always has. | `attackReadiness` |
+| Men | Readiness lost in battle is men lost: 30% of a unit's men for the whole of its readiness. They come out of the country's manpower. | `casualtyShare` |
+| A province falls | It goes to the country that brought the most power. That country's strongest unit there moves in, and the province joins its front line. | |
+| Its defenders | Fall back to a province beside it that their country still holds. With nowhere to go, they are lost. | |
+| A country with no land left | Is beaten: its units and front lines are gone, and its wars are over. If it was yours, you go back to watching. A country that holds nothing cannot be taken over. | |
+
+Occupied land pays half and gives no manpower, as under The economy above.
+
+### The other countries
+
+A country you don't play, once it is at war, keeps one front line along the whole of its border with its enemies and puts every army unit it has on it. Once a week it decides: it attacks when its front is at least 1.25 times as strong as the army units standing just across its line, and holds when it isn't. So a border you leave empty is walked into, however large your army is elsewhere, and a line you hold with enough on it is left alone.
+
+If you stop playing a country, the front lines you drew for it are broken up and it runs its war this way from then on.
+
+### On the map
+
+| What you see | What it is |
+| --- | --- |
+| A red border | The border between you and a country you are at war with. While you are only watching, every border at war |
+| A pale band with a pale edge, and a name | One of your front lines. Pointing at it in the War window picks it out |
+| A blue band | The provinces a front line has been told to advance to |
+| A red wash on a province | A battle is being fought over it |
+| White | The line you are drawing |
+
+## In code
+
+`GameSession` (on the `Game` object) owns the calendar and the economy, and knows which country the player has taken. `WorldEconomy`, `Research`, `Infrastructure`, `Forces`, `Diplomacy`, `Fronts` and `WarAi` are plain C# with no Unity dependencies beyond the map data, so the rules are covered by unit tests.
 
 ```csharp
 GameSession session = ...;
@@ -224,11 +295,28 @@ double room = forces.CapacityOf(france, Service.Navy);        // from naval base
 double left = economy.MonthlyBalanceOf(france);               // income less upkeep
 double paid = economy.PaidShareOf(france);                    // 1 unless last month's upkeep was more than the treasury held
 
-// What a province will be fought over with.
-double defence = economy.Infrastructure.EffectOfProvince(EffectKind.Defence, province);
+// War, for the country the player has taken.
+int belgium = map.Data.IndexOf("BEL");
+session.DeclareWar(belgium);
+
+int[] line = { map.Data.IndexOfProvince("FRA-5263"), map.Data.IndexOfProvince("FRA-5268") };   // Aisne and Ardennes: provinces of yours
+Front front = session.DrawFront(line);                         // spare army units go to it
+session.SetFrontOrder(front, FrontOrder.Advance);
+session.SetFrontOrder(front, FrontOrder.AdvanceToLine, new[] { map.Data.IndexOfProvince("BEL-3476") });   // Namur
+session.RemoveUnitFrom(front);
+session.AddIdleUnitsTo(front);
+session.RedrawFront(front, line);
+session.DissolveFront(front);
+session.MakePeace(belgium);
+
+Fronts fronts = economy.Fronts;
+double ours = fronts.PowerOf(front), theirs = fronts.EnemyPowerFacing(front);
+double holds = fronts.DefenceOf(province);                     // what an attack on the province has to beat
+double taken = fronts.ProgressOf(province);                    // 0 to 1: how much of it an attack has taken
+bool atWar = economy.Diplomacy.AtWar(france, belgium);
 ```
 
-`GameClock.DayPassed` and `MonthPassed` are the hooks for anything else that should happen on the calendar. `GameSession.Changed` is raised whenever a figure a display might show has changed, `ResearchCompleted`, `BuildingCompleted` and `UnitReady` when something is finished, and `UpkeepShort` in the month a country first fails to pay its units in full.
+`GameClock.DayPassed` and `MonthPassed` are the hooks for anything else that should happen on the calendar. `GameSession.Changed` is raised whenever a figure a display might show has changed, `ResearchCompleted`, `BuildingCompleted` and `UnitReady` when something is finished, and `UpkeepShort` in the month a country first fails to pay its units in full. From the fighting come `WarDeclared`, `PeaceMade`, `ProvinceTaken`, `UnitLost`, `LineReached`, `FrontStalled` and `CountryDefeated`.
 
 ## How it is put together
 
@@ -236,8 +324,8 @@ Everything for the game lives in `GrandStratUnity/Assets/GrandStrat/`.
 
 | Folder | Contents |
 | --- | --- |
-| `Scripts/Runtime/Map/` | Map data, who holds which province, drawing, picking, the camera and input |
-| `Scripts/Runtime/Simulation/` | The calendar, the economy, research, infrastructure, military units and the game in progress |
+| `Scripts/Runtime/Map/` | Map data, who holds which province, drawing, picking, the camera and input, and what the war draws on the map |
+| `Scripts/Runtime/Simulation/` | The calendar, the economy, research, infrastructure, military units, who is at war with whom, front lines and battles, the countries nobody plays, and the game in progress |
 | `Scripts/Runtime/Simulation/Rules/` | What a technology, a building and a kind of unit are, and the ones the game comes with |
 | `Scripts/Runtime/Geometry/` | Polygon triangulation |
 | `Scripts/Editor/` | The importer that bakes the map, the scene builder, and the check on how dense the Game view's pixels are, which keeps the display the same size in the Editor as in a build |
@@ -276,6 +364,7 @@ The map recolours the province and moves the border, and the province's panel sh
 
 - **GrandStrat > World Map > Rebuild Map Data** bakes the map again from the files in `GrandStratUnity/SourceData/`.
 - **GrandStrat > World Map > Create Map Scene** builds `WorldMap.unity` again from scratch.
+- **GrandStrat > World Map > Add Front Lines To Open Scene** adds what draws front lines to a map scene made before there were any.
 - **GrandStrat > Rules > Create Game Rules Asset** makes `GameRules.asset` if it is missing. An asset that is already there is left alone, except that one made before there were units is given the game's own.
 
 ### Tests

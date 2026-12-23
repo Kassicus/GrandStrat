@@ -102,9 +102,12 @@ namespace GrandStrat.EditorTools
             var sessionObject = new GameObject("Game");
             var session = sessionObject.AddComponent<GameSession>();
             session.Configure(map, EnsureRules());
-            hud.Configure(map, cameraController, input, session);
 
-            foreach (Object changed in new Object[] { map, camera, cameraController, document, hud, input, session })
+            var frontView = mapObject.AddComponent<FrontMapView>();
+            frontView.Configure(map, session);
+            hud.Configure(map, cameraController, input, session, frontView);
+
+            foreach (Object changed in new Object[] { map, camera, cameraController, document, hud, input, session, frontView })
             {
                 EditorUtility.SetDirty(changed);
             }
@@ -125,6 +128,42 @@ namespace GrandStrat.EditorTools
             AssetDatabase.SaveAssets();
             return $"Created {ScenePath} with {data.Count} countries, {data.provinces.Count} provinces and {data.cities.Count} cities, " +
                    "and made it the first scene in the build.";
+        }
+
+        /// <summary>
+        /// Gives the open scene what draws wars and front lines on the map, if it has a map, a game
+        /// and a HUD but was made before there were any. Nothing else in the scene is touched, and
+        /// the scene is left for whoever asked to save.
+        /// </summary>
+        /// <returns>What was done, in a sentence.</returns>
+        [MenuItem("GrandStrat/World Map/Add Front Lines To Open Scene", priority = 21)]
+        public static string AddFrontView()
+        {
+            var map = Object.FindAnyObjectByType<WorldMapView>();
+            var session = Object.FindAnyObjectByType<GameSession>();
+            var hud = Object.FindAnyObjectByType<MapHud>();
+            if (map == null || session == null || hud == null) return "The open scene has no map, game or HUD to add front lines to.";
+
+            var frontView = map.GetComponent<FrontMapView>();
+            bool added = frontView == null;
+            if (added) frontView = Undo.AddComponent<FrontMapView>(map.gameObject);
+
+            Undo.RecordObjects(new Object[] { frontView, hud }, "Add front lines");
+            frontView.Configure(map, session);
+
+            var serializedHud = new SerializedObject(hud);
+            serializedHud.FindProperty("frontView").objectReferenceValue = frontView;
+            serializedHud.ApplyModifiedProperties();
+
+            EditorUtility.SetDirty(frontView);
+            EditorUtility.SetDirty(hud);
+            EditorSceneManager.MarkSceneDirty(map.gameObject.scene);
+
+            string message = added
+                ? $"Added front lines to '{map.gameObject.scene.name}'. Save the scene to keep them."
+                : $"'{map.gameObject.scene.name}' already draws front lines; its references were set again.";
+            Debug.Log(message);
+            return message;
         }
 
         /// <summary>

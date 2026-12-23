@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GrandStrat.Map;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -8,7 +9,8 @@ namespace GrandStrat.Simulation
     /// <summary>
     /// The game in progress: the calendar, the economy that runs on it, and which country the player
     /// has taken. Until the player takes one they are an observer, and every country simply banks its
-    /// income and saves its research. Only the player builds, researches and raises units.
+    /// income and saves its research. Only the player builds, researches, raises units and declares
+    /// war. A country the player goes to war with fights back on its own.
     /// </summary>
     [DefaultExecutionOrder(-50)] // before the HUD, so it shows this frame's figures
     [DisallowMultipleComponent]
@@ -29,6 +31,10 @@ namespace GrandStrat.Simulation
         [SerializeField] EconomySettings economy = new EconomySettings();
         [Tooltip("What can be researched, built and raised. The game's own rules are used when this is empty.")]
         [SerializeField] GameRules rules;
+
+        [Header("War")]
+        [Tooltip("Gives every country the army it would have had before the game began. Without it only the player has units.")]
+        [SerializeField] bool standingArmies = true;
 
         /// <summary>The calendar. Null until the component is enabled in a running game.</summary>
         public GameClock Clock { get; private set; }
@@ -56,18 +62,50 @@ namespace GrandStrat.Simulation
         /// <summary>Raised with a country in the month it first can't pay its units in full.</summary>
         public event Action<int> UpkeepShort;
 
+        /// <summary>Raised when a war begins: the country that declared it, then the one it was declared on.</summary>
+        public event Action<int, int> WarDeclared;
+
+        /// <summary>Raised when two countries make peace.</summary>
+        public event Action<int, int> PeaceMade;
+
+        /// <summary>Raised when a province is taken in battle: the province, who held it, who holds it now, and the front that took it.</summary>
+        public event Action<int, int, int, Front> ProvinceTaken;
+
+        /// <summary>Raised with a unit that was destroyed when its province fell, and that province.</summary>
+        public event Action<MilitaryUnit, int> UnitLost;
+
+        /// <summary>Raised with a front that was advancing to a line when the whole line is its country's.</summary>
+        public event Action<Front> LineReached;
+
+        /// <summary>Raised with a front that was advancing to a line when it can get no nearer to it.</summary>
+        public event Action<Front> FrontStalled;
+
+        /// <summary>Raised when a country loses its last province: the country, and who took it.</summary>
+        public event Action<int, int> CountryDefeated;
+
         public void Configure(WorldMapView mapView, GameRules gameRules = null)
         {
             map = mapView;
             rules = gameRules;
         }
 
-        /// <summary>Puts the player in charge of a country. Returns false if there is no such country.</summary>
-        public bool PlayAs(int country)
+        /// <summary>
+        /// Whether a country can be taken over: there is such a country, and it still holds land.
+        /// One that has lost its last province in a war is gone.
+        /// </summary>
+        public bool CanPlay(int country)
         {
             if (map == null || map.Data == null || country < 0 || country >= map.Data.Count) return false;
+            return Economy == null || Economy.Territory.ProvincesOf(country).Count > 0;
+        }
+
+        /// <summary>Puts the player in charge of a country. Returns false if it cannot be played.</summary>
+        public bool PlayAs(int country)
+        {
+            if (!CanPlay(country)) return false;
 
             PlayerCountry = country;
+            if (Economy != null) Economy.PlayerCountry = country;
             Changed?.Invoke();
             return true;
         }
@@ -78,6 +116,7 @@ namespace GrandStrat.Simulation
             if (PlayerCountry < 0) return;
 
             PlayerCountry = -1;
+            if (Economy != null) Economy.PlayerCountry = -1;
             Changed?.Invoke();
         }
 
@@ -131,6 +170,119 @@ namespace GrandStrat.Simulation
 
         bool IsPlayers(MilitaryUnit unit) => Economy != null && HasPlayer && unit != null && unit.Country == PlayerCountry;
 
+        // ---- War ----
+
+        /// <summary>Whether the player's country is at war with a country.</summary>
+        public bool AtWarWith(int country) => Economy != null && HasPlayer && Economy.Diplomacy.AtWar(PlayerCountry, country);
+
+        /// <summary>Has the player's country declare war on another that still holds land.</summary>
+        public bool DeclareWar(int country)
+        {
+            if (Economy == null || !HasPlayer || country < 0 || country >= Economy.Territory.CountryCount) return false;
+            if (Economy.Territory.ProvincesOf(country).Count == 0) return false;
+            return Economy.Diplomacy.DeclareWar(PlayerCountry, country);
+        }
+
+        /// <summary>Ends the player's war with a country. Everybody keeps what they hold.</summary>
+        public bool MakePeace(int country)
+        {
+            return Economy != null && HasPlayer && Economy.Diplomacy.MakePeace(PlayerCountry, country);
+        }
+
+        /// <summary>
+        /// Makes a front for the player along a line of provinces, and sends every army unit that is
+        /// ready and on no front to it.
+        /// </summary>
+        /// <returns>The new front, or null if none of the line is the player's land.</returns>
+        public Front DrawFront(IReadOnlyList<int> line)
+        {
+            if (Economy == null || !HasPlayer) return null;
+
+            Front front = Economy.Fronts.Create(PlayerCountry, line);
+            if (front == null) return null;
+
+            Economy.Fronts.AssignIdle(front);
+            Changed?.Invoke();
+            return front;
+        }
+
+        /// <summary>Moves one of the player's fronts to a new line.</summary>
+        public bool RedrawFront(Front front, IReadOnlyList<int> line)
+        {
+            return IsPlayers(front) && Told(Economy.Fronts.Redraw(front, line));
+        }
+
+        /// <summary>Breaks up one of the player's fronts. Its units stay where they are.</summary>
+        public bool DissolveFront(Front front)
+        {
+            return IsPlayers(front) && Told(Economy.Fronts.Dissolve(front));
+        }
+
+        /// <summary>Tells one of the player's fronts to hold, to advance, or to advance to a line of provinces.</summary>
+        public bool SetFrontOrder(Front front, FrontOrder order, IReadOnlyList<int> objective = null)
+        {
+            return IsPlayers(front) && Told(Economy.Fronts.SetOrder(front, order, objective));
+        }
+
+        /// <summary>Sends every army unit of the player's that is ready and on no front to this one.</summary>
+        public int AddIdleUnitsTo(Front front)
+        {
+            if (!IsPlayers(front)) return 0;
+
+            int added = Economy.Fronts.AssignIdle(front);
+            if (added > 0) Changed?.Invoke();
+            return added;
+        }
+
+        /// <summary>Sends one more unit to a front: the first of the player's army units that is ready and on no front.</summary>
+        public bool AddUnitTo(Front front)
+        {
+            if (!IsPlayers(front)) return false;
+
+            foreach (MilitaryUnit unit in Economy.Forces.Units)
+            {
+                if (unit.Country == PlayerCountry && unit.Front == null && Economy.Fronts.Assign(unit, front)) return Told(true);
+            }
+
+            return false;
+        }
+
+        /// <summary>Takes a unit off a front: one that isn't fighting, if there is one. It stays where it stands.</summary>
+        public bool RemoveUnitFrom(Front front)
+        {
+            if (!IsPlayers(front) || front.Units.Count == 0) return false;
+
+            MilitaryUnit pick = null;
+            foreach (MilitaryUnit unit in front.Units)
+            {
+                if (pick == null || (pick.Fighting && !unit.Fighting) || (pick.Fighting == unit.Fighting && unit.Id > pick.Id)) pick = unit;
+            }
+
+            return Told(Economy.Fronts.Assign(pick, null));
+        }
+
+        /// <summary>How many of the player's army units are ready and on no front.</summary>
+        public int IdleArmyUnits()
+        {
+            if (Economy == null || !HasPlayer) return 0;
+
+            int idle = 0;
+            foreach (MilitaryUnit unit in Economy.Forces.Units)
+            {
+                if (unit.Country == PlayerCountry && unit.Front == null && unit.Status == UnitStatus.Active && Economy.Forces.IsArmy(unit)) idle++;
+            }
+
+            return idle;
+        }
+
+        bool IsPlayers(Front front) => Economy != null && HasPlayer && front != null && !front.IsDissolved && front.Country == PlayerCountry;
+
+        bool Told(bool done)
+        {
+            if (done) Changed?.Invoke();
+            return done;
+        }
+
         void OnEnable()
         {
             Clock = new GameClock(StartDate(), Speeds());
@@ -173,7 +325,16 @@ namespace GrandStrat.Simulation
             Economy.Infrastructure.Completed += OnBuildingCompleted;
             Economy.Forces.Ready += OnUnitReady;
             Economy.UpkeepShort += OnUpkeepShort;
+            Economy.Diplomacy.WarDeclared += OnWarDeclared;
+            Economy.Diplomacy.PeaceMade += OnPeaceMade;
+            Economy.Fronts.ProvinceTaken += OnProvinceTaken;
+            Economy.Fronts.UnitLost += OnUnitLost;
+            Economy.Fronts.LineReached += OnLineReached;
+            Economy.Fronts.Stalled += OnFrontStalled;
+            Economy.Fronts.CountryDefeated += OnCountryDefeated;
             if (PlayerCountry >= map.Data.Count) PlayerCountry = -1;
+            Economy.PlayerCountry = PlayerCountry;
+            if (standingArmies) Economy.MusterStandingArmies();
             Changed?.Invoke();
         }
 
@@ -186,6 +347,13 @@ namespace GrandStrat.Simulation
             Economy.Infrastructure.Completed -= OnBuildingCompleted;
             Economy.Forces.Ready -= OnUnitReady;
             Economy.UpkeepShort -= OnUpkeepShort;
+            Economy.Diplomacy.WarDeclared -= OnWarDeclared;
+            Economy.Diplomacy.PeaceMade -= OnPeaceMade;
+            Economy.Fronts.ProvinceTaken -= OnProvinceTaken;
+            Economy.Fronts.UnitLost -= OnUnitLost;
+            Economy.Fronts.LineReached -= OnLineReached;
+            Economy.Fronts.Stalled -= OnFrontStalled;
+            Economy.Fronts.CountryDefeated -= OnCountryDefeated;
             Economy.Dispose();
             Economy = null;
         }
@@ -203,6 +371,7 @@ namespace GrandStrat.Simulation
 
         void OnDayPassed(DateTime date)
         {
+            Economy?.AdvanceDay();
             Changed?.Invoke();
         }
 
@@ -239,6 +408,47 @@ namespace GrandStrat.Simulation
         void OnOwnerChanged(int province, int previous, int current)
         {
             Changed?.Invoke();
+        }
+
+        void OnWarDeclared(int attacker, int defender)
+        {
+            WarDeclared?.Invoke(attacker, defender);
+            Changed?.Invoke();
+        }
+
+        void OnPeaceMade(int a, int b)
+        {
+            PeaceMade?.Invoke(a, b);
+            Changed?.Invoke();
+        }
+
+        void OnProvinceTaken(int province, int from, int to, Front front)
+        {
+            ProvinceTaken?.Invoke(province, from, to, front);
+        }
+
+        void OnUnitLost(MilitaryUnit unit, int province)
+        {
+            UnitLost?.Invoke(unit, province);
+        }
+
+        void OnLineReached(Front front)
+        {
+            LineReached?.Invoke(front);
+        }
+
+        void OnFrontStalled(Front front)
+        {
+            FrontStalled?.Invoke(front);
+        }
+
+        void OnCountryDefeated(int country, int by)
+        {
+            CountryDefeated?.Invoke(country, by);
+
+            // A player whose country is gone goes back to watching.
+            if (country == PlayerCountry) StopPlaying();
+            else Changed?.Invoke();
         }
 
         DateTime StartDate()

@@ -86,6 +86,13 @@
                             </ui:VisualElement>
                             <ui:Label text="M" class="keycap" picking-mode="Ignore" />
                         </ui:Button>
+                        <ui:Button name="warMenuButton" class="rail__item">
+                            <ui:VisualElement class="rail__text" picking-mode="Ignore">
+                                <ui:Label text="War" class="rail__label" picking-mode="Ignore" />
+                                <ui:Label name="warMenuNote" class="rail__note" picking-mode="Ignore" />
+                            </ui:VisualElement>
+                            <ui:Label text="X" class="keycap" picking-mode="Ignore" />
+                        </ui:Button>
                         <ui:Button name="helpMenuButton" class="rail__item">
                             <ui:VisualElement class="rail__text" picking-mode="Ignore">
                                 <ui:Label text="Help" class="rail__label" picking-mode="Ignore" />
@@ -251,6 +258,60 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
 
+                    <ui:VisualElement name="warWindow" class="window hidden">
+                        <ui:VisualElement class="window__header">
+                            <ui:VisualElement class="window__heading">
+                                <ui:Label text="War" class="window__title" />
+                                <ui:Label name="warSummary" class="window__subtitle" />
+                            </ui:VisualElement>
+                            <ui:Button name="warCloseButton" text="×" class="button button--quiet button--close" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="warGate" class="window__gate hidden">
+                            <ui:Label text="Wars are fought by the country you play. Take a country and you can declare war, draw front lines across your provinces and tell them to hold or advance." class="window__gate-text" />
+                            <ui:Button text="Choose a country" class="button button--primary gate-button" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="warContent" class="window__content">
+                            <ui:VisualElement class="window__status">
+                                <ui:Label name="warStatus" class="window__status-text" />
+                            </ui:VisualElement>
+                            <ui:ScrollView class="window__scroll" horizontal-scroller-visibility="Hidden">
+                                <ui:VisualElement class="window__columns">
+                                    <ui:VisualElement class="window__column">
+                                        <ui:VisualElement class="window__column-heading">
+                                            <ui:Label name="frontsTitle" text="Front lines" class="section__title" />
+                                            <ui:Button name="drawFrontButton" text="Draw a front line" class="button button--small button--primary" />
+                                        </ui:VisualElement>
+                                        <ui:Label name="frontsNone" text="You have no front lines. Press Draw a front line, then drag across the provinces of yours that should be held. Your army units spread out along it, and it can be told to hold or to advance." class="window__hint hidden" />
+                                        <ui:VisualElement name="frontList" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="window__column window__column--second">
+                                        <ui:Label name="enemiesTitle" text="At war with" class="section__title" />
+                                        <ui:Label name="enemiesNone" text="Nobody. You are at peace." class="window__hint hidden" />
+                                        <ui:VisualElement name="enemyList" />
+                                        <ui:Label text="Your neighbours" class="section__title section__title--next" />
+                                        <ui:Label name="neighboursNone" text="No country at peace with you shares a land border with yours. To go to war with one further off, select it on the map." class="window__hint hidden" />
+                                        <ui:VisualElement name="neighbourList" />
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                            </ui:ScrollView>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="drawBar" class="draw-bar hidden">
+                        <ui:VisualElement class="draw-bar__words">
+                            <ui:Label name="drawTitle" class="draw-bar__title" />
+                            <ui:Label name="drawHint" class="draw-bar__hint" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="draw-bar__side">
+                            <ui:Label name="drawCount" class="draw-bar__count" />
+                            <ui:VisualElement class="draw-bar__buttons">
+                                <ui:Button name="drawDoneButton" text="Create front line" class="button button--primary" />
+                                <ui:Button name="drawUndoButton" text="Undo" class="button button--quiet" />
+                                <ui:Button name="drawCancelButton" text="Cancel" class="button button--quiet" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
                     <ui:VisualElement name="helpWindow" class="window window--narrow hidden">
                         <ui:VisualElement class="window__header">
                             <ui:VisualElement class="window__heading">
@@ -282,6 +343,14 @@
                                     <ui:VisualElement class="help-row">
                                         <ui:Label text="5" class="help-row__step" />
                                         <ui:Label text="Open Military to raise units. Send them on leave to cut their upkeep, at the cost of readiness." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:Label text="6" class="help-row__step" />
+                                        <ui:Label text="Open War and press Draw a front line, then drag across your own provinces. Your army units spread out along the line." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:Label text="7" class="help-row__step" />
+                                        <ui:Label text="Declare war on a neighbour in War, then tell each front line to hold, to advance, or to advance to a line you draw across enemy land." class="help-row__text" />
                                     </ui:VisualElement>
 
                                     <ui:Label text="Mouse" class="section__title section__title--next" />
@@ -325,6 +394,10 @@
                                         <ui:Label text="Military." class="help-row__text" />
                                     </ui:VisualElement>
                                     <ui:VisualElement class="help-row">
+                                        <ui:VisualElement class="help-row__keys"><ui:Label text="X" class="keycap" /></ui:VisualElement>
+                                        <ui:Label text="War." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
                                         <ui:VisualElement class="help-row__keys"><ui:Label text="H" class="keycap" /></ui:VisualElement>
                                         <ui:Label text="This help." class="help-row__text" />
                                     </ui:VisualElement>
@@ -335,6 +408,10 @@
                                     <ui:VisualElement class="help-row">
                                         <ui:VisualElement class="help-row__keys"><ui:Label text="Esc" class="keycap" /></ui:VisualElement>
                                         <ui:Label text="Close the open window, or clear the selection." class="help-row__text" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="help-row">
+                                        <ui:VisualElement class="help-row__keys"><ui:Label text="Enter" class="keycap" /></ui:VisualElement>
+                                        <ui:Label text="Finish a line you are drawing. Esc gives it up." class="help-row__text" />
                                     </ui:VisualElement>
                                     <ui:VisualElement class="help-row">
                                         <ui:VisualElement class="help-row__keys"><ui:Label text="W" class="keycap" /><ui:Label text="A" class="keycap" /><ui:Label text="S" class="keycap" /><ui:Label text="D" class="keycap" /></ui:VisualElement>
@@ -371,6 +448,7 @@
                         <ui:Button name="playButton" class="button button--primary info-panel__action hidden" />
                         <ui:Button name="buildButton" text="Build here" class="button info-panel__action hidden" />
                         <ui:Button name="raiseButton" text="Raise a unit here" class="button info-panel__action hidden" />
+                        <ui:Button name="warButton" class="button info-panel__action hidden" />
                     </ui:VisualElement>
 
                     <ui:ScrollView name="panelScroll" class="info-panel__scroll" horizontal-scroller-visibility="Hidden">

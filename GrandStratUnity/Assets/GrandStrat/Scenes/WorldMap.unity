@@ -150,6 +150,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GrandStrat.Runtime::GrandStrat.UI.MapHud
   session: {fileID: 2006838695}
+  hudSize: 1
+  frontView: {fileID: 1631064664}
   map: {fileID: 1631064662}
   cameraController: {fileID: 1902642909}
   input: {fileID: 1631064661}
@@ -213,6 +215,7 @@ GameObject:
   - component: {fileID: 1631064663}
   - component: {fileID: 1631064662}
   - component: {fileID: 1631064661}
+  - component: {fileID: 1631064664}
   m_Layer: 0
   m_Name: World Map
   m_TagString: Untagged
@@ -238,6 +241,7 @@ MonoBehaviour:
   clickTolerance: 5
   keyboardZoomSpeed: 6
   cityReach: 9
+  paintStep: 6
 --- !u!114 &1631064662
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -269,6 +273,33 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1631064664
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1631064660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2dd947701b1c740c890bb7c321022296, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GrandStrat.Runtime::GrandStrat.Map.FrontMapView
+  map: {fileID: 1631064662}
+  session: {fileID: 2006838695}
+  warBorderColor: {r: 0.8862745, g: 0.29411766, b: 0.22745098, a: 1}
+  warBorderWidth: 4.4
+  contestedTint: {r: 0.89, g: 0.22, b: 0.16, a: 0.34}
+  frontTint: {r: 1, g: 0.93, b: 0.62, a: 0.26}
+  focusTint: {r: 1, g: 0.96, b: 0.76, a: 0.3}
+  frontLineColor: {r: 1, g: 0.9411765, b: 0.7058824, a: 1}
+  frontLineWidth: 2.6
+  objectiveTint: {r: 0.52, g: 0.8, b: 1, a: 0.24}
+  objectiveLineColor: {r: 0.6117647, g: 0.84705883, b: 1, a: 1}
+  objectiveLineWidth: 2.2
+  previewTint: {r: 1, g: 1, b: 1, a: 0.36}
+  previewLineColor: {r: 1, g: 1, b: 1, a: 1}
+  previewLineWidth: 2.8
 --- !u!1 &1902642908
 GameObject:
   m_ObjectHideFlags: 0
@@ -472,7 +503,24 @@ MonoBehaviour:
     researchPerRootBillion: 0.5
     researchBankMonths: 12
     headStartMonths: 36
+    soldierPay: 3
+    armyCapacity: 4
+    leaveUpkeep: 0.3
+    leaveReadiness: 0.25
+    readinessGain: 0.1
+    readinessLoss: 0.15
+    lowestReadiness: 0.1
+    standingArmyBudget: 0.5
+    marchKmPerDay: 250
+    provinceGarrison: 3
+    defencePerPoint: 0.25
+    advanceRate: 0.25
+    battleWear: 0.02
+    attackReadiness: 0.3
+    casualtyShare: 0.3
+    aiAttackAdvantage: 1.25
   rules: {fileID: 11400000, guid: 3e383b37272bd45c29ab905d7cd49145, type: 2}
+  standingArmies: 1
 --- !u!4 &2006838696
 Transform:
   m_ObjectHideFlags: 0

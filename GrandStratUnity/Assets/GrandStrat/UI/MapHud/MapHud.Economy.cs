@@ -104,6 +104,7 @@ namespace GrandStrat.UI
             economyDirty = false;
             ShowClock();
             ShowPlayer();
+            CheckDrawing();
             ShowMenu();
             ShowWindows();
             CheckUnitBadges();
@@ -166,12 +167,13 @@ namespace GrandStrat.UI
 
             panelStatus.text = isPlayer ? "YOUR COUNTRY" : CountryFormat.Status(country).ToUpperInvariant();
             // Taking a country over is the one thing to do with it, so it is the loudest button on the panel.
-            playButton.EnableInClassList(HiddenClass, economy == null);
+            playButton.EnableInClassList(HiddenClass, economy == null || (!isPlayer && !session.CanPlay(index)));
             playButton.text = isPlayer ? "Stop playing" : $"Play as {country.name}";
             playButton.EnableInClassList(PrimaryClass, !isPlayer);
             playButton.EnableInClassList(QuietClass, isPlayer);
             buildButton.AddToClassList(HiddenClass);
             raiseButton.AddToClassList(HiddenClass);
+            ShowPanelWar();
             ShowPanelActions();
 
             // A country is the provinces it holds, so its people and output move with its borders.
@@ -226,6 +228,7 @@ namespace GrandStrat.UI
             playButton.AddToClassList(HiddenClass);
             buildButton.EnableInClassList(HiddenClass, !mine);
             raiseButton.EnableInClassList(HiddenClass, !mine || occupied);
+            ShowPanelWar();
             ShowPanelActions();
 
             long ownerPeople = economy != null ? economy.PopulationOf(owner) : data[owner].population;

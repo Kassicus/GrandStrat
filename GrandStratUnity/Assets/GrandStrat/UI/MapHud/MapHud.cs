@@ -134,6 +134,8 @@ namespace GrandStrat.UI
                 session.UnitReady += OnUnitReady;
                 session.UpkeepShort += OnUpkeepShort;
             }
+
+            ListenToWar();
         }
 
         void OnDisable()
@@ -153,6 +155,7 @@ namespace GrandStrat.UI
                 session.UpkeepShort -= OnUpkeepShort;
             }
 
+            StopListeningToWar();
             if (input != null) input.EscapeTaken = false;
             ReleaseScaledPanel();
             root = null;
@@ -317,6 +320,7 @@ namespace GrandStrat.UI
             BindEconomy();
             BindInfrastructure();
             BindForces();
+            BindWar();
             BindMenu();
 
             cityMarker.usageHints = UsageHints.DynamicTransform;
@@ -326,7 +330,7 @@ namespace GrandStrat.UI
             foreach (VisualElement furniture in new[]
                      {
                          topBar, menuRail, noticeList, statusBar, zoomBar, infoPanel, cityMarker,
-                         countriesWindow, researchWindow, buildWindow, militaryWindow, helpWindow,
+                         countriesWindow, researchWindow, buildWindow, militaryWindow, warWindow, helpWindow, drawBar,
                      })
             {
                 furniture.RegisterCallback<GeometryChangedEvent>(_ => layoutDirty = true);
@@ -334,7 +338,7 @@ namespace GrandStrat.UI
 
             // The elements are new, so everything shown in them has to be filled in again.
             labelsGeometry = null;
-            cityPool = provincePool = unitPool = null;
+            cityPool = provincePool = unitPool = frontPool = null;
             shownCountry = shownProvince = -1;
             labelledSelection = -1;
             hintState = -1;
@@ -640,7 +644,7 @@ namespace GrandStrat.UI
 
             cityPool = new LabelPool(labelLayer, "city-label", "city-label--left", "city-label--major");
             provincePool = new LabelPool(labelLayer, "province-label", "province-label--selected", null);
-            unitPool = new LabelPool(labelLayer, "unit-badge", "unit-badge--mine", "unit-badge--idle");
+            unitPool = new LabelPool(labelLayer, "unit-badge", "unit-badge--mine", "unit-badge--idle", "unit-badge--fighting");
 
             countriesSummary.text =
                 $"{count} countries, {CountryFormat.Number(provinceCount)} provinces and {CountryFormat.Number(data.cities.Count)} cities on the map";
@@ -781,7 +785,7 @@ namespace GrandStrat.UI
             labelOrder = Array.Empty<int>();
             provinceLabels = Array.Empty<ProvinceLabel>();
             provinceOrder = Array.Empty<int>();
-            cityPool = provincePool = unitPool = null;
+            cityPool = provincePool = unitPool = frontPool = null;
             labelsGeometry = null;
             labelledSelection = -1;
         }
@@ -808,10 +812,12 @@ namespace GrandStrat.UI
 
             VisualElement window = OpenWindowElement();
             if (window != null) Reserve(window.worldBound);
+            if (drawing != Drawing.None) Reserve(drawBar.worldBound);
             Reserve(cityMarkerRect);
 
             // Units first: where they are matters more than what the place is called.
             LayoutUnitBadges(panelRect, pixelsPerUnit);
+            LayoutFrontLabels(panelRect);
             LayoutCountryLabels(panelRect, pixelsPerUnit);
             LayoutCityLabels(panelRect, panelScale);
             LayoutProvinceLabels(panelRect, pixelsPerUnit);
@@ -1011,12 +1017,12 @@ namespace GrandStrat.UI
                 public int key;      // what the element is showing, or -1 when free
                 public int pass;     // the last layout pass that used it
                 public float fontSize;
-                public bool first, second;
+                public bool first, second, third;
                 public string text;
             }
 
             readonly VisualElement layer;
-            readonly string labelClass, firstClass, secondClass;
+            readonly string labelClass, firstClass, secondClass, thirdClass;
             readonly List<Slot> slots = new List<Slot>();
             readonly Dictionary<int, int> slotOfKey = new Dictionary<int, int>();
             readonly Stack<int> free = new Stack<int>();
@@ -1024,12 +1030,14 @@ namespace GrandStrat.UI
 
             /// <param name="firstClass">Class added to a name shown with <c>first</c> set.</param>
             /// <param name="secondClass">Class added to a name shown with <c>second</c> set.</param>
-            public LabelPool(VisualElement layer, string labelClass, string firstClass, string secondClass)
+            /// <param name="thirdClass">Class added to a name shown with <c>third</c> set.</param>
+            public LabelPool(VisualElement layer, string labelClass, string firstClass, string secondClass, string thirdClass = null)
             {
                 this.layer = layer;
                 this.labelClass = labelClass;
                 this.firstClass = firstClass;
                 this.secondClass = secondClass;
+                this.thirdClass = thirdClass;
             }
 
             /// <summary>How many names have been shown in this pass.</summary>
@@ -1043,7 +1051,7 @@ namespace GrandStrat.UI
 
             /// <param name="key">Identifies the thing being named, so it keeps its element between passes.</param>
             /// <param name="fontSize">Font size to set, or 0 to leave it to the stylesheet.</param>
-            public void Show(int key, string text, Vector2 position, float fontSize, bool first, bool second)
+            public void Show(int key, string text, Vector2 position, float fontSize, bool first, bool second, bool third = false)
             {
                 if (!slotOfKey.TryGetValue(key, out int index))
                 {
@@ -1097,6 +1105,12 @@ namespace GrandStrat.UI
                 {
                     slot.label.EnableInClassList(secondClass, second);
                     slot.second = second;
+                }
+
+                if (thirdClass != null && slot.third != third)
+                {
+                    slot.label.EnableInClassList(thirdClass, third);
+                    slot.third = third;
                 }
 
                 slot.label.visible = true;

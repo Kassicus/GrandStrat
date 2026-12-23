@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -10,6 +11,9 @@ namespace GrandStrat.Map
     /// Mouse: move to hover, click to select, drag (any button) to pan, scroll to zoom.
     /// Keyboard: WASD or arrow keys pan, + and - zoom, F frames the selection, Escape deselects.
     /// Input over the HUD is left to the HUD.
+    ///
+    /// While <see cref="Painting"/> is set the left button draws instead: every province it is
+    /// dragged across is reported, for the HUD to make a line of. The other buttons still pan.
     ///
     /// From far out the pointer picks whole countries. Once the view is close enough for provinces to
     /// show (see <see cref="MapStyle.provinceViewHeight"/>), it picks single provinces instead.
@@ -28,11 +32,16 @@ namespace GrandStrat.Map
         [SerializeField, Min(0.1f)] float keyboardZoomSpeed = 6f;
         [Tooltip("How close the pointer has to be to a city's dot to be over the city, in pixels at 1080p.")]
         [SerializeField, Min(1f)] float cityReach = 9f;
+        [Tooltip("While drawing, the pointer's path is looked at this often, in pixels, so a fast drag misses nothing.")]
+        [SerializeField, Min(1f)] float paintStep = 6f;
 
         bool pressed;        // a press that began on the map is in progress
         bool dragging;       // ... and has moved far enough to be a drag
+        bool painting;       // ... or is drawing rather than dragging
         bool pressWasLeft;
         Vector2 pressPosition;
+        Vector2 paintPosition;      // where the pointer was when the drawing last looked
+        int paintedProvince = -1;   // the province last reported
 
         /// <summary>True while the pointer is over a HUD panel rather than the map.</summary>
         public bool PointerOverHud { get; private set; }
@@ -45,6 +54,24 @@ namespace GrandStrat.Map
 
         /// <summary>Pointer position in screen pixels, origin bottom-left.</summary>
         public Vector2 PointerPosition { get; private set; }
+
+        /// <summary>
+        /// Set while the player is drawing a line on the map. The left button then neither selects
+        /// nor moves the map: it reports the provinces it is pressed on and dragged across.
+        /// </summary>
+        public bool Painting { get; set; }
+
+        /// <summary>True while the left button is held down and drawing.</summary>
+        public bool IsPainting => painting;
+
+        /// <summary>
+        /// Raised with each province the pointer crosses while drawing, in the order it crosses
+        /// them. A province is reported again only after the pointer has been to another.
+        /// </summary>
+        public event Action<int> Painted;
+
+        /// <summary>Raised when the button is let go, ending one stroke of the drawing.</summary>
+        public event Action PaintEnded;
 
         /// <summary>True when the view is close enough that the pointer picks provinces rather than whole countries.</summary>
         public bool PicksProvinces =>
@@ -68,7 +95,8 @@ namespace GrandStrat.Map
         void OnDisable()
         {
             if (dragging && cameraController != null) cameraController.EndDrag();
-            pressed = dragging = false;
+            if (painting) PaintEnded?.Invoke();
+            pressed = dragging = painting = false;
             if (map != null) map.ClearHover();
         }
 
@@ -95,9 +123,20 @@ namespace GrandStrat.Map
                 dragging = false;
                 pressWasLeft = mouse.leftButton.wasPressedThisFrame;
                 pressPosition = position;
+
+                painting = Painting && pressWasLeft;
+                paintPosition = position;
+                paintedProvince = -1;
             }
 
-            if (pressed && !dragging && (position - pressPosition).sqrMagnitude > clickTolerance * clickTolerance)
+            // Drawing was called off while the button was down.
+            if (painting && !Painting) EndPainting();
+
+            if (painting)
+            {
+                Paint(position);
+            }
+            else if (pressed && !dragging && (position - pressPosition).sqrMagnitude > clickTolerance * clickTolerance)
             {
                 dragging = true;
                 cameraController.BeginDrag(pressPosition);
@@ -107,8 +146,9 @@ namespace GrandStrat.Map
 
             if (pressed && !anyHeld)
             {
-                if (dragging) cameraController.EndDrag();
-                else if (pressWasLeft) Click(position);
+                if (painting) EndPainting();
+                else if (dragging) cameraController.EndDrag();
+                else if (pressWasLeft && !Painting) Click(position);
 
                 pressed = dragging = false;
             }
@@ -123,7 +163,8 @@ namespace GrandStrat.Map
             if (onMap && !dragging)
             {
                 int province = Pick(position, out int city);
-                if (PicksProvinces) map.SetHover(-1, province, city);
+                if (Painting) map.SetHover(-1, map.PickProvince(cameraController.ScreenToMap(position)), -1);
+                else if (PicksProvinces) map.SetHover(-1, province, city);
                 else map.SetHover(province >= 0 ? map.Territory.OwnerOf(province) : -1, -1, city);
             }
             else
@@ -144,6 +185,33 @@ namespace GrandStrat.Map
             float reach = cityReach * dotScale * cameraController.UnitsPerPixel;
             city = map.PickCity(mapPoint, reach, cameraController.ViewHeight);
             return city >= 0 ? map.Data.cities[city].province : map.PickProvince(mapPoint);
+        }
+
+        /// <summary>
+        /// Reports the provinces between where the pointer last was and where it is now. A drawing
+        /// goes by what is under the pointer and nothing else: a city's dot does not stand for its province.
+        /// </summary>
+        void Paint(Vector2 position)
+        {
+            Vector2 from = paintPosition;
+            int steps = Mathf.Clamp(Mathf.CeilToInt((position - from).magnitude / paintStep), 1, 512);
+            for (int i = 1; i <= steps; i++)
+            {
+                int province = map.PickProvince(cameraController.ScreenToMap(Vector2.Lerp(from, position, i / (float)steps)));
+                if (province < 0 || province == paintedProvince) continue;
+
+                paintedProvince = province;
+                Painted?.Invoke(province);
+            }
+
+            paintPosition = position;
+        }
+
+        void EndPainting()
+        {
+            painting = false;
+            paintedProvince = -1;
+            PaintEnded?.Invoke();
         }
 
         void Click(Vector2 screenPosition)

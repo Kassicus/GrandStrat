@@ -56,6 +56,27 @@ namespace GrandStrat.Simulation
         /// <summary>How many more months it has to train.</summary>
         public int MonthsLeft { get; internal set; }
 
+        /// <summary>The front it is on, or null while it is nobody's but its country's.</summary>
+        public Front Front { get; internal set; }
+
+        /// <summary>The province its front wants it in, or -1 when it is on no front.</summary>
+        public int Station { get; internal set; } = -1;
+
+        /// <summary>The province it is marching to, or -1 when it is standing still.</summary>
+        public int Destination { get; internal set; } = -1;
+
+        /// <summary>How many more days until it reaches the next province on its way.</summary>
+        public int DaysToNextProvince { get; internal set; }
+
+        /// <summary>True on a day it attacked or was attacked.</summary>
+        public bool Fighting { get; internal set; }
+
+        public bool IsMarching => Destination >= 0;
+
+        // The provinces still ahead of it on its march, and how far along them it is.
+        internal System.Collections.Generic.List<int> path;
+        internal int pathAt;
+
         public bool IsTraining => Status == UnitStatus.Training;
         public bool IsOnLeave => Status == UnitStatus.OnLeave;
     }

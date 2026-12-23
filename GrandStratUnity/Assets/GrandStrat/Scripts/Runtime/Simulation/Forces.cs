@@ -95,6 +95,9 @@ namespace GrandStrat.Simulation
         /// <summary>Raised with a unit when it finishes training.</summary>
         public event Action<MilitaryUnit> Ready;
 
+        /// <summary>Raised with a unit when it is sent on leave, called back or disbanded.</summary>
+        public event Action<MilitaryUnit> Changed;
+
         // ---- What there is ----
 
         /// <summary>The units stationed in a province, whoever they belong to.</summary>
@@ -158,6 +161,20 @@ namespace GrandStrat.Simulation
             return total;
         }
 
+        /// <summary>What a country's army adds up to: the units that can hold a front, as ready as they are today.</summary>
+        public double ArmyPowerOf(int country)
+        {
+            if (!IsCountry(country)) return 0;
+
+            double total = 0;
+            foreach (MilitaryUnit unit in units)
+            {
+                if (unit.Country == country && IsArmy(unit)) total += PowerOf(unit);
+            }
+
+            return total;
+        }
+
         /// <summary>A unit's name: "3rd Infantry Division".</summary>
         public string NameOf(MilitaryUnit unit)
         {
@@ -208,6 +225,53 @@ namespace GrandStrat.Simulation
             return unit;
         }
 
+        /// <summary>
+        /// Puts a unit in the field that is ready at once: an army that was there before the game began.
+        /// It needs what <see cref="Check"/> asks of any unit.
+        /// </summary>
+        /// <returns>The new unit, or null.</returns>
+        public MilitaryUnit Muster(int country, int province, int type)
+        {
+            MilitaryUnit unit = Begin(country, province, type);
+            if (unit == null) return null;
+
+            unit.MonthsLeft = 0;
+            unit.Status = UnitStatus.Active;
+            unit.Readiness = 1;
+            return unit;
+        }
+
+        /// <summary>Moves a unit to another province.</summary>
+        internal void Relocate(MilitaryUnit unit, int province)
+        {
+            if (unit == null || !IsProvince(province) || unit.Province == province || unit.Status == UnitStatus.Disbanded) return;
+
+            if (IsProvince(unit.Province)) stationed[unit.Province]?.Remove(unit);
+            (stationed[province] ?? (stationed[province] = new List<MilitaryUnit>())).Add(unit);
+            unit.Province = province;
+            Version++;
+        }
+
+        /// <summary>Takes readiness off a unit that has been fighting, down to the lowest a unit can have.</summary>
+        /// <returns>How much it lost.</returns>
+        internal double Wear(MilitaryUnit unit, double amount)
+        {
+            if (unit == null || !(amount > 0) || unit.Status == UnitStatus.Training || unit.Status == UnitStatus.Disbanded) return 0;
+
+            double lost = Math.Min(amount, Math.Max(0, unit.Readiness - Clamp01(settings.lowestReadiness)));
+            if (lost <= 0) return 0;
+
+            unit.Readiness -= lost;
+            Version++;
+            return lost;
+        }
+
+        /// <summary>How many men a unit of a kind has.</summary>
+        internal int MenIn(MilitaryUnit unit) => unit != null && IsType(unit.Type) ? Math.Max(0, rules.units[unit.Type].men) : 0;
+
+        /// <summary>Whether a unit belongs to the army, which is the only service that holds a front.</summary>
+        public bool IsArmy(MilitaryUnit unit) => unit != null && IsType(unit.Type) && rules.units[unit.Type].service == Service.Army;
+
         /// <summary>Sends a unit on leave, or calls it back. Only a unit that has finished training can go.</summary>
         public bool SetLeave(MilitaryUnit unit, bool onLeave)
         {
@@ -218,6 +282,7 @@ namespace GrandStrat.Simulation
 
             unit.Status = onLeave ? UnitStatus.OnLeave : UnitStatus.Active;
             Version++;
+            Changed?.Invoke(unit);
             return true;
         }
 
@@ -235,6 +300,7 @@ namespace GrandStrat.Simulation
             unit.Readiness = 0;
             unit.MonthsLeft = 0;
             Version++;
+            Changed?.Invoke(unit);
             return true;
         }
 

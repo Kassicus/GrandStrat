@@ -171,6 +171,34 @@
     color: rgb(255, 244, 194);
 }
 
+/* Some of them fought today. The red is the red of a border at war. */
+.unit-badge--fighting {
+    padding: 0 6px 1px 6px;
+    border-width: 2px;
+    border-color: rgb(226, 75, 58);
+}
+
+/* The name of one of the player's front lines, beside the middle of it. */
+.front-label {
+    position: absolute;
+    translate: -50% -50%;
+    margin: 0;
+    padding: 1px 8px 2px 8px;
+    border-radius: 3px;
+    border-width: 1px;
+    border-color: rgba(255, 240, 180, 0.6);
+    background-color: rgba(14, 21, 31, 0.88);
+    color: rgb(255, 240, 180);
+    font-size: 12px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+.front-label--advancing {
+    border-color: rgb(226, 75, 58);
+}
+
 /* ---- The frame: a bar along the top, the menu, a window and the panel between, a strip along the bottom ---- */
 
 .frame {
@@ -1235,6 +1263,155 @@
 
 .unit-row--short .gauge {
     color: var(--gs-warn);
+}
+
+/* ---- War: the player's front lines, and the bar that shows while one is drawn ---- */
+
+/* The stripe down the side is the colour the line has on the map. */
+.front-row {
+    margin-bottom: 8px;
+    padding: 9px 10px 4px 12px;
+    border-width: 1px;
+    border-left-width: 3px;
+    border-radius: 4px;
+    border-color: var(--gs-rule-faint);
+    border-left-color: rgb(255, 240, 180);
+    background-color: var(--gs-surface-raised);
+}
+
+.front-row--fighting {
+    border-left-color: rgb(226, 75, 58);
+}
+
+.front-row--empty {
+    border-left-color: var(--gs-ink-faint);
+}
+
+.front-row__head {
+    flex-direction: row;
+    align-items: center;
+}
+
+.front-row__name {
+    flex-shrink: 1;
+    align-self: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.front-row__stamp {
+    flex-grow: 1;
+    flex-shrink: 0;
+    margin-left: 10px;
+    color: var(--gs-accent);
+    -unity-text-align: middle-right;
+}
+
+.front-row__status {
+    margin: 3px 0 9px 0;
+    padding: 0;
+    font-size: 13px;
+    white-space: normal;
+}
+
+.front-row--fighting .front-row__status,
+.front-row--empty .front-row__status {
+    color: var(--gs-warn);
+}
+
+.front-row__tools {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* Chosen or not, the same weight: the row must not shuffle along when another order is given. */
+.front-row__tools .button {
+    margin: 0 5px 5px 0;
+    -unity-font-style: normal;
+}
+
+.front-row__label {
+    width: 46px;
+    margin: 0 4px 5px 0;
+    padding: 0;
+    color: var(--gs-ink-faint);
+    font-size: 12px;
+}
+
+.front-row__tools .front-row__step {
+    width: 26px;
+    padding: 0;
+    font-size: 15px;
+}
+
+.front-row__count {
+    min-width: 20px;
+    margin: 0 5px 5px 0;
+    padding: 0;
+    font-size: 14px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.front-row__space {
+    flex-grow: 1;
+}
+
+/* A strip along the top rather than a window: the map is what is being worked on. */
+.draw-bar {
+    flex-direction: row;
+    align-items: center;
+    width: 660px;
+    padding: 9px 12px 9px 16px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: var(--gs-accent);
+    background-color: var(--gs-surface);
+}
+
+.draw-bar__words {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.draw-bar__title {
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.draw-bar__hint {
+    margin: 3px 0 0 0;
+    padding: 0;
+    color: var(--gs-ink-muted);
+    font-size: 12px;
+    white-space: normal;
+}
+
+.draw-bar__side {
+    flex-shrink: 0;
+    align-items: flex-end;
+    margin-left: 14px;
+}
+
+.draw-bar__count {
+    margin: 0 0 6px 0;
+    padding: 0;
+    color: var(--gs-accent);
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+.draw-bar__buttons {
+    flex-direction: row;
+}
+
+.draw-bar__buttons .button {
+    margin-left: 6px;
 }
 
 /* ---- Help ---- */

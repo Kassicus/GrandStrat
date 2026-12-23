@@ -38,6 +38,7 @@ namespace GrandStrat.UI
             public int count;
             public bool mine;       // some of them are the player's
             public bool active;     // some of them are under arms, rather than training or on leave
+            public bool fighting;   // some of them fought today
         }
 
         VisualElement militaryWindow, raiseList, rosterList, forcesSection, forcesList, militaryRow;
@@ -190,7 +191,7 @@ namespace GrandStrat.UI
             else
             {
                 line.Append(CountWords(count));
-                line.Append(Separator).Append("power ").Append(Amount(power));
+                line.Append(Separator).Append("power ").Append(Strength(power));
                 line.Append(Separator).Append(CountryFormat.Money(upkeep)).Append(" a month");
                 line.Append(Separator).Append(CountryFormat.Short(forces.MenOf(player))).Append(" men under arms");
             }
@@ -347,10 +348,15 @@ namespace GrandStrat.UI
                     string ready = Percent(unit.Readiness);
                     row.state.text =
                         isOnLeave ? $"ON LEAVE  {ready}"
+                        : unit.Fighting ? $"FIGHTING  {ready}"
+                        : unit.IsMarching ? $"MARCHING  {ready}"
                         : isShort ? $"UNPAID  {ready}"
                         : unit.Readiness < 1 ? $"RECOVERING  {ready}"
                         : "READY";
-                    row.meta.text = $"{where}{Separator}power {Amount(forces.PowerOf(unit))}{Separator}{CountryFormat.Money(economy.UpkeepOf(unit))} a month";
+
+                    // A unit on a front line says which; the rest say where they are and no more.
+                    string post = unit.Front != null ? $"{where}, {unit.Front.Name}" : where;
+                    row.meta.text = $"{post}{Separator}power {Strength(forces.PowerOf(unit))}{Separator}{CountryFormat.Money(economy.UpkeepOf(unit))} a month";
                     row.gauge.Value = (float)unit.Readiness;
                 }
 
@@ -500,7 +506,7 @@ namespace GrandStrat.UI
             int count = forces.CountOf(country);
             militaryValue.text = count == 0
                 ? "No units"
-                : $"{CountWords(count)}{Separator}power {Amount(forces.PowerOf(country))}{Separator}{CountryFormat.Money(economy.UpkeepOf(country))} a month";
+                : $"{CountWords(count)}{Separator}power {Strength(forces.PowerOf(country))}{Separator}{CountryFormat.Money(economy.UpkeepOf(country))} a month";
 
             line.Clear();
             AppendCapacity(forces, country);
@@ -515,16 +521,20 @@ namespace GrandStrat.UI
             WorldEconomy economy = Economy;
             int version = economy != null ? economy.Forces.Version : -1;
             int player = session != null ? session.PlayerCountry : -1;
-            if (badgeVersion == version && badgePlayer == player) return;
+            int diplomacy = economy != null ? economy.Diplomacy.Version : -1;
+            if (badgeVersion == version && badgePlayer == player && badgeDiplomacy == diplomacy) return;
 
             badgeVersion = version;
             badgePlayer = player;
+            badgeDiplomacy = diplomacy;
             layoutDirty = true;
         }
 
         /// <summary>
         /// Draws how many units there are in each province in view, or in each country when the map
         /// is too far out to pick provinces. The count goes just under the place's name, or just over it.
+        /// Every country keeps an army, so only the ones that matter now are counted: the player's,
+        /// their enemies', and the selected country's.
         /// </summary>
         void LayoutUnitBadges(Rect panelRect, float pixelsPerUnit)
         {
@@ -535,15 +545,19 @@ namespace GrandStrat.UI
             {
                 bool byProvince = map.Style.ShowsProvinces(cameraController.ViewHeight);
                 int player = session.PlayerCountry;
+                Diplomacy diplomacy = economy.Diplomacy;
 
                 badges.Clear();
                 foreach (MilitaryUnit unit in economy.Forces.Units)
                 {
+                    if (!ShowsOnMap(unit, diplomacy, player)) continue;
+
                     int key = byProvince ? unit.Province : CountryBadgeKey + unit.Country;
                     badges.TryGetValue(key, out UnitBadge badge);
                     badge.count++;
                     badge.mine |= unit.Country == player;
                     badge.active |= unit.Status == UnitStatus.Active;
+                    badge.fighting |= unit.Fighting;
                     badges[key] = badge;
                 }
 
@@ -581,7 +595,7 @@ namespace GrandStrat.UI
                         if (!panelRect.Contains(position) || OverlapsPlaced(rect)) continue;
 
                         placedLabels.Add(rect);
-                        unitPool.Show(entry.Key, words, position, 0f, entry.Value.mine, !entry.Value.active);
+                        unitPool.Show(entry.Key, words, position, 0f, entry.Value.mine, !entry.Value.active, entry.Value.fighting);
                         break;
                     }
                 }

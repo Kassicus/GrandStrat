@@ -23,6 +23,10 @@ namespace GrandStrat.Map
     {
         const string GeneratedRootName = "Map (generated)";
 
+        // The order the map's layers are drawn in. The gaps are for overlays: see AddFillOverlay and AddLineOverlay.
+        public const int OceanOrder = 0, ProvinceOrder = 10, HoverOrder = 20, SelectedOrder = 30;
+        public const int BorderOrder = 40, CoastOrder = 50, SelectionOutlineOrder = 60, CityOrder = 70;
+
         static readonly int ColorId = Shader.PropertyToID("_Color");
         static readonly int WidthId = Shader.PropertyToID("_WidthPx");
         static readonly int SecondaryColorId = Shader.PropertyToID("_SecondaryColor");
@@ -47,6 +51,7 @@ namespace GrandStrat.Map
         MapGeometry geometry;
         Territory territory;
         GameObject generatedRoot;
+        readonly List<GameObject> copyRoots = new List<GameObject>();
         readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
 
         Mesh fillMesh, borderMesh, hoverMesh, selectedMesh, outlineMesh;
@@ -76,6 +81,12 @@ namespace GrandStrat.Map
 
         /// <summary>Raised after a province changes hands: province, previous owner, new owner.</summary>
         public event Action<int, int, int> OwnerChanged;
+
+        /// <summary>
+        /// Raised after the map has been built again. Overlays added before are gone with the old
+        /// map, so whoever wants them adds them again.
+        /// </summary>
+        public event Action Rebuilt;
 
         public WorldMapData Data => data;
         public MapStyle Style => style;
@@ -252,15 +263,16 @@ namespace GrandStrat.Map
                 };
                 copyRoot.transform.SetParent(generatedRoot.transform, false);
                 copyRoot.transform.localPosition = new Vector3(copy * MapProjection.MapWidth, 0f, 0f);
+                copyRoots.Add(copyRoot);
 
-                AddLayer(copyRoot, "Ocean", oceanMesh, fillMaterial, 0);
-                AddLayer(copyRoot, "Provinces", fillMesh, fillMaterial, 1);
-                hoverObjects.Add(AddLayer(copyRoot, "Hover", hoverMesh, hoverMaterial, 2));
-                selectedObjects.Add(AddLayer(copyRoot, "Selected", selectedMesh, selectedMaterial, 3));
-                AddLayer(copyRoot, "Borders", borderMesh, borderMaterial, 4);
-                AddLayer(copyRoot, "Coast", coastMesh, coastMaterial, 5);
-                selectedObjects.Add(AddLayer(copyRoot, "Selection Outline", outlineMesh, outlineMaterial, 6));
-                if (cityMesh != null) AddLayer(copyRoot, "Cities", cityMesh, cityMaterial, 7);
+                AddLayer(copyRoot, "Ocean", oceanMesh, fillMaterial, OceanOrder);
+                AddLayer(copyRoot, "Provinces", fillMesh, fillMaterial, ProvinceOrder);
+                hoverObjects.Add(AddLayer(copyRoot, "Hover", hoverMesh, hoverMaterial, HoverOrder));
+                selectedObjects.Add(AddLayer(copyRoot, "Selected", selectedMesh, selectedMaterial, SelectedOrder));
+                AddLayer(copyRoot, "Borders", borderMesh, borderMaterial, BorderOrder);
+                AddLayer(copyRoot, "Coast", coastMesh, coastMaterial, CoastOrder);
+                selectedObjects.Add(AddLayer(copyRoot, "Selection Outline", outlineMesh, outlineMaterial, SelectionOutlineOrder));
+                if (cityMesh != null) AddLayer(copyRoot, "Cities", cityMesh, cityMaterial, CityOrder);
             }
 
             SetActive(hoverObjects, false);
@@ -278,6 +290,96 @@ namespace GrandStrat.Map
 
             selectionDirty = hoverDirty = true;
             Flush();
+            Rebuilt?.Invoke();
+        }
+
+        // ---- Overlays -------------------------------------------------------------------------------
+
+        /// <summary>
+        /// Adds a layer that tints provinces: fill its mesh with <see cref="FillOverlay"/>. It is
+        /// drawn in every copy of the map and lasts until the map is rebuilt.
+        /// </summary>
+        /// <param name="order">Where it is drawn among the map's own layers: see the order constants.</param>
+        /// <returns>The layer, or null while there is no map.</returns>
+        public MapOverlay AddFillOverlay(string layerName, Color tint, int order)
+        {
+            if (geometry == null || style == null || style.fillShader == null) return null;
+
+            Mesh mesh = Own(new Mesh { name = layerName, hideFlags = HideFlags.DontSave });
+            return AddOverlay(layerName, mesh, Own(NewMaterial(style.fillShader, layerName, tint)), order);
+        }
+
+        /// <summary>
+        /// Adds a layer of lines a fixed number of pixels wide: fill its mesh with
+        /// <see cref="OutlineOverlay"/> or <see cref="BorderOverlay"/>.
+        /// </summary>
+        public MapOverlay AddLineOverlay(string layerName, Color color, float widthPixels, int order)
+        {
+            if (geometry == null || style == null || style.lineShader == null) return null;
+
+            Mesh mesh = Own(new Mesh { name = layerName, hideFlags = HideFlags.DontSave });
+            return AddOverlay(layerName, mesh, Own(NewLineMaterial(layerName, color, widthPixels)), order);
+        }
+
+        MapOverlay AddOverlay(string layerName, Mesh mesh, Material material, int order)
+        {
+            var objects = new List<GameObject>(copyRoots.Count);
+            foreach (GameObject copyRoot in copyRoots)
+            {
+                GameObject layer = AddLayer(copyRoot, layerName, mesh, material, order);
+                layer.SetActive(false);
+                objects.Add(layer);
+            }
+
+            return new MapOverlay(mesh, material, objects);
+        }
+
+        /// <summary>Makes a fill overlay cover a set of provinces, and hides it when there are none.</summary>
+        public void FillOverlay(MapOverlay overlay, IReadOnlyList<int> provinces)
+        {
+            if (overlay == null || geometry == null) return;
+
+            bool any = provinces != null && provinces.Count > 0;
+            if (any) MapMeshBuilder.BuildProvinceFill(geometry, provinces, overlay.Mesh);
+            overlay.Visible = any;
+        }
+
+        /// <summary>Makes a line overlay run round the outside of a set of provinces, and hides it when there are none.</summary>
+        public void OutlineOverlay(MapOverlay overlay, IReadOnlyList<int> provinces)
+        {
+            if (overlay == null || geometry == null) return;
+
+            bool any = provinces != null && provinces.Count > 0;
+            if (any)
+            {
+                foreach (int province in provinces) setScratch[province] = true;
+                MapMeshBuilder.BuildOutline(geometry, provinces, setScratch, overlay.Mesh);
+                foreach (int province in provinces) setScratch[province] = false;
+            }
+
+            overlay.Visible = any;
+        }
+
+        /// <summary>
+        /// Makes a line overlay follow every border between two provinces that <paramref name="include"/>
+        /// accepts, and hides it when there are none.
+        /// </summary>
+        public void BorderOverlay(MapOverlay overlay, Func<int, int, bool> include)
+        {
+            if (overlay == null || geometry == null) return;
+
+            ArcInfo[] arcs = geometry.Arcs;
+            MapMeshBuilder.BuildArcLines(
+                geometry, a => arcs[a].IsInterior && !arcs[a].seam && include(arcs[a].left, arcs[a].right), overlay.Mesh);
+            overlay.Visible = overlay.Mesh.vertexCount > 0;
+        }
+
+        /// <summary>Where a province's name goes, in map space: a point well inside it.</summary>
+        public Vector2 ProvincePoint(int province)
+        {
+            return data != null && province >= 0 && province < data.provinces.Count
+                ? MapProjection.Project(data.provinces[province].labelLonLat)
+                : Vector2.zero;
         }
 
         // ---- Picking --------------------------------------------------------------------------------
@@ -615,6 +717,7 @@ namespace GrandStrat.Map
         {
             hoverObjects.Clear();
             selectedObjects.Clear();
+            copyRoots.Clear();
 
             // Also sweeps up anything a previous session left behind.
             for (int i = transform.childCount - 1; i >= 0; i--)

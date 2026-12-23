@@ -519,9 +519,10 @@ namespace GrandStrat.UI
 
         /// <summary>Shows a line of news for a few seconds. Clicking it goes to whatever it is about.</summary>
         /// <param name="warning">Whether the news is bad.</param>
-        void AddNotice(string message, Action onClick, bool warning = false)
+        /// <returns>The line of news, which can be reworded while it still shows; null if there is nowhere to show it.</returns>
+        Button AddNotice(string message, Action onClick, bool warning = false)
         {
-            if (noticeList == null || noticeList.panel == null) return;
+            if (noticeList == null || noticeList.panel == null) return null;
 
             var notice = new Button { text = message, focusable = false };
             notice.AddToClassList("notice");
@@ -535,6 +536,7 @@ namespace GrandStrat.UI
             noticeList.Add(notice);
             while (noticeList.childCount > MaxNotices) noticeList.RemoveAt(0);
             notice.schedule.Execute(notice.RemoveFromHierarchy).StartingIn(NoticeMilliseconds);
+            return notice;
         }
 
         // ---- Words ----
