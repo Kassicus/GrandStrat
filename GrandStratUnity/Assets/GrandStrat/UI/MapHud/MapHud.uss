@@ -1184,6 +1184,12 @@
     background-color: var(--gs-surface-raised);
 }
 
+/* Under a long list of units: shows the rest of them, or folds them away again. */
+.roster-more {
+    align-self: flex-start;
+    margin-top: 2px;
+}
+
 .unit-row__text {
     flex-grow: 1;
     flex-shrink: 1;
@@ -1345,6 +1351,11 @@
     font-size: 15px;
 }
 
+.front-row__tools .front-row__step--wide {
+    width: 32px;
+    font-size: 12px;
+}
+
 .front-row__count {
     min-width: 20px;
     margin: 0 5px 5px 0;
@@ -1354,8 +1365,11 @@
     -unity-text-align: middle-center;
 }
 
-.front-row__space {
-    flex-grow: 1;
+/* Redraw and Dissolve: to the right of the row, or on a row of their own when there is no room beside the rest. */
+.front-row__line-tools {
+    flex-direction: row;
+    flex-shrink: 0;
+    margin-left: auto;
 }
 
 /* A strip along the top rather than a window: the map is what is being worked on. */

@@ -252,6 +252,7 @@
                                         </ui:VisualElement>
                                         <ui:Label name="rosterNone" class="window__hint hidden" />
                                         <ui:VisualElement name="rosterList" />
+                                        <ui:Button name="rosterMoreButton" text="Show all units" class="button button--small button--quiet roster-more hidden" />
                                     </ui:VisualElement>
                                 </ui:VisualElement>
                             </ui:ScrollView>
@@ -342,7 +343,7 @@
                                     </ui:VisualElement>
                                     <ui:VisualElement class="help-row">
                                         <ui:Label text="5" class="help-row__step" />
-                                        <ui:Label text="Open Military to raise units. Send them on leave to cut their upkeep, at the cost of readiness." class="help-row__text" />
+                                        <ui:Label text="Open Military to raise units. The more people a country has, the more army units it has room for, and army bases add to that. Leave cuts a unit's upkeep, at the cost of readiness." class="help-row__text" />
                                     </ui:VisualElement>
                                     <ui:VisualElement class="help-row">
                                         <ui:Label text="6" class="help-row__step" />
@@ -507,7 +508,7 @@
                                     <ui:Label name="militaryValue" class="detail__value" />
                                 </ui:VisualElement>
                                 <ui:VisualElement name="basesRow" class="detail hidden">
-                                    <ui:Label text="Bases" class="detail__label" />
+                                    <ui:Label text="Room" class="detail__label" />
                                     <ui:Label name="basesValue" class="detail__value" />
                                 </ui:VisualElement>
                                 <ui:VisualElement class="detail">

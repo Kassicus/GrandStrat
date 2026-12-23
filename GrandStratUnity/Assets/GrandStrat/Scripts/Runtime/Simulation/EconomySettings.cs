@@ -39,8 +39,11 @@ namespace GrandStrat.Simulation
         [Tooltip("What a soldier costs a year, pay and keep together, as a multiple of what the country produces per head. Tying pay to output is what lets a poor country with many people keep a large army, and makes a rich country's soldiers dear.")]
         public double soldierPay = 3;
 
-        [Tooltip("How many army units every country can keep without a single army base.")]
+        [Tooltip("How many army units every country can keep without a single army base, however few its people.")]
         public double armyCapacity = 4;
+
+        [Tooltip("Army units a country can keep for the square root of its own people in millions, on top of the above. The root is what keeps the largest countries' armies within reach of the rest: four times the people is twice the room.")]
+        public double armyCapacityPerRootMillion = 1.5;
 
         [Tooltip("The share of its upkeep a unit costs while it is on leave.")]
         public double leaveUpkeep = 0.3;

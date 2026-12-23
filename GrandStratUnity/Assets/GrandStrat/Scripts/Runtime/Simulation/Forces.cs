@@ -34,8 +34,9 @@ namespace GrandStrat.Simulation
     /// once and takes longer to recover than it took to fade. A unit whose country can't pay goes
     /// the same way, as far as the shortfall.
     ///
-    /// How many units a country can keep depends on its bases: each service has its own capacity,
-    /// and only the army has any without building.
+    /// How many units a country can keep depends on its bases: each service has its own capacity.
+    /// Only the army has any without building, and that grows with the country's own people, so a
+    /// large country keeps a large army.
     ///
     /// This knows nothing of money, manpower or research. <see cref="WorldEconomy"/> asks for all
     /// three before it lets a unit be raised, and says each month how much of the upkeep was paid.
@@ -58,6 +59,8 @@ namespace GrandStrat.Simulation
         readonly int[] count;                       // country * Services + service
         readonly int[] raised;                      // country * typeCount + type: how many it has ever raised
         readonly long[] men;                        // per country
+        readonly double[] ownPeople;                // per country: the people in the provinces it holds that are its own
+        int peopleVersion = -1;                     // the territory's version when they were last counted
         readonly List<MilitaryUnit> finished = new List<MilitaryUnit>();
         int nextId = 1;
 
@@ -82,6 +85,7 @@ namespace GrandStrat.Simulation
             count = new int[countryCount * Services];
             raised = new int[countryCount * typeCount];
             men = new long[countryCount];
+            ownPeople = new double[countryCount];
         }
 
         public RuleSet Rules => rules;
@@ -123,18 +127,52 @@ namespace GrandStrat.Simulation
             return IsCountry(country) && IsService(service) ? count[country * Services + (int)service] : 0;
         }
 
-        /// <summary>How many units of a service a country's bases can keep.</summary>
+        /// <summary>
+        /// How many units of a service a country can keep. The navy and the air force have the room
+        /// their bases make. The army has that and the room its people make without a base.
+        /// </summary>
         public double CapacityOf(int country, Service service)
         {
             if (!IsCountry(country)) return 0;
 
             switch (service)
             {
-                case Service.Army: return Math.Max(0, settings.armyCapacity) + infrastructure.EffectOf(EffectKind.ArmyCapacity, country);
+                case Service.Army: return ArmyRoomWithoutBases(country) + infrastructure.EffectOf(EffectKind.ArmyCapacity, country);
                 case Service.Navy: return infrastructure.EffectOf(EffectKind.NavalCapacity, country);
                 case Service.AirForce: return infrastructure.EffectOf(EffectKind.AirCapacity, country);
                 default: return 0;
             }
+        }
+
+        /// <summary>
+        /// The army units a country can keep before it builds a base: a few however small it is, and
+        /// more for the square root of its own people. A part of a unit is no unit.
+        /// </summary>
+        public double ArmyRoomWithoutBases(int country)
+        {
+            if (!IsCountry(country)) return 0;
+
+            double millions = OwnPeopleOf(country) / 1e6;
+            double room = Math.Max(0, settings.armyCapacity) + Math.Max(0, settings.armyCapacityPerRootMillion) * Math.Sqrt(millions);
+            return Math.Floor(room + 1e-9);
+        }
+
+        /// <summary>The people in the provinces a country holds that were its own from the start. Those it occupies do not serve.</summary>
+        double OwnPeopleOf(int country)
+        {
+            if (peopleVersion != territory.Version)
+            {
+                Array.Clear(ownPeople, 0, ownPeople.Length);
+                for (int p = 0; p < provinceCount; p++)
+                {
+                    int owner = territory.OwnerOf(p);
+                    if (IsCountry(owner) && !territory.IsOccupied(p)) ownPeople[owner] += Math.Max(0, provinces[p].population);
+                }
+
+                peopleVersion = territory.Version;
+            }
+
+            return ownPeople[country];
         }
 
         /// <summary>The men serving in a country's units.</summary>

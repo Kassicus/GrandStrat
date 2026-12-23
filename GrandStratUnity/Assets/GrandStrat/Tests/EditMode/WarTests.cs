@@ -79,6 +79,7 @@ namespace GrandStrat.Tests
             Settings = new EconomySettings
             {
                 armyCapacity = 50,
+                armyCapacityPerRootMillion = 0,
                 lowestReadiness = 0.1,
                 marchKmPerDay = 60,
                 provinceGarrison = 0,

@@ -32,6 +32,7 @@ namespace GrandStrat.Tests
             settings = new EconomySettings
             {
                 armyCapacity = 2,
+                armyCapacityPerRootMillion = 0,
                 leaveReadiness = 0.4,
                 readinessGain = 0.1,
                 readinessLoss = 0.2,
@@ -194,6 +195,47 @@ namespace GrandStrat.Tests
         {
             Assert.AreEqual(RaiseBlock.NeedsCoast, forces.Check(Mid, C, Frigates));
             Assert.AreEqual(RaiseBlock.NoCapacity, forces.Check(West, A, Frigates));
+        }
+
+        [Test]
+        public void RoomForTheArmy_GrowsWithACountrysPeople()
+        {
+            // Two units for the root of each million people, on top of the two every country has.
+            settings.armyCapacityPerRootMillion = 2;
+
+            Assert.AreEqual(4, forces.CapacityOf(West, Service.Army), "A million people.");
+            Assert.AreEqual(5, forces.CapacityOf(East, Service.Army), "Two and a half million: 5.16, and a part of a unit is no unit.");
+            Assert.AreEqual(2, forces.CapacityOf(Mid, Service.Army), "A hundred thousand.");
+
+            Raise(West, A, Militia);
+            Raise(West, A, Militia);
+            Raise(West, A, Militia);
+            Raise(West, A, Militia);
+            Assert.AreEqual(RaiseBlock.NoCapacity, forces.Check(West, A, Militia));
+        }
+
+        [Test]
+        public void RoomForTheArmy_ComesFromACountrysOwnPeople()
+        {
+            settings.armyCapacityPerRootMillion = 2;
+
+            territory.SetOwner(B, West);       // East's two million, with West over them
+
+            Assert.AreEqual(4, forces.CapacityOf(West, Service.Army), "The people it occupies do not serve.");
+            Assert.AreEqual(3, forces.CapacityOf(East, Service.Army), "East has half a million left: 3.41.");
+
+            territory.SetOwner(B, East);
+            Assert.AreEqual(5, forces.CapacityOf(East, Service.Army), "And has them back.");
+        }
+
+        [Test]
+        public void ArmyBases_AddToTheRoomACountrysPeopleMake()
+        {
+            settings.armyCapacityPerRootMillion = 2;
+
+            Build(West, A, Barracks);
+
+            Assert.AreEqual(6, forces.CapacityOf(West, Service.Army));
         }
 
         [Test]

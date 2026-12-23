@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using GrandStrat.EditorTools;
 using GrandStrat.Map;
@@ -210,6 +211,44 @@ namespace GrandStrat.Tests
             Assert.AreEqual(RaiseBlock.None, economy.CheckRaise(country, province, infantry), data.provinces[province].name);
             Assert.Less(economy.UpkeepOfType(country, infantry), economy.MonthlyIncomeOf(country) / 4,
                 "One division should take well under a quarter of a month's income.");
+        }
+
+        [TestCase("CHN", 50, 80)]
+        [TestCase("USA", 25, 40)]
+        [TestCase("RUS", 18, 30)]
+        [TestCase("FRA", 12, 20)]
+        [TestCase("BEL", 6, 12)]
+        [TestCase("LUX", 4, 6)]
+        public void RoomForTheArmy_IsInKeepingWithACountrysPeople(string id, int least, int most)
+        {
+            Assert.That(economy.Forces.CapacityOf(Country(id), Service.Army), Is.InRange((double)least, (double)most));
+        }
+
+        [TestCase("USA")]
+        [TestCase("CHN")]
+        [TestCase("RUS")]
+        [TestCase("BRA")]
+        public void TheArmyALargeCountryStartsWith_IsSpreadAcrossIt(string id)
+        {
+            var settings = new EconomySettings();
+            var fresh = new WorldEconomy(data.provinces, data.CreateTerritory(data.LoadGeometry()), settings, rules);
+            try
+            {
+                fresh.MusterStandingArmies();
+
+                int country = Country(id);
+                List<MilitaryUnit> units = fresh.Forces.Units.Where(unit => unit.Country == country).ToList();
+                int provinces = fresh.Territory.ProvincesOf(country).Count;
+
+                Assert.GreaterOrEqual(units.Count, 15, "A large country starts with an army to match.");
+                Assert.AreEqual(System.Math.Min(units.Count, provinces), units.Select(unit => unit.Province).Distinct().Count(),
+                    "One to a province while there are provinces to spare.");
+                Assert.LessOrEqual(fresh.UpkeepOf(country), fresh.MonthlyIncomeOf(country) * settings.standingArmyBudget + 1e-6);
+            }
+            finally
+            {
+                fresh.Dispose();
+            }
         }
 
         [Test]

@@ -41,6 +41,7 @@ namespace GrandStrat.Tests
                 headStartMonths = 0,
                 soldierPay = 2,
                 armyCapacity = 4,
+                armyCapacityPerRootMillion = 0,
                 leaveUpkeep = 0.25,
                 leaveReadiness = 0.4,
                 readinessGain = 0.1,

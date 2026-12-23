@@ -258,6 +258,7 @@ namespace GrandStrat.Tests
                 headStartMonths = 0,
                 soldierPay = 2,
                 armyCapacity = 4,
+                armyCapacityPerRootMillion = 0,
                 lowestReadiness = 0.1,
                 standingArmyBudget = 0.5,
                 marchKmPerDay = 60,
@@ -348,6 +349,24 @@ namespace GrandStrat.Tests
         }
 
         [Test]
+        public void WhenMoneyRunsOutBeforeRoom_ACountryKeepsTheStrongestArmyItCan()
+        {
+            // Room for ten, and 49 a month. Five guards divisions at nine make 125 between them, where
+            // ten militia brigades at four would make 100.
+            settings.armyCapacity = 10;
+            settings.standingArmyBudget = 49.0 / 900;
+            Create();
+            economy.Research.GiveHeadStart(West, 100000);
+
+            economy.MusterStandingArmies();
+
+            Assert.AreEqual(5, UnitsOf(West).Count(unit => unit.Type == Guards));
+            Assert.AreEqual(1, UnitsOf(West).Count(unit => unit.Type == Militia), "The four left over keep a brigade.");
+            Assert.LessOrEqual(economy.UpkeepOf(West), 49 + 1e-9);
+            Assert.AreEqual(10, UnitsOf(East).Count, "East knows only militia, and fills its room with them.");
+        }
+
+        [Test]
         public void StandingArmies_NeedTheMen()
         {
             settings.manpowerShare = 0.0002;    // 1,800 who can serve: one brigade of a thousand, and no second
@@ -368,15 +387,52 @@ namespace GrandStrat.Tests
         }
 
         [Test]
-        public void StandingArmies_GatherInTheMostPopulousProvince()
+        public void StandingArmies_AreSpreadOverTheMostPopulousProvinces()
         {
             provinces[P(1, 2)].population = 5000000;
+            provinces[P(0, 0)].population = 4000000;
+            provinces[P(2, 1)].population = 3000000;
+            provinces[P(1, 0)].population = 2000000;
             Create();
 
             economy.MusterStandingArmies();
 
-            Assert.AreEqual(4, UnitsOf(West).Count);
-            Assert.IsTrue(UnitsOf(West).All(unit => unit.Province == P(1, 2)));
+            CollectionAssert.AreEquivalent(new[] { P(1, 2), P(0, 0), P(2, 1), P(1, 0) },
+                UnitsOf(West).Select(unit => unit.Province).ToList(), "One to a province, and four units for nine provinces.");
+        }
+
+        [Test]
+        public void AnArmyWithMoreUnitsThanProvinces_GoesRoundThemAgain()
+        {
+            settings.armyCapacity = 12;        // and nine provinces
+            provinces[P(1, 2)].population = 5000000;
+            provinces[P(0, 0)].population = 4000000;
+            provinces[P(2, 1)].population = 3000000;
+            Create();
+
+            economy.MusterStandingArmies();
+
+            Assert.AreEqual(12, UnitsOf(West).Count);
+            foreach (int province in territory.ProvincesOf(West))
+            {
+                bool populous = province == P(1, 2) || province == P(0, 0) || province == P(2, 1);
+                Assert.AreEqual(populous ? 2 : 1, UnitsOf(West).Count(unit => unit.Province == province), provinces[province].name);
+            }
+        }
+
+        [Test]
+        public void ALargerCountry_StartsWithALargerArmy()
+        {
+            // Two units for the root of each million people: West and East have nine million each.
+            settings.armyCapacity = 1;
+            settings.armyCapacityPerRootMillion = 2;
+            provinces[P(0, 0)].population = 8000000;       // and West sixteen
+            Create();
+
+            economy.MusterStandingArmies();
+
+            Assert.AreEqual(9, UnitsOf(West).Count, "One, and two for each of the four in the root of sixteen.");
+            Assert.AreEqual(7, UnitsOf(East).Count, "One, and two for each of the three in the root of nine.");
         }
 
         [Test]

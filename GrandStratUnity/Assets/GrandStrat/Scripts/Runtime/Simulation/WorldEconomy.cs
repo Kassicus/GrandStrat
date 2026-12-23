@@ -45,6 +45,8 @@ namespace GrandStrat.Simulation
         readonly double[] paidShare;    // how much of last month's upkeep it paid, from 0 to 1
         readonly double[] owed;         // this month's upkeep, while the month is being worked out
         readonly List<int> newlyShort = new List<int>();
+        readonly List<int> homes = new List<int>();     // where a standing army is put, a country at a time
+        readonly Comparison<int> byPeople;
 
         // ...and what its provinces add up to, worked out again whenever land changes hands or something is built.
         readonly long[] population;
@@ -61,6 +63,7 @@ namespace GrandStrat.Simulation
         {
             this.provinces = provinces ?? throw new ArgumentNullException(nameof(provinces));
             this.territory = territory ?? throw new ArgumentNullException(nameof(territory));
+            byPeople = MorePeopleFirst;
             if (provinces.Count != territory.ProvinceCount)
             {
                 throw new ArgumentException(
@@ -404,9 +407,9 @@ namespace GrandStrat.Simulation
         }
 
         /// <summary>
-        /// Gives every country the army it had before the game began: as many army units as it has
-        /// room for and can keep on a share of its income, of the best kinds it knows how to raise,
-        /// ready and at full readiness. They cost nothing to raise, and their men are already serving.
+        /// Gives every country the army it had before the game began: the strongest it has room for
+        /// and can keep on a share of its income, spread over its provinces, ready and at full
+        /// readiness. They cost nothing to raise, and their men are already serving.
         /// </summary>
         /// <returns>How many units were mustered.</returns>
         public int MusterStandingArmies()
@@ -422,17 +425,16 @@ namespace GrandStrat.Simulation
 
         int MusterFor(int country)
         {
-            // They gather in the most populous province that is the country's own.
-            int home = -1;
-            long most = -1;
+            // One to a province that is the country's own, the most populous first, and round them
+            // again if it has more units than provinces.
+            homes.Clear();
             foreach (int province in territory.ProvincesOf(country))
             {
-                if (territory.IsOccupied(province) || provinces[province].population <= most) continue;
-                most = provinces[province].population;
-                home = province;
+                if (!territory.IsOccupied(province)) homes.Add(province);
             }
 
-            if (home < 0) return 0;
+            if (homes.Count == 0) return 0;
+            homes.Sort(byPeople);
 
             double budget = MonthlyIncomeOf(country) * Math.Max(0, settings.standingArmyBudget) - UpkeepOf(country);
             int count = 0;
@@ -441,44 +443,64 @@ namespace GrandStrat.Simulation
                 int slots = (int)Math.Floor(forces.CapacityOf(country, Service.Army) + 1e-9) - forces.CountOf(country, Service.Army);
                 if (slots <= 0) break;
 
-                // The best it could keep if every place were filled alike, or failing that the cheapest it can keep at all.
-                int type = StandingUnit(country, home, budget / slots, strongest: true);
-                if (type < 0) type = StandingUnit(country, home, budget, strongest: false);
+                // As many of one kind as makes the strongest army out of the room, the money and the men
+                // there are. What is left over goes round again, on something cheaper.
+                int type = StandingUnit(country, homes[count % homes.Count], slots, budget, out int number);
                 if (type < 0) break;
 
-                if (forces.Muster(country, home, type) == null) break;
+                int before = count;
+                for (int i = 0; i < number; i++)
+                {
+                    if (forces.Muster(country, homes[count % homes.Count], type) == null) break;
 
-                manpower[country] = Math.Max(0, manpower[country] - rules.units[type].men);
-                budget -= UpkeepOfType(country, type);
-                count++;
+                    manpower[country] = Math.Max(0, manpower[country] - rules.units[type].men);
+                    budget -= UpkeepOfType(country, type);
+                    count++;
+                }
+
+                if (count - before < number) break;
             }
 
             return count;
         }
 
-        /// <summary>The army unit a country would muster with so much a month to keep it: the strongest, or the cheapest.</summary>
-        int StandingUnit(int country, int home, double limit, bool strongest)
+        /// <summary>The more populous province first, and the earlier of two alike.</summary>
+        int MorePeopleFirst(int a, int b)
+        {
+            int order = provinces[b].population.CompareTo(provinces[a].population);
+            return order != 0 ? order : a.CompareTo(b);
+        }
+
+        /// <summary>
+        /// The kind of army unit a country would muster, and how many: whichever kind it knows adds up
+        /// to the most power within the room, the monthly upkeep and the men it has, and the cheaper
+        /// of two that add up alike.
+        /// </summary>
+        /// <returns>The kind, or -1 if it can keep none.</returns>
+        int StandingUnit(int country, int home, int slots, double limit, out int number)
         {
             int best = -1;
             double bestPower = 0, bestUpkeep = 0;
+            number = 0;
             for (int type = 0; type < rules.units.Count; type++)
             {
                 UnitType unit = rules.units[type];
                 if (unit.service != Service.Army || !research.HasUnlockedUnit(country, type)) continue;
-                if (unit.men > manpower[country] + 1e-6 || forces.Check(country, home, type) != RaiseBlock.None) continue;
+                if (forces.Check(country, home, type) != RaiseBlock.None) continue;
 
                 double upkeep = UpkeepOfType(country, type);
-                if (upkeep > limit + 1e-9) continue;
+                double fit = slots;
+                if (upkeep > 0) fit = Math.Min(fit, Math.Floor((limit + 1e-9) / upkeep));
+                if (unit.men > 0) fit = Math.Min(fit, Math.Floor((manpower[country] + 1e-6) / unit.men));
+                if (!(fit >= 1)) continue;
 
-                bool better = best < 0
-                    || (strongest
-                        ? unit.power > bestPower || (unit.power == bestPower && upkeep < bestUpkeep)
-                        : upkeep < bestUpkeep || (upkeep == bestUpkeep && unit.power > bestPower));
-                if (!better) continue;
+                double power = fit * unit.power, cost = fit * upkeep;
+                if (best >= 0 && (power < bestPower || (power == bestPower && cost >= bestUpkeep))) continue;
 
                 best = type;
-                bestPower = unit.power;
-                bestUpkeep = upkeep;
+                number = (int)fit;
+                bestPower = power;
+                bestUpkeep = cost;
             }
 
             return best;

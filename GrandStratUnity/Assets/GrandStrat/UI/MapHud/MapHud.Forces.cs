@@ -19,6 +19,8 @@ namespace GrandStrat.UI
         const string LeaveRowClass = "unit-row--leave";
         const string ShortRowClass = "unit-row--short";
         const int CountryBadgeKey = 1 << 24;    // a badge's key is a province, or this plus a country
+        const int RosterFold = 6;               // a longer list of units shows this many until it is asked for the rest
+        const int RosterFoldSlack = 2;          // and a list this much longer is not worth folding
         const int MaxPanelUnits = 8;
         const long DisarmMilliseconds = 4000;
 
@@ -44,7 +46,7 @@ namespace GrandStrat.UI
         VisualElement militaryWindow, raiseList, rosterList, forcesSection, forcesList, militaryRow;
         Label militarySummary, militaryStatus, militaryWarning, raiseTitle, raiseHint, rosterTitle, rosterNone;
         Label forcesTitle, forcesNone, militaryValue;
-        Button raiseButton, leaveAllButton, recallAllButton;
+        Button raiseButton, leaveAllButton, recallAllButton, rosterMoreButton;
         Gauge militaryGauge;
 
         Card[] unitCards = Array.Empty<Card>();
@@ -53,6 +55,7 @@ namespace GrandStrat.UI
         readonly List<MilitaryUnit> unitScratch = new List<MilitaryUnit>();
         Forces rosterForces;                    // what the list of units was last filled in from...
         int rosterVersion = -1, rosterPlayer = -1, rosterArmed;
+        bool rosterOpen;                            // whether a long list of units is shown whole
         int armedUnit;                          // the unit whose DISBAND has been pressed once, or 0
         IVisualElementScheduledItem disarming;
         int forcesProvince = -1, forcesVersion = -1;
@@ -102,12 +105,25 @@ namespace GrandStrat.UI
             recallAllButton.focusable = false;
             recallAllButton.clicked += () => SetLeaveForAll(false);
 
+            rosterMoreButton = root.Q<Button>("rosterMoreButton");
+            rosterMoreButton.focusable = false;
+            rosterMoreButton.clicked += () =>
+            {
+                rosterOpen = !rosterOpen;
+                rosterForces = null;
+                economyDirty = true;
+
+                // Folded, the list is short again: back to the top of it rather than wherever that leaves the window.
+                if (!rosterOpen && militaryMain is ScrollView scroll) scroll.scrollOffset = Vector2.zero;
+            };
+
             // The lists are new and empty, so what goes in them has to be made again.
             unitCardRules = null;
             unitCards = Array.Empty<Card>();
             unitRows.Clear();
             rosterForces = null;
             rosterVersion = rosterPlayer = -1;
+            rosterOpen = false;
             forcesProvince = forcesVersion = -1;
             badgeVersion = badgePlayer = -1;
             armedUnit = 0;
@@ -303,6 +319,9 @@ namespace GrandStrat.UI
             Forces forces = economy.Forces;
             if (rosterForces == forces && rosterVersion == forces.Version && rosterPlayer == player && rosterArmed == armedUnit) return;
 
+            // Another country's list starts folded.
+            if (rosterPlayer != player) rosterOpen = false;
+
             rosterForces = forces;
             rosterVersion = forces.Version;
             rosterPlayer = player;
@@ -314,14 +333,20 @@ namespace GrandStrat.UI
             leaveAllButton.EnableInClassList(HiddenClass, count - training - onLeave < 2);
             recallAllButton.EnableInClassList(HiddenClass, onLeave < 2);
 
-            while (unitRows.Count < count) unitRows.Add(NewUnitRow());
+            // A long list is folded to its first few, so that what is under it stays within reach.
+            bool folds = count > RosterFold + RosterFoldSlack;
+            int shown = folds && !rosterOpen ? RosterFold : count;
+            rosterMoreButton.EnableInClassList(HiddenClass, !folds);
+            if (folds) rosterMoreButton.text = rosterOpen ? $"Show the first {RosterFold} only" : $"Show all {count} units";
+
+            while (unitRows.Count < shown) unitRows.Add(NewUnitRow());
 
             RuleSet rules = economy.Rules;
             bool unpaid = economy.PaidShareOf(player) < 1;
             for (int i = 0; i < unitRows.Count; i++)
             {
                 UnitRow row = unitRows[i];
-                row.unit = i < count ? unitScratch[i] : null;
+                row.unit = i < shown ? unitScratch[i] : null;
                 row.root.EnableInClassList(HiddenClass, row.unit == null);
                 if (row.unit == null) continue;
 

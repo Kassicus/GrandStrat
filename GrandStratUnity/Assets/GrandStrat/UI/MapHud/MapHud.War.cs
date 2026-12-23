@@ -16,6 +16,7 @@ namespace GrandStrat.UI
     {
         const string FightingRowClass = "front-row--fighting";
         const string EmptyRowClass = "front-row--empty";
+        const int UnitStride = 5;       // how many units the larger steps move to or from a front line
 
         /// <summary>What the player is drawing on the map, if anything.</summary>
         enum Drawing { None, Front, Redraw, Objective }
@@ -25,7 +26,7 @@ namespace GrandStrat.UI
         {
             public Front front;
             public VisualElement root;
-            public Button name, hold, advance, toLine, fewer, more, addIdle, redraw, dissolve;
+            public Button name, hold, advance, toLine, fewer, fewerMany, more, moreMany, addIdle, redraw, dissolve;
             public Label meta, stamp, status, count;
         }
 
@@ -230,6 +231,9 @@ namespace GrandStrat.UI
             Territory territory = economy.Territory;
             bool atWar = economy.Diplomacy.AtWar(player);
 
+            // An army of some size is moved between front lines several units at a time as well as singly.
+            bool strides = economy.Forces.CountOf(player, Service.Army) >= 2 * UnitStride;
+
             fronts.GetFrontsOf(player, frontScratch);
             int count = frontScratch.Count;
             frontsTitle.text = count > 0 ? $"Front lines ({count})" : "Front lines";
@@ -281,6 +285,10 @@ namespace GrandStrat.UI
                 row.count.text = units.ToString(CultureInfo.InvariantCulture);
                 row.fewer.SetEnabled(units > 0);
                 row.more.SetEnabled(idle > 0);
+                row.fewerMany.EnableInClassList(HiddenClass, !strides);
+                row.moreMany.EnableInClassList(HiddenClass, !strides);
+                row.fewerMany.SetEnabled(units > 0);
+                row.moreMany.SetEnabled(idle > 0);
                 row.addIdle.EnableInClassList(HiddenClass, idle < 2);
                 if (idle >= 2) row.addIdle.text = $"Add all {idle} spare";
 
@@ -350,24 +358,32 @@ namespace GrandStrat.UI
 
             VisualElement units = Box(row.root, "front-row__tools");
             units.Add(RowLabel("Units", "front-row__label"));
+            row.fewerMany = Tool(units, $"−{UnitStride}", () => ChangeUnits(row.front, false, UnitStride));
+            row.fewerMany.AddToClassList("front-row__step");
+            row.fewerMany.AddToClassList("front-row__step--wide");
             row.fewer = Tool(units, "−", () => ChangeUnits(row.front, false));
             row.fewer.AddToClassList("front-row__step");
             row.count = RowLabel("0", "front-row__count");
             units.Add(row.count);
             row.more = Tool(units, "+", () => ChangeUnits(row.front, true));
             row.more.AddToClassList("front-row__step");
+            row.moreMany = Tool(units, $"+{UnitStride}", () => ChangeUnits(row.front, true, UnitStride));
+            row.moreMany.AddToClassList("front-row__step");
+            row.moreMany.AddToClassList("front-row__step--wide");
             row.addIdle = Tool(units, string.Empty, () =>
             {
                 DisarmWar();
                 if (row.front != null) session?.AddIdleUnitsTo(row.front);
             });
 
-            Box(units, "front-row__space");
-            row.redraw = Tool(units, "Redraw", () =>
+            // What is done to the line itself keeps to the right, and goes to a row of its own together
+            // when the window is too narrow for everything.
+            VisualElement lineTools = Box(units, "front-row__line-tools");
+            row.redraw = Tool(lineTools, "Redraw", () =>
             {
                 if (row.front != null) BeginDrawing(Drawing.Redraw, row.front);
             });
-            row.dissolve = Tool(units, "Dissolve", () => PressDissolve(row));
+            row.dissolve = Tool(lineTools, "Dissolve", () => PressDissolve(row));
 
             frontList.Add(row.root);
             return row;
@@ -398,13 +414,16 @@ namespace GrandStrat.UI
             if (front != null) session?.SetFrontOrder(front, order);
         }
 
-        void ChangeUnits(Front front, bool more)
+        /// <summary>Sends units to a front line or takes them off it, one at a time or several.</summary>
+        void ChangeUnits(Front front, bool more, int count = 1)
         {
             DisarmWar();
             if (front == null || session == null) return;
 
-            if (more) session.AddUnitTo(front);
-            else session.RemoveUnitFrom(front);
+            for (int i = 0; i < count; i++)
+            {
+                if (!(more ? session.AddUnitTo(front) : session.RemoveUnitFrom(front))) break;
+            }
         }
 
         /// <summary>Breaking a front line up loses the line that was drawn, so it takes two presses.</summary>
